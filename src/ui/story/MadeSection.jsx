@@ -1,45 +1,57 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { m, AnimatePresence, useScroll, useTransform, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { m, animate, AnimatePresence, useInView, useTransform, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { useSound } from './soundContext';
 
 /*
- * Section 2, "How the chips are made": a pinned, scroll-driven walk through three close-up stations:
- * slice straight into the coconut oil, lift and salt, weigh and pack. Scroll progress drives
- * everything (no timers). Reduced motion: three still panels, each at its finished state.
- * Each station is drawn on its own 1600×900 stage, side by side; the camera pans between them and
- * zooms inside each one so the food fills the screen.
+ * Section 2, "How the chips are made": three close-up stations: banana sliced by hand straight over
+ * the uruli of coconut oil, lift and salt, weigh and pack. It plays by itself once it is on screen
+ * (about 9 s), holds the last frame, and can be replayed or jumped to a step. Reduced motion: three
+ * still panels, each at its finished state. Each station is drawn on its own 1600×900 stage, side by
+ * side; the camera pans between them and zooms inside each one so the food fills the screen.
  */
 
 const SW = 1600, SH = 900;
+const DUR = 9; // seconds for the whole section
 const STEPS = [
   { key: 'fry', n: '01', title: 'Slice & fry', text: 'Nendran bananas, sliced thin, straight into hot coconut oil.' },
   { key: 'lift', n: '02', title: 'Lift & salt', text: 'Lifted out golden and salted while still hot.' },
   { key: 'pack', n: '03', title: 'Pack', text: '100 g in every packet, sealed the same day.' },
 ];
-// Scroll windows: [start, end] of each station's own animation, and the camera's holds and pans.
-const WIN = [[0.01, 0.3], [0.37, 0.63], [0.7, 0.99]];
-const CAM_IN = [0, 0.31, 0.36, 0.64, 0.69, 1];
+// Time windows (0..1 of DUR): [start, end] of each station's own animation, and the camera's holds and pans.
+const WIN = [[0, 0.38], [0.43, 0.68], [0.73, 1]];
+const CAM_IN = [0, 0.385, 0.425, 0.685, 0.725, 1];
 const CAM_OUT = [0, 0, -1, -1, -2, -2].map((v) => v * SW);
-// Slicing: N slices cut between lp SLICE[0] and SLICE[1], each flying FLY of lp into the oil.
-const N = 16, SLICE = [0.03, 0.44], FLY = 0.07;
+const START = [0, 0.385, 0.685]; // where each step starts, for the step buttons
+// Slicing: N strokes between lp SLICE[0] and SLICE[1], each dropping a slice that falls FLY of lp into the oil.
+const N = 18, SLICE = [0.04, 0.4], FLY = 0.05;
 const cutT = (k) => SLICE[0] + ((k + 0.5) / N) * (SLICE[1] - SLICE[0]);
-// Sound cues in scroll progress (local station progress mapped to the whole section).
+// Sound cues in section progress (local station progress mapped to the whole section).
 const g = (i, lp) => WIN[i][0] + lp * (WIN[i][1] - WIN[i][0]);
 const CUES = [
-  ...Array.from({ length: N }, (_, k) => [g(0, cutT(k)), 'chop']),
-  ...Array.from({ length: N / 2 }, (_, k) => [g(0, cutT(k * 2) + FLY), 'plip']),
+  ...Array.from({ length: N / 2 }, (_, k) => [g(0, cutT(k * 2)), 'chop']),
+  ...Array.from({ length: N / 3 }, (_, k) => [g(0, cutT(k * 3) + FLY), 'plip']),
   [g(1, 0.16), 'clink'], [g(1, 0.58), 'clink'], [g(1, 0.84), 'shake'], [g(1, 0.89), 'shake'],
   [g(2, 0.58), 'beep'], [g(2, 0.74), 'press'], [g(2, 0.87), 'stamp'], [g(2, 0.95), 'chime'],
 ].sort((x, y) => x[0] - y[0]);
 const ramp = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
-const sizzleAt = (v) => ramp(v, g(0, 0.08), g(0, 0.3)) * (1 - 0.9 * ramp(v, g(1, 0.3), g(1, 0.7))) * (1 - ramp(v, g(1, 0.9), g(2, 0.1)));
-const stepAt = (p) => (p < 0.335 ? 0 : p < 0.665 ? 1 : 2);
+const sizzleAt = (v) => Math.max(0.15, ramp(v, g(0, 0.06), g(0, 0.3))) * (1 - 0.9 * ramp(v, g(1, 0.3), g(1, 0.7))) * (1 - ramp(v, g(1, 0.9), g(2, 0.1)));
+const stepAt = (p) => (p < 0.405 ? 0 : p < 0.705 ? 1 : 2);
 // Close-up camera inside each station: [lp, focusX, focusY, zoom]; the focus is put at the stage centre.
 const ZOOM = [
-  [[0, 640, 640, 1.3], [0.4, 540, 640, 1.38], [0.56, 1200, 600, 1.72], [1, 1210, 596, 1.8]],
-  [[0, 700, 540, 1.4], [0.22, 680, 560, 1.45], [0.5, 1000, 480, 1.2], [0.68, 1200, 560, 1.7], [1, 1210, 560, 1.78]],
+  [[0, 830, 455, 1.34], [0.42, 830, 455, 1.34], [0.55, 860, 590, 1.5], [1, 860, 594, 1.56]],
+  [[0, 700, 540, 1.4], [0.22, 680, 560, 1.45], [0.5, 1000, 480, 1.2], [0.68, 1230, 540, 1.6], [1, 1240, 540, 1.66]],
   [[0, 820, 470, 1.42], [0.6, 820, 480, 1.42], [0.82, 900, 520, 1.12], [1, 900, 520, 1.12]],
 ];
+// Kunju poses: the image is a 300×420 box whose feet sit at 96.2% of its height.
+function Kunju({ src, cx, feet, h, flip = false }) {
+  const w = (h * 300) / 420;
+  return (
+    <g transform={flip ? `translate(${2 * cx} 0) scale(-1 1)` : undefined}>
+      <ellipse cx={cx} cy={feet} rx={w * 0.32} ry={h * 0.035} fill="url(#mShadow)" opacity=".28" />
+      <image href={`/story/${src}`} x={cx - w / 2} y={feet - h * 0.962} width={w} height={h} />
+    </g>
+  );
+}
 
 const RAW = '#F1E7BF', GOLD = '#F2C14E', DEEP = '#E7A934';
 const rng = (seed) => () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -119,37 +131,45 @@ function Steam({ x, y, o }) {
 
 /* ---------- 01 slice & fry ---------- */
 
-// The banana is sliced on the board; each slice flies straight into the uruli of hot coconut oil,
-// then the whole batch turns from pale to golden.
-const PAN = { x: 1210, y: 600, k: 0.72 };
+// Kerala style: one hand holds the slicer over the uruli, the other rubs the peeled banana across
+// the blade, and every stroke drops a thin slice straight into the hot coconut oil.
+const SX = 840, SY = 390, SKIN = '#B57543', SKIN_D = '#7A4A26';
+
+function Hand({ fingers = 4 }) {
+  return (
+    <g>
+      <ellipse cx="0" cy="18" rx="50" ry="40" fill={SKIN_D} />
+      {Array.from({ length: fingers }, (_, i) => (
+        <rect key={i} x="-44" y={-6 + i * 19} width="88" height="20" rx="10" fill={SKIN} stroke={SKIN_D} strokeWidth="2.5" />
+      ))}
+      <path d="M40 -4 q26 10 18 40" stroke={SKIN} strokeWidth="20" strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
 
 function SliceFryStation({ lp }) {
-  const cutX = useTransform(lp, SLICE, [780, 250], { clamp: true });
-  const cutW = useTransform(cutX, (v) => v - 40);
-  const knifeY = useTransform(lp, (v) => (v > SLICE[1] ? -900 * ramp(v, SLICE[1], SLICE[1] + 0.06) : -Math.abs(Math.sin(ramp(v, SLICE[0], SLICE[1]) * Math.PI * N)) * 110));
-  const fill = useTransform(lp, [0.5, 0.78, 1], [RAW, GOLD, DEEP]);
+  const u = useTransform(lp, (v) => ramp(v, SLICE[0], SLICE[1]));
+  const bx = useTransform(u, (v) => (v >= 1 ? 0 : Math.sin(v * Math.PI * N) * 70));
+  const len = useTransform(u, [0, 1], [250, 70]);
+  const top = useTransform(len, (l) => SY - 14 - l);
+  const away = useTransform(lp, [SLICE[1] + 0.01, SLICE[1] + 0.08], [0, -760]); // hands leave once done
+  const fill = useTransform(lp, [0.48, 0.76, 1], [RAW, GOLD, DEEP]);
   const rim = useTransform(lp, [0.6, 1], [0, 1]);
-  const steam = useTransform(lp, [0.15, 0.6], [0.15, 1]);
-  const bubbles = useTransform(lp, [0.06, 0.2], [0.3, 1]);
+  const steam = useTransform(lp, [0.1, 0.6], [0.25, 1]);
+  const gloss = useTransform(lp, [0, 1], [0, 1]);
+  const hop = useTransform(u, (v) => (v > 0 && v < 1 ? -Math.abs(Math.sin(v * Math.PI * N * 0.5)) * 18 : 0));
+  const kIn = useTransform(lp, [0, 0.05], [380, 0]);
   const r = rng(5);
   const slices = Array.from({ length: N }, (_, k) => {
-    const a = r() * Math.PI * 2, d = Math.sqrt(0.15 + r() * 0.85) * 0.8;
-    return { t: cutT(k), x0: 780 - ((k + 0.5) / N) * 530, tx: PAN.x + Math.cos(a) * d * 330, ty: PAN.y + 6 + Math.sin(a) * d * 72, rot: r() * 180 };
+    const a = r() * Math.PI * 2, d = Math.sqrt(0.1 + r() * 0.9) * 0.86;
+    const x0 = SX + Math.sin(((k + 0.5) / N) * Math.PI * N) * 70;
+    return { t: cutT(k), x0, lx: x0 + (r() - 0.5) * 160, ly: 560 + r() * 70, tx: 780 + Math.cos(a) * d * 360, ty: 606 + Math.sin(a) * d * 86, rot: r() * 180, flip: k % 3 === 0 ? 0.56 + (k % 5) * 0.07 : 0 };
   });
   return (
     <g>
       <Backdrop />
-      {/* whole bananas waiting on the counter */}
-      <g transform="translate(90 440) rotate(-6)">
-        {[0, 40].map((d) => (
-          <path key={d} d={`M0 ${d} C120 ${d - 60} 330 ${d - 60} 430 ${d + 10}`} fill="none" stroke="#7E8A2A" strokeWidth="46" strokeLinecap="round" />
-        ))}
-        {[0, 40].map((d) => (
-          <path key={`h${d}`} d={`M10 ${d - 6} C130 ${d - 64} 320 ${d - 64} 420 ${d + 2}`} fill="none" stroke="#B5B23E" strokeWidth="14" strokeLinecap="round" opacity=".7" />
-        ))}
-      </g>
       {/* coconut oil bottle behind the pan */}
-      <g transform="translate(1440 236) scale(.85)">
+      <g transform="translate(1250 190) scale(.85)">
         <rect x="0" y="40" width="120" height="200" rx="26" fill="#FFF6DC" fillOpacity=".55" stroke="#C9B98A" strokeWidth="3" />
         <rect x="6" y="110" width="108" height="124" rx="20" fill="#F7E7A8" fillOpacity=".8" />
         <rect x="36" y="0" width="48" height="46" rx="8" fill="#C9972B" />
@@ -157,63 +177,69 @@ function SliceFryStation({ lp }) {
         <text x="60" y="163" textAnchor="middle" fontFamily="Georgia, serif" fontSize="15" fontWeight="700" fill="#1F4D3A">Coconut</text>
         <text x="60" y="181" textAnchor="middle" fontFamily="Georgia, serif" fontSize="15" fontWeight="700" fill="#1F4D3A">oil</text>
       </g>
-      {/* the uruli on the fire */}
-      <g className="mk-flame"><ellipse cx={PAN.x} cy="760" rx="300" ry="50" fill="url(#mGlow)" /></g>
-      <g transform={`translate(${PAN.x} ${PAN.y}) scale(${PAN.k}) translate(-800 -560)`}>
-        <Uruli cx={800} cy={560}>
-          <m.g style={{ opacity: bubbles }}>
-            {Array.from({ length: 22 }, (_, i) => (
-              <circle key={i} className="mk-bubble" style={{ animationDelay: `${(i * 0.37) % 2}s` }} cx={420 + ((i * 131) % 760)} cy={510 + ((i * 47) % 110)} r={3 + (i % 4)} fill="#FFF4C4" opacity=".7" />
-            ))}
+      <g className="mk-flame"><ellipse cx="800" cy="770" rx="420" ry="64" fill="url(#mGlow)" /></g>
+      <Uruli cx={800} cy={600}>
+        {/* glossy, rolling oil */}
+        <m.g style={{ opacity: gloss }}>
+          <ellipse className="mk-shimmer" cx="640" cy="560" rx="150" ry="16" fill="#FFF8D8" opacity=".35" />
+          <ellipse className="mk-shimmer" style={{ animationDelay: '.9s' }} cx="980" cy="640" rx="110" ry="12" fill="#FFF8D8" opacity=".3" />
+        </m.g>
+        {Array.from({ length: 24 }, (_, i) => (
+          <circle key={i} className="mk-bubble" style={{ animationDelay: `${(i * 0.29) % 1.6}s`, animationDuration: `${1.1 + (i % 4) * 0.25}s` }} cx={400 + ((i * 131) % 800)} cy={540 + ((i * 47) % 120)} r={3 + (i % 5)} fill="#FFF4C4" opacity=".75" />
+        ))}
+      </Uruli>
+      <Steam x={800} y={480} o={steam} />
+      {/* slices: drop from the blade into the oil, drift apart, a few flip, all turn golden */}
+      {slices.map((sl, k) => <FlySlice key={k} k={k} lp={lp} fill={fill} rim={rim} {...sl} />)}
+      {/* the two hands, the slicer and the banana */}
+      <m.g style={{ y: away }}>
+        <path d={`M${SX - 260} ${SY + 10} C${SX - 380} ${SY + 120} ${SX - 520} ${SY + 260} ${SX - 700} ${SY + 300}`} stroke={SKIN} strokeWidth="66" strokeLinecap="round" fill="none" />
+        <rect x={SX - 340} y={SY - 13} width="170" height="26" rx="12" fill="#6B4320" />
+        <rect x={SX - 172} y={SY - 18} width="344" height="36" rx="10" fill="none" stroke="#8A5A2C" strokeWidth="12" />
+        <path d={`M${SX - 160} ${SY + 2} H${SX + 160}`} stroke="url(#mSteel)" strokeWidth="9" />
+        <path d={`M${SX - 160} ${SY - 2} H${SX + 160}`} stroke="#fff" strokeWidth="2" opacity=".7" />
+        <g transform={`translate(${SX - 262} ${SY - 18}) rotate(90)`}><Hand fingers={3} /></g>
+        <m.g style={{ x: bx }}>
+          <m.rect x={SX - 31} y={top} width="62" height={len} rx="26" fill="url(#mFlesh)" stroke="#C9B86A" strokeWidth="3" />
+          <m.path d={useTransform(top, (t) => `M${SX - 12} ${t + 20} V${SY - 30}`)} stroke="#FFF9DC" strokeWidth="6" opacity=".7" strokeLinecap="round" />
+          <ellipse cx={SX} cy={SY - 16} rx="30" ry="8" fill="#F7EFCB" stroke="#CDBD78" strokeWidth="2" />
+          <m.g style={{ y: top }}>
+            <path d={`M${SX + 30} 30 C${SX + 120} -40 ${SX + 200} -220 ${SX + 260} -520`} stroke={SKIN} strokeWidth="64" strokeLinecap="round" fill="none" />
+            <g transform={`translate(${SX} 0)`}><Hand /></g>
           </m.g>
-        </Uruli>
-      </g>
-      {/* board */}
-      <ellipse cx="440" cy="800" rx="400" ry="28" fill="url(#mShadow)" opacity=".25" />
-      <rect x="40" y="560" width="800" height="230" rx="34" fill="#D9A86A" stroke="#9A6A34" strokeWidth="4" />
-      <rect x="40" y="760" width="800" height="30" rx="14" fill="#B27F44" />
-      {[600, 640, 700].map((y) => <path key={y} d={`M70 ${y} C300 ${y - 6} 560 ${y + 8} 810 ${y}`} stroke="#B27F44" strokeWidth="2" opacity=".5" fill="none" />)}
-      {/* the peeled banana, cut from its right end */}
-      <clipPath id="mCut"><m.rect x="40" y="560" height="200" width={cutW} /></clipPath>
-      <g clipPath="url(#mCut)"><g transform="translate(-330 0)">
-        <path d="M470 676 C560 600 900 596 1130 640 C1150 660 1140 690 1120 696 C900 668 600 680 500 712 C470 710 458 690 470 676 Z" fill="url(#mFlesh)" stroke="#C9B86A" strokeWidth="3" />
-        <path d="M520 664 C700 626 900 624 1100 650" stroke="#FFF9DC" strokeWidth="6" opacity=".7" fill="none" strokeLinecap="round" />
-        {[684, 694].map((y, i) => <path key={y} d={`M${500 + i * 20} ${y} C700 ${y - 34} 900 ${y - 36} 1110 ${y - 26}`} stroke="#DCCD8C" strokeWidth="1.6" opacity=".7" fill="none" />)}
-        <path d="M500 677 C700 645 900 642 1115 660" stroke="#B9A86A" strokeWidth="2.5" strokeDasharray="2 9" opacity=".6" fill="none" strokeLinecap="round" />
-      </g></g>
-      <m.ellipse cx={cutX} cy="664" rx="9" ry="30" fill="#F7EFCB" stroke="#CDBD78" strokeWidth="2" style={{ opacity: useTransform(lp, [SLICE[1] - 0.01, SLICE[1]], [1, 0]) }} />
-      {/* steam rises once the oil is full */}
-      <Steam x={PAN.x} y={500} o={steam} />
-      {/* slices: fly from the knife into the oil, then fry */}
-      {slices.map((s, k) => <FlySlice key={k} k={k} lp={lp} fill={fill} rim={rim} {...s} />)}
-      {/* knife */}
-      <m.g style={{ x: cutX, y: knifeY }}>
-        <g transform="translate(0 540) rotate(8)">
-          <path d="M-6 120 L-6 -120 C30 -120 60 -40 40 120 Z" fill="url(#mSteel)" stroke="#6F7C84" strokeWidth="3" />
-          <path d="M0 -110 V110" stroke="#fff" strokeWidth="3" opacity=".5" />
-          <rect x="-16" y="-260" width="30" height="140" rx="10" fill="#5B3A12" />
-          {[-230, -170].map((y) => <circle key={y} cx="-1" cy={y} r="4" fill="#C9972B" />)}
-        </g>
+        </m.g>
+      </m.g>
+      {/* Kunju watches, bouncing with every slice */}
+      <m.g style={{ y: useTransform([kIn, hop], ([a, b]) => a + b) }}>
+        <Kunju src="kunju-watch.png" cx={1110} feet={880} h={300} />
       </m.g>
     </g>
   );
 }
 
-function FlySlice({ lp, k, t, x0, tx, ty, rot, fill, rim }) {
-  const u = useTransform(lp, (v) => ramp(v, t, t + FLY));
-  const x = useTransform(u, (v) => x0 + (tx - x0) * v);
-  const y = useTransform(u, (v) => 664 + (ty - 664) * v - Math.sin(Math.PI * v) * 260);
-  const turn = useTransform(u, (v) => rot * v + (1 - v) * 80);
-  const sy = useTransform(u, (v) => 1 - 0.4 * v); // edge-on at the knife, flat in the oil
+function FlySlice({ lp, k, t, x0, lx, ly, tx, ty, rot, flip, fill, rim }) {
+  const fallU = useTransform(lp, (v) => ramp(v, t, t + FLY));
+  const spread = useTransform(lp, (v) => ease(ramp(v, t + FLY, 0.82)));
+  const x = useTransform([fallU, spread], ([f, s]) => x0 + (lx - x0) * f + (tx - lx) * s);
+  const y = useTransform([fallU, spread], ([f, s]) => SY + 20 + (ly - SY - 20) * f * f + (ty - ly) * s);
+  const turn = useTransform(fallU, (v) => rot * v + (1 - v) * 70);
+  const ph = useTransform(lp, (v) => (flip ? ramp(v, flip, flip + 0.09) : 0));
+  const sy = useTransform([fallU, ph], ([f, q]) => (1 - 0.4 * f) * Math.cos(q * Math.PI));
+  const hopY = useTransform(ph, (q) => -Math.sin(q * Math.PI) * 26);
   const o = useTransform(lp, [t - 0.002, t], [0, 1]);
-  const drift = useTransform(lp, [t + FLY, 1], [0, ((k % 3) - 1) * 14]);
+  const landed = useTransform(lp, [t + FLY, t + FLY + 0.01], [0, 1]);
   const ring = useTransform(lp, [t + FLY - 0.004, t + FLY, t + FLY + 0.06], [0, 0.85, 0]);
-  const ringR = useTransform(lp, [t + FLY, t + FLY + 0.06], [20, 60]);
+  const ringR = useTransform(lp, [t + FLY, t + FLY + 0.06], [18, 60]);
   return (
     <g>
-      <m.ellipse cx={tx} cy={ty} rx={ringR} ry={useTransform(ringR, (v) => v * 0.3)} fill="none" stroke="#FFF4C4" strokeWidth="3" style={{ opacity: ring }} />
+      <m.ellipse cx={lx} cy={ly} rx={ringR} ry={useTransform(ringR, (v) => v * 0.3)} fill="none" stroke="#FFF4C4" strokeWidth="3" style={{ opacity: ring }} />
       <m.g style={{ x, y, opacity: o }}>
-        <m.g style={{ x: drift, rotate: turn, scaleY: sy }}>
+        <m.g style={{ opacity: landed }}>
+          {[[-30, 8], [28, -6]].filter((_, i) => i === 0 || k % 2).map(([dx, dy], i) => (
+            <circle key={i} className="mk-bubble" style={{ animationDelay: `${((k + i) * 0.23) % 1.2}s`, animationDuration: '1s' }} cx={dx} cy={dy} r={4 + i} fill="#FFF4C4" opacity=".8" />
+          ))}
+        </m.g>
+        <m.g style={{ y: hopY, rotate: turn, scaleY: sy }}>
           <Chip x={0} y={0} r={26} fill={fill} rim={rim} seed={k + 1} />
         </m.g>
       </m.g>
@@ -233,9 +259,9 @@ function LiftStation({ lp }) {
   const heap = useTransform(lp, [0.56, 0.69], [0, 1]);
   const drip = useTransform(lp, [0.3, 0.5], [1, 0]);
   // salting: a wooden spoon of salt comes in, tips, and sprinkles over the hot chips
-  const spX = useTransform(lp, [0.7, 0.78, 0.95, 1], [1700, 1300, 1300, 1700]);
-  const spY = useTransform(lp, [0.7, 0.78, 0.95, 1], [-200, 330, 330, -200]);
-  const spTilt = useTransform(lp, [0.78, 0.83, 0.92, 0.95], [0, -34, -34, 0]);
+  const spX = useTransform(lp, [0.7, 0.78, 0.95, 1], [600, 1130, 1130, 600]);
+  const spY = useTransform(lp, [0.7, 0.78, 0.95, 1], [-200, 410, 410, -200]);
+  const spTilt = useTransform(lp, [0.78, 0.83, 0.92, 0.95], [0, 30, 30, 0]);
   const salt = useTransform(lp, [0.8, 0.83, 0.92, 0.95], [0, 1, 1, 0]);
   const saltFall = useTransform(lp, (v) => (v * 30) % 1);
   const glint = useTransform(lp, [0.86, 0.92, 1], [0, 1, 0.7]);
@@ -269,6 +295,17 @@ function LiftStation({ lp }) {
           ))}
         </m.g>
       </g>
+      <Steam x={1190} y={560} o={useTransform(lp, [0.56, 0.7], [0, 0.85])} />
+      {/* Kunju fans the hot chips with a palm-leaf fan */}
+      <m.g style={{ y: useTransform(lp, [0.5, 0.58, 0.62], [420, -16, 0]), opacity: useTransform(lp, [0.5, 0.52], [0, 1]) }}>
+        <Kunju src="kunju-fan.png" cx={1440} feet={700} h={300} flip />
+        <AttrG mv={lp} fn={(v) => `translate(1371 526) rotate(${v < 0.58 ? 0 : Math.sin(v * 80) * 22})`}>
+          <path d="M0 0 L-34 -70" stroke="#8A5E2A" strokeWidth="8" strokeLinecap="round" />
+          <path d="M-34 -70 C-120 -80 -150 -170 -96 -214 C-40 -250 30 -200 14 -130 C6 -96 -10 -76 -34 -70 Z" fill="#C9A24A" stroke="#7A5A1E" strokeWidth="4" />
+          {[-150, -125, -100, -75].map((a) => <path key={a} d={`M-34 -70 L${-34 + Math.cos((a * Math.PI) / 180) * 140} ${-70 + Math.sin((a * Math.PI) / 180) * 140}`} stroke="#9C7A2E" strokeWidth="2.5" />)}
+          <path d="M-34 -70 C-110 -86 -132 -160 -96 -200" stroke="#E8C870" strokeWidth="3" fill="none" opacity=".7" />
+        </AttrG>
+      </m.g>
       {/* slotted ladle */}
       <m.g style={{ x: lx, y: ly }}>
         <m.g style={{ rotate: tilt }}>
@@ -288,8 +325,8 @@ function LiftStation({ lp }) {
       </m.g>
       {/* wooden spoon of salt */}
       <m.g style={{ x: spX, y: spY }}>
-        <m.g style={{ rotate: spTilt, originX: '30%', originY: '50%' }}>
-          <path d="M60 0 L360 -150" stroke="#8A5E2A" strokeWidth="16" strokeLinecap="round" />
+        <m.g style={{ rotate: spTilt, originX: '70%', originY: '50%' }}>
+          <path d="M-60 0 L-360 -150" stroke="#8A5E2A" strokeWidth="16" strokeLinecap="round" />
           <ellipse cx="0" cy="0" rx="70" ry="38" fill="#C08A4E" stroke="#7A5228" strokeWidth="3" />
           <ellipse cx="0" cy="-8" rx="50" ry="20" fill="#FBFBF7" />
           {[[-20, -12], [6, -16], [24, -8], [-4, -4]].map(([x, y], i) => <rect key={i} x={x} y={y} width="5" height="5" fill="#E9ECEF" />)}
@@ -303,8 +340,8 @@ function LiftStation({ lp }) {
 }
 
 function SaltGrain({ fall, i }) {
-  const y = useTransform(fall, (v) => ((v + i / 20) % 1) * 230 + 10);
-  const x = -60 + (i * 37) % 70 + Math.sin(i) * 8;
+  const y = useTransform(fall, (v) => ((v + i / 20) % 1) * 170 + 10);
+  const x = -10 + (i * 37) % 70 + Math.sin(i) * 8;
   return <m.rect x={x} y={y} width="7" height="7" rx="1" fill="#fff" stroke="#9AA5AC" strokeWidth="1.2" />;
 }
 
@@ -338,8 +375,8 @@ function PackStation({ lp }) {
       {/* open packet: the top crimp is hidden until the sealer presses it */}
       <clipPath id="mPackBody"><rect x={PX - PW / 2} y={PB - PH * 0.89} width={PW} height={PH * 0.89} /></clipPath>
       <clipPath id="mPackTop"><rect x={PX - PW / 2} y={PB - PH} width={PW} height={PH * 0.115} /></clipPath>
-      <image href="/story/packet-classic.svg" x={PX - PW / 2} y={PB - PH} width={PW} height={PH} clipPath="url(#mPackBody)" />
-      <m.image href="/story/packet-classic.svg" x={PX - PW / 2} y={PB - PH} width={PW} height={PH} clipPath="url(#mPackTop)" style={{ opacity: sealed }} />
+      <image href="/story/packet-classic.png" x={PX - PW / 2} y={PB - PH} width={PW} height={PH} clipPath="url(#mPackBody)" />
+      <m.image href="/story/packet-classic.png" x={PX - PW / 2} y={PB - PH} width={PW} height={PH} clipPath="url(#mPackTop)" style={{ opacity: sealed }} />
       <m.ellipse cx={PX} cy={PB - PH * 0.885} rx={PW * 0.41} ry="14" fill="#3A2A14" style={{ opacity: mouth }} />
       {/* chips pouring in */}
       <m.g style={{ opacity: pour }}>
@@ -374,7 +411,7 @@ function PackStation({ lp }) {
       {/* Kunju pops up to approve the packet */}
       <m.g style={{ y: kunjuY, rotate: kunjuRot, originX: '50%', originY: '100%' }}>
         <ellipse cx={PX + 330} cy="836" rx="90" ry="14" fill="url(#mShadow)" opacity=".25" />
-        <image href="/story/kunju-thumbs.svg" x={PX + 330 - 140} y={836 - 392 * 0.967} width="280" height="392" />
+        <image href="/story/kunju-thumbs.png" x={PX + 330 - 140} y={836 - 392 * 0.967} width="280" height="392" />
       </m.g>
     </g>
   );
@@ -403,6 +440,12 @@ function zoomAt(stops, v) {
   const t = ease(ramp(v, a, b));
   const L = (p, q) => p + (q - p) * t;
   return `translate(800 470) scale(${L(ak, bk).toFixed(4)}) translate(${-L(ax, bx).toFixed(1)} ${-L(ay, by).toFixed(1)})`;
+}
+// A group whose transform attribute is computed from a motion value (rotation about a chosen point).
+function AttrG({ mv, fn, children }) {
+  const ref = useRef(null);
+  useMotionValueEvent(mv, 'change', (v) => ref.current?.setAttribute('transform', fn(v)));
+  return <g ref={ref} transform={fn(mv.get())}>{children}</g>;
 }
 function Zoom({ lp, stops, children }) {
   const ref = useRef(null);
@@ -471,17 +514,21 @@ function StillPanels() {
 
 export default function MadeSection() {
   const reduce = useReducedMotion();
-  const track = useRef(null);
+  const root = useRef(null);
   const view = useRef(null);
   const box = useFit(view, !reduce);
-  const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] });
+  const p = useMotionValue(0);
+  const inView = useInView(root, { amount: 0.6 });
+  const run = useRef(null);
   const camX = useTransform(p, CAM_IN, CAM_OUT);
   const lps = WIN.map(([a, b]) => useTransform(p, [a, b], [0, 1], { clamp: true })); // fixed length, hook order is stable
   const [step, setStep] = useState(0);
+  const [done, setDone] = useState(false);
   const snd = useSound();
   const prev = useRef(0);
   useMotionValueEvent(p, 'change', (v) => {
     setStep(stepAt(v));
+    setDone(v >= 1);
     const a = prev.current;
     prev.current = v;
     if (!snd.on) return;
@@ -489,6 +536,19 @@ export default function MadeSection() {
     if (v <= a) return;
     for (const [t, name] of CUES) if (a < t && v >= t) snd.play(name);
   });
+  const play = () => {
+    run.current?.stop();
+    if (p.get() >= 1) return;
+    run.current = animate(p, 1, { duration: DUR * (1 - p.get()), ease: 'linear' });
+  };
+  const jump = (v) => { prev.current = v; p.set(v); play(); };
+  // play while on screen, pause when scrolled away; once finished it holds the last frame
+  useEffect(() => {
+    if (reduce) return undefined;
+    if (inView) play();
+    else { run.current?.stop(); snd.sizzle(0); }
+    return () => run.current?.stop();
+  }, [inView, reduce]);
   const bar = useTransform(p, [0, 1], ['0%', '100%']);
 
   return (
@@ -496,10 +556,10 @@ export default function MadeSection() {
       <div className="mk-intro">
         <p className="st-eyebrow">From banana to packet</p>
         <h2 id="mk-title">How the chips are made</h2>
-        <p>{reduce ? 'Three steps, from the board to the bag.' : 'Scroll to follow a Nendran banana from the board to the bag.'}</p>
+        <p>Three steps, from the bunch to the bag.</p>
       </div>
       {reduce ? <StillPanels /> : (
-        <div className="mk-track" ref={track}>
+        <div className="mk-track" ref={root}>
           <div className={`mk-sticky ${box.w / box.h >= 1.25 ? 'wide' : 'narrow'}`}>
             <div className="mk-view" ref={view}>
               <Stage box={box}>
@@ -517,8 +577,8 @@ export default function MadeSection() {
             </div>
             <ol className="mk-steps" aria-label="Steps">
               {STEPS.map((s, i) => (
-                <li key={s.key} className={i === step ? 'on' : i < step ? 'past' : ''} aria-current={i === step ? 'step' : undefined}>
-                  <span>{s.n}</span>{s.title}
+                <li key={s.key} className={i === step ? 'on' : i < step ? 'past' : ''}>
+                  <button type="button" onClick={() => jump(START[i])} aria-current={i === step ? 'step' : undefined}><span>{s.n}</span>{s.title}</button>
                 </li>
               ))}
               <m.i className="mk-bar" style={{ width: bar }} aria-hidden="true" />
@@ -531,6 +591,7 @@ export default function MadeSection() {
                   <p>{STEPS[step].text}</p>
                 </m.div>
               </AnimatePresence>
+              {done && <button type="button" className="mk-replay" onClick={() => jump(0)}>↻ Watch again</button>}
             </div>
           </div>
         </div>

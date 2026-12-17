@@ -143,6 +143,9 @@ fs.writeFileSync(OUT + 'walk-a.svg', svg('-150 -230 300 420', kunju({ t: 0.55, s
 fs.writeFileSync(OUT + 'walk-b.svg', svg('-150 -230 300 420', kunju({ t: 0.55, step: -1, e: { mouth: 'grin' }, arms: { L: [-72, 48, -6], R: [94, 22, 4] } })));
 // thumbs-up for the sealed packet
 fs.writeFileSync(OUT + 'pose-thumbs-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { R: [92, -36, 26, 'thumb'], L: [-90, 40, -14] } })));
+// section 2: watching the slices drop in (hands up, delighted) and fanning (fist raised for the fan)
+fs.writeFileSync(OUT + 'pose-watch.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [58, -40, 30, 'fist'], L: [-58, -40, -30, 'fist'] } })));
+fs.writeFileSync(OUT + 'pose-fan.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', brows: 'up' }, arms: { R: [96, -70, 30, 'fist'], L: [-90, 40, -14] } })));
 // looking up at the thread, before the tug
 fs.writeFileSync(OUT + 'pose-look-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [78, -150, 30] } })));
 Object.entries(expressions).forEach(([k, e], i) => fs.writeFileSync(OUT + `expr-${i + 1}.svg`, svg('-70 -150 160 150', kunju({ e }))));
