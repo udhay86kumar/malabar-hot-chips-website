@@ -30,6 +30,21 @@ function createApiRouter({ db, sweep, orders, notifications, runIdempotent }) {
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, shopId: user.shop_id } });
   });
 
+  // ----- newsletter (public signup from the story page; the shop lists its own signups) -----
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  router.post('/newsletter', async (req, res) => {
+    const { email, website } = req.body || {};
+    // `website` is a hidden field people never fill in; bots do. Answer as usual, store nothing.
+    if (typeof website === 'string' && website.trim()) return res.json({ ok: true });
+    const clean = typeof email === 'string' ? email.trim() : '';
+    if (clean.length > 254 || !EMAIL.test(clean)) throw badRequest('Please enter a valid email address');
+    // Same answer whether or not the address was already on the list, so the form reveals nothing.
+    await db.query(`INSERT INTO newsletter_signups (shop_id, email)
+      SELECT id, $1 FROM shops WHERE name = 'Malabar Hot Chips' ORDER BY id LIMIT 1
+      ON CONFLICT (shop_id, lower(email)) DO NOTHING`, [clean]);
+    res.json({ ok: true });
+  });
+
   // ----- catalogue (public: the homepage shows it to signed-out visitors) -----
   router.get('/products', async (_req, res) => {
     const rows = await db.query('SELECT * FROM products WHERE active ORDER BY id');
@@ -42,6 +57,12 @@ function createApiRouter({ db, sweep, orders, notifications, runIdempotent }) {
   });
 
   router.use(authenticate(db));
+
+  // the shop's own newsletter signups (see POST /newsletter above)
+  router.get('/shop/newsletter', requireRole('SHOPKEEPER'), async (req, res) => {
+    const rows = await db.query('SELECT email, created_at FROM newsletter_signups WHERE shop_id = $1 ORDER BY created_at DESC, id DESC', [req.user.shop_id]);
+    res.json({ signups: rows.map((r) => ({ email: r.email, signedUpAt: r.created_at })) });
+  });
 
   router.get('/auth/me', (req, res) => {
     const u = req.user;

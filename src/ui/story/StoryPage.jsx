@@ -4,6 +4,7 @@ import { SoundProvider, useSound, SoundIcon } from './soundContext';
 import MadeSection from './MadeSection';
 import FlavoursSection from './FlavoursSection';
 import MascotSection from './MascotSection';
+import FooterSection from './FooterSection';
 
 /*
  * Scroll-story site for Malabar Hot Chips, built one section at a time.
@@ -308,12 +309,8 @@ export default function StoryPage() {
           <MadeSection />
           <FlavoursSection />
           <MascotSection />
-          <section className="st-next alt">
-            <p className="st-eyebrow">Coming next</p>
-            <h2>Footer</h2>
-            <p>Brand, email signup, quick links, and Kunju peeking from behind the packet.</p>
-          </section>
         </main>
+        <FooterSection />
        </SoundProvider>
       </MotionConfig>
     </LazyMotion>
