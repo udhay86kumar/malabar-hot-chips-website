@@ -57,27 +57,51 @@ const defs = (f) => `<defs>
 const crimpBand = (y0, y1) => `<rect x="20" y="${y0}" width="360" height="${y1 - y0}" fill="url(#crimp)" clip-path="url(#bag)"/>` +
   Array.from({ length: 27 }, (_, i) => `<path d="M${44 + i * 12} ${y0 + 4} V${y1 - 4}" stroke="#8E6618" stroke-width="1.2" opacity=".45" clip-path="url(#bag)"/>`).join('');
 
+// see-through window cut in the shape of a banana leaf, packed with chips
+const WIN = 'M38 392 C88 316 232 308 302 376 C244 452 104 468 38 392 Z';
+function windowChips(f) {
+  let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const chips = [];
+  for (let i = 0; i < 70; i++) chips.push([40 + rnd() * 262, 306 + rnd() * 164, 15 + rnd() * 10, rnd() * 180, 0.5 + rnd() * 0.5, rnd()]);
+  chips.sort((p, q) => p[1] - q[1]);
+  return chips.map(([x, y, r, rot, sq, tone], i) => {
+    const fill = f.glaze ? (tone > .5 ? '#9A5E26' : '#B87634') : (tone > .66 ? '#F4D46E' : tone > .33 ? '#EEC458' : '#E3AE3E');
+    let specks = '';
+    if (f.speck) for (let k = 0; k < 4; k++) specks += `<circle cx="${((k - 1.5) * r * 0.32).toFixed(1)}" cy="${(((k * 37 + i) % 7) - 3) * r * 0.08}" r="1.4" fill="${f.speck}" opacity=".85"/>`;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(1 ${sq.toFixed(2)})"><ellipse rx="${r.toFixed(1)}" ry="${(r * 0.9).toFixed(1)}" fill="${fill}" stroke="${f.glaze ? '#5E3512' : '#B07E22'}" stroke-width="1.6"/><ellipse rx="${(r * 0.55).toFixed(1)}" ry="${(r * 0.48).toFixed(1)}" fill="none" stroke="#9A6A16" stroke-opacity=".3" stroke-width="1.3"/><path d="M${(-r * 0.6).toFixed(1)} ${(-r * 0.35).toFixed(1)} q${(r * 0.4).toFixed(1)} ${(-r * 0.3).toFixed(1)} ${(r * 0.9).toFixed(1)} 0" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>${specks}</g>`;
+  }).join('');
+}
+
 function front(key) {
   const f = FLAVOURS[key];
-  const wave = 'M20 292 C90 270 150 312 210 294 C270 276 330 306 380 286';
+  const wave = 'M0 242 C90 220 150 262 210 244 C270 226 330 256 400 236';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" role="img" aria-label="Malabar Hot Chips ${f.name} banana chips packet, front">${defs(f)}
+<defs><clipPath id="win"><path d="${WIN}"/></clipPath>
+<radialGradient id="winShade" cx="50%" cy="45%" r="60%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
+<linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <g clip-path="url(#bag)">
   <rect width="400" height="560" fill="${C.cream}"/>
-  <path d="M0 0 H400 V286 C330 306 270 276 210 294 C150 312 90 270 0 292 Z" fill="${f.field}"/>
+  <path d="M0 0 H400 V236 C330 256 270 226 210 244 C150 262 90 220 0 242 Z" fill="${f.field}"/>
   <path d="M0 0 H400 V90 C300 110 100 70 0 96 Z" fill="${f.fieldDark}" opacity=".5"/>
   <path d="${wave}" fill="none" stroke="${C.gold}" stroke-width="5"/>
   <path d="${wave}" transform="translate(0 10)" fill="none" stroke="${C.gold}" stroke-width="1.5" opacity=".8"/>
   <path d="M0 76 H400" stroke="${C.gold}" stroke-width="2" opacity=".7"/>
 </g>
-${embed('logos/kasavu-seal/primary.svg', 128, 78, 144, 144)}
-<text x="200" y="252" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="44" fill="${C.cream}">Banana Chips</text>
-<text x="200" y="276" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="11.5" letter-spacing="3.4" fill="${C.yellow}">NENDRAN · FRIED IN COCONUT OIL</text>
-<g clip-path="url(#bag)">${leaf}${pile(f)}</g>
-${embed('mascot/pose-wave.svg', 258, 352, 124, 174)}
+${embed('logos/kasavu-seal/primary.svg', 158, 70, 84, 84)}
+<text x="200" y="196" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="50" fill="${C.cream}">Malabar</text>
+<text x="203" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="17" letter-spacing="10" fill="${C.yellow}">HOT CHIPS</text>
+<text x="44" y="284" font-family="Georgia, serif" font-weight="700" font-size="27" fill="${f.field}">Banana Chips</text>
+<text x="45" y="304" font-size="12.5" fill="${C.maroon}"><tspan font-family="'Noto Serif Tamil', serif" font-weight="700" font-size="13">நேந்திரம் சிப்ஸ்</tspan></text>
+<rect x="250" y="266" width="126" height="28" rx="14" fill="${f.field}"/><text x="313" y="285" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="12.5" fill="${C.cream}">${f.name}</text>
+<text x="313" y="309" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="${C.ink}" opacity=".8">${f.note}</text>
+<text x="313" y="323" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="${C.ink}" opacity=".8">fried in coconut oil</text>
+<g clip-path="url(#win)"><rect x="30" y="300" width="280" height="176" fill="${f.glaze ? '#6B3F1A' : '#D9A23A'}"/>${windowChips(f)}<rect x="30" y="300" width="280" height="176" fill="url(#winShade)"/>
+  <path d="M60 330 L150 316 L96 470 L40 470 Z" fill="url(#glare)" opacity=".7"/><path d="M168 314 L190 312 L130 470 L118 470 Z" fill="#fff" opacity=".18"/></g>
+<path d="${WIN}" fill="none" stroke="${C.cream}" stroke-width="7"/><path d="${WIN}" fill="none" stroke="${C.gold}" stroke-width="2.5"/>
+<path d="M44 392 C120 386 220 380 296 378" fill="none" stroke="${C.gold}" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
+${embed('mascot/pose-wave.svg', 270, 336, 120, 168)}
 <g clip-path="url(#bag)"><path d="M0 470 H400 V500 H0 Z" fill="${C.cream}"/><path d="M0 470 H400 V486 H0 Z" fill="${C.gold}"/><path d="M0 491 H400" stroke="${C.maroon}" stroke-width="2.5"/></g>
-<rect x="232" y="312" width="132" height="30" rx="15" fill="${f.field}"/><text x="298" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="13" fill="${C.cream}">${f.name}</text>
-<text x="298" y="358" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11.5" fill="${C.ink}" opacity=".8">${f.note}</text>
-<circle cx="76" cy="324" r="30" fill="${C.cream}" stroke="${C.gold}" stroke-width="3"/><text x="76" y="320" text-anchor="middle" font-family="system-ui" font-size="8" font-weight="700" letter-spacing="1" fill="${C.ink}">NET WT</text><text x="76" y="337" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="17" fill="${C.ink}">100 g</text>
+<circle cx="62" cy="448" r="27" fill="${C.cream}" stroke="${C.gold}" stroke-width="3"/><text x="62" y="444" text-anchor="middle" font-family="system-ui" font-size="7.5" font-weight="700" letter-spacing="1" fill="${C.ink}">NET WT</text><text x="62" y="460" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="16" fill="${C.ink}">100 g</text>
 <text x="200" y="483" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="9.5" letter-spacing="2.6" fill="${C.ink}">FRESHLY MADE IN PALLAVARAM</text>
 ${crimpBand(14, 62)}${crimpBand(500, 548)}
 ${shading('bag')}
@@ -107,7 +131,8 @@ function back(key) {
 </g>
 ${embed('logos/kasavu-seal/mark.svg', 52, 70, 52, 52)}
 <text x="114" y="92" font-family="Georgia, serif" font-weight="700" font-size="22" fill="${C.cream}">Malabar Hot Chips</text>
-<text x="114" y="111" font-family="system-ui" font-weight="700" font-size="10" letter-spacing="2.4" fill="${C.yellow}">${f.name.toUpperCase()} BANANA CHIPS</text>
+<text x="114" y="108" font-family="system-ui" font-weight="700" font-size="10" letter-spacing="2.4" fill="${C.yellow}">${f.name.toUpperCase()} BANANA CHIPS</text>
+<text x="114" y="123" font-size="10.5" fill="${C.cream}" opacity=".9"><tspan font-family="'Noto Serif Tamil', serif">நேந்திரம் சிப்ஸ்</tspan></text>
 ${T(52, 162, 11.5, 0, 'font-family="Georgia, serif" font-style="italic"')}Thin-sliced Nendran bananas, fried in coconut oil</text>
 ${T(52, 178, 11.5, 0, 'font-family="Georgia, serif" font-style="italic"')}and made in small batches in Pallavaram.</text>
 ${steps.map(([k, l], i) => icon(k, 76 + i * 70, 214) + `<text x="${76 + i * 70}" y="254" text-anchor="middle" font-family="system-ui" font-weight="700" font-size="9.5" fill="${C.ink}">${l}</text>`).join('')}
@@ -142,12 +167,11 @@ if (process.argv[2]) {
 <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:22px;margin-top:18px">
 ${card(lab('FRONT · CLASSIC SALTED') + `<img src="${u('front-classic.svg')}" style="width:100%;filter:drop-shadow(0 18px 18px #0003)">`)}
 ${card(lab('BACK') + `<img src="${u('back-classic.svg')}" style="width:100%;filter:drop-shadow(0 18px 18px #0003)">`)}
-${card(lab('THE IDEA') + `<div style="font:14.5px/1.6 system-ui">
-<p><b>Top half:</b> a flavour-coloured panel that ends in the seal's coconut-oil wave, with a gold zari line.</p>
-<p><b>Bottom half:</b> kasavu cream with a gold border at the hem, so the packet wears the same mundu as Kunju.</p>
-<p><b>Banana leaf + chip pile</b> for appetite; Kunju waves from the corner.</p>
-<p><b>Gold crimp</b> top and bottom.</p>
-<p style="color:${C.maroon}"><b>Placeholders in maroon</b> on the back (nutrition, FSSAI, address, barcode) need your real details before printing. ₹50 is only on the 100 g classic.</p></div>`)}
+${card(lab('WHAT CHANGED') + `<div style="font:14.5px/1.6 system-ui">
+<p><b>Brand name, big:</b> "Malabar" in large cream serif with HOT CHIPS spaced in gold under it. The seal sits above as the stamp of quality.</p>
+<p><b>Tamil name:</b> நேந்திரம் சிப்ஸ் (Nendran chips) under "Banana Chips", on the front and the back.</p>
+<p><b>Clear window</b> cut in the shape of a banana leaf, with a gold edge and the leaf's midrib, so the real chips are the hero.</p>
+<p style="color:${C.maroon}"><b>Back placeholders</b> (nutrition, FSSAI, address, barcode, ingredients) still need your real details before printing.</p></div>`)}
 </div>
 <div style="margin-top:22px">${card(lab('FLAVOUR RANGE · SUGGESTED, FOR "PICK YOUR CRUNCH"') + `<div style="display:flex;justify-content:space-around;align-items:end">
 ${['classic', 'pepper', 'chilli', 'jaggery'].map((k) => `<div style="text-align:center;width:23%"><img src="${u(`front-${k}.svg`)}" style="width:100%;filter:drop-shadow(0 14px 14px #0003)"><div style="font:700 15px system-ui;margin-top:8px">${FLAVOURS[k].name}</div></div>`).join('')}
