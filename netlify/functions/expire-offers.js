@@ -8,8 +8,13 @@ const { getRuntime } = require('../../src/runtime');
 
 exports.handler = async (_event, context) => {
   context.callbackWaitsForEmptyEventLoop = false;
-  const { app } = await getRuntime({ serveStatic: false });
-  const expired = await app.locals.services.sweep({ force: true });
-  console.log(`expired ${expired} offer(s)`);
-  return { statusCode: 200, body: JSON.stringify({ expired }) };
+  try {
+    const { app } = await getRuntime({ serveStatic: false });
+    const expired = await app.locals.services.sweep({ force: true });
+    console.log(`expired ${expired} offer(s)`);
+    return { statusCode: 200, body: JSON.stringify({ expired }) };
+  } catch (err) {
+    console.error('offer expiry failed', err);
+    return { statusCode: 500, body: JSON.stringify({ error: 'offer expiry failed' }) };
+  }
 };

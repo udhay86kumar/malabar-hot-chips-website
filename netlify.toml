@@ -11,7 +11,9 @@
 [functions]
   node_bundler = "esbuild"
   # Keep the local-only PGlite build out of the function bundles.
-  external_node_modules = ["@electric-sql/pglite", "pg-native"]
+  ignored_node_modules = ["@electric-sql/pglite", "pg-native"]
+  # SQL migrations are read at runtime when DB_AUTO_SETUP=true.
+  included_files = ["src/db/migrations/*.sql"]
 
 [functions."expire-offers"]
   schedule = "*/5 * * * *"

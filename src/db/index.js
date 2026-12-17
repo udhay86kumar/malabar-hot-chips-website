@@ -2,7 +2,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
+// Bundlers (Netlify Functions) move this code away from the .sql files, which netlify.toml ships
+// via included_files at their original path under the function root.
+const MIGRATIONS_DIR = [
+  path.join(__dirname, 'migrations'),
+  path.join(process.env.LAMBDA_TASK_ROOT || process.cwd(), 'src', 'db', 'migrations'),
+  path.join(process.cwd(), 'src', 'db', 'migrations'),
+].find((dir) => fs.existsSync(dir)) || path.join(__dirname, 'migrations');
 
 /**
  * Thin database adapter shared by node-postgres (production / Neon) and PGlite (local dev, tests).

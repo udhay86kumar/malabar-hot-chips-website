@@ -4,6 +4,8 @@ Storefront for fresh and ready-made chips, with a shopkeeper **partial-acceptanc
 
 Stack: Node.js (>= 20), Express 5, PostgreSQL (Neon in production, embedded [PGlite](https://pglite.dev) for local dev and tests), vanilla HTML/CSS/JS (no build step), `node:test` + supertest. Deployed on **Netlify**: static UI plus the API as Netlify Functions.
 
+Live demo: https://malabar-hot-chips.netlify.app
+
 ## Run locally
 
 ```bash
@@ -24,6 +26,7 @@ To run against a real Postgres instead, set `DATABASE_URL` for `npm start`. For 
    - `DATABASE_URL`: the Neon connection string (skip if you used Netlify DB).
    - `SEED_DEMO_DATA` = `true` to create the demo shop, accounts and order BC1024 on first deploy. Leave it unset for real use.
    - `DEMO_PASSWORD`: set your own password for the demo accounts, because the site is public.
+   - `DB_AUTO_SETUP` = `true` if the build cannot reach the database (e.g. CLI deploys with `--no-build`). The API function then applies migrations, and the seed when enabled, on its first start.
    - Optional: `OFFER_TTL_MINUTES` (default 30).
 4. **Deploy.** Every deploy runs `npm run db:setup`, which applies pending migrations (and seeds when enabled). Migrations run once each, under an advisory lock.
 
