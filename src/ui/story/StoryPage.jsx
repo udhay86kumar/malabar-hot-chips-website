@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LazyMotion, domMax, m, MotionConfig, useReducedMotion } from 'framer-motion';
 import { SoundProvider, useSound, SoundIcon } from './soundContext';
 import MadeSection from './MadeSection';
+import FlavoursSection from './FlavoursSection';
 
 /*
  * Scroll-story site for Malabar Hot Chips, built one section at a time.
@@ -304,10 +305,11 @@ export default function StoryPage() {
         <main>
           <Hero />
           <MadeSection />
-          <section id="flavours" className="st-next alt">
+          <FlavoursSection />
+          <section className="st-next">
             <p className="st-eyebrow">Coming next</p>
-            <h2>Pick your crunch</h2>
-            <p>The four flavour packs, floating above their cards.</p>
+            <h2>Meet Kunju</h2>
+            <p>A few banana facts, and Kunju with a cup of chips.</p>
           </section>
         </main>
        </SoundProvider>
