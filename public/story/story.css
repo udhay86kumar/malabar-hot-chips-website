@@ -83,21 +83,23 @@ a { color: inherit; }
 .mk-intro { text-align: center; padding: 72px 24px 28px; }
 .mk-intro h2 { font: 700 clamp(34px, 5vw, 56px)/1.05 var(--serif); margin: 10px 0 12px; }
 .mk-intro p:last-child { margin: 0 auto; max-width: 520px; line-height: 1.6; opacity: .8; }
-/* taller than the screen so the scene pins in place while it plays, fully in view */
-.mk-track { height: 150vh; height: 150svh; position: relative; }
+/* a little taller than the screen: the scene pins briefly as it arrives, fully in view */
+.mk-track { height: 130vh; height: 130svh; position: relative; }
 .mk-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .mk-view { position: absolute; inset: 0; overflow: hidden; }
 .mk-backdrop { position: absolute; inset: 0; }
 .mk-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
 .mk-stage svg { display: block; overflow: visible; }
 
-.mk-steps { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 3; margin: 0; padding: 6px; list-style: none;
+.mk-head { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); z-index: 3; width: max-content; max-width: calc(100% - 24px);
+  display: flex; align-items: center; gap: 10px; }
+.mk-steps { position: relative; flex: none; margin: 0; padding: 6px; list-style: none;
   display: flex; gap: 4px; border-radius: 999px; background: rgba(251, 247, 236, .9); box-shadow: 0 6px 20px rgba(42, 36, 28, .14); overflow: hidden; }
 .mk-steps li { position: relative; z-index: 1; border-radius: 999px; color: rgba(42, 36, 28, .55); white-space: nowrap; }
 .mk-steps button { all: unset; cursor: pointer; display: block; padding: 8px 16px; border-radius: 999px; font: 700 14px var(--sans); color: inherit; }
 .mk-steps button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .mk-steps li:not(.on) button:hover { background: rgba(31, 77, 58, .08); }
-.mk-replay { margin-top: 12px; border: 0; border-radius: 999px; padding: 9px 16px; background: var(--green); color: var(--cream); font: 700 14px var(--sans); cursor: pointer; }
+.mk-replay { flex: none; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--green); color: var(--cream); font: 700 14px var(--sans); cursor: pointer; }
 .mk-replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .mk-shimmer { transform-box: fill-box; transform-origin: center; animation: mk-shine 2.4s ease-in-out infinite alternate; }
 @keyframes mk-shine { from { transform: translateX(-30px) scaleX(.8); opacity: .15; } to { transform: translateX(40px) scaleX(1.15); opacity: .45; } }
@@ -106,11 +108,6 @@ a { color: inherit; }
 .mk-steps li.on { background: var(--green); color: var(--cream); }
 .mk-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--gold); }
 
-.mk-caption { position: absolute; z-index: 3; left: clamp(18px, 5vw, 80px); bottom: clamp(24px, 8vh, 90px); width: min(400px, calc(100% - 36px));
-  padding: 22px 26px; border-radius: 22px; background: rgba(251, 247, 236, .94); box-shadow: 0 12px 36px rgba(42, 36, 28, .18); }
-.mk-caption .mk-n { margin: 0; font: 800 13px var(--sans); letter-spacing: .2em; color: var(--maroon); }
-.mk-caption h3 { margin: 4px 0 6px; font: 700 34px var(--serif); color: var(--green); }
-.mk-caption p:last-child { margin: 0; font-size: 17px; line-height: 1.5; }
 
 .mk-steam { animation: mk-rise 3.2s ease-in-out infinite; }
 @keyframes mk-rise { 0% { transform: translateY(20px); opacity: 0; } 30% { opacity: .55; } 100% { transform: translateY(-60px); opacity: 0; } }
@@ -126,16 +123,10 @@ a { color: inherit; }
 .mk-still .mk-n { color: var(--maroon); font-weight: 800; margin-right: 10px; letter-spacing: .1em; }
 
 @media (max-width: 700px) {
-  .mk-steps { top: 78px; }
   .mk-steps button { padding: 7px 10px; font-size: 13px; }
   .mk-steps li span { display: none; }
-  .mk-caption { padding: 16px 18px; }
-  .mk-caption h3 { font-size: 26px; }
-  .mk-caption p:last-child { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .mk-steam, .mk-bubble, .mk-flame, .mk-shimmer { animation: none; } }
-/* on wide screens the caption sits on the empty wall, clear of the action */
-.mk-sticky.wide .mk-caption { top: 150px; bottom: auto; }
 .st-navsound { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; cursor: pointer; background: transparent; color: var(--green); }
 .st-navsound:hover { background: rgba(31, 77, 58, .08); }
 .st-navsound[aria-pressed="true"] { background: var(--green); color: var(--cream); }
@@ -309,12 +300,27 @@ a { color: inherit; }
   .ft-packet, .ft-kunju { left: 22%; width: 130px; }
   .ft-bottom { flex-direction: column; }
 }
-/* short landscape screens (phones on their side): a compact caption so the scene stays visible */
+.mk-line { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 18px; border-radius: 999px;
+  background: rgba(251, 247, 236, .94); box-shadow: 0 6px 20px rgba(42, 36, 28, .14); }
+.mk-line p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
+.mk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* narrower screens: the caption sits under the step buttons */
+@media (max-width: 1100px) {
+  .mk-head { flex-direction: column; gap: 8px; width: min(560px, calc(100% - 24px)); }
+  .mk-line { width: 100%; justify-content: center; border-radius: 18px; padding: 8px 10px 8px 16px; }
+  .mk-line p { text-align: center; flex: 1; }
+}
+@media (max-width: 700px) {
+  .mk-head { top: 74px; }
+  .mk-line { min-height: 0; }
+  .mk-line p { font-size: 14px; }
+  .mk-replay { padding: 6px 11px; font-size: 13px; }
+}
 @media (max-height: 520px) and (orientation: landscape) {
-  .mk-steps { top: 74px; }
+  .mk-head { top: 78px; flex-direction: row; width: max-content; }
   .mk-steps button { padding: 6px 10px; font-size: 12px; }
-  .mk-sticky.wide .mk-caption { top: 124px; width: min(260px, calc(100% - 36px)); padding: 12px 14px; }
-  .mk-caption h3 { font-size: 20px; margin: 2px 0 4px; }
-  .mk-caption p:last-child { font-size: 13px; }
-  .mk-replay { margin-top: 8px; padding: 6px 12px; font-size: 12px; }
+  .mk-steps li span { display: none; }
+  .mk-line { width: auto; min-height: 0; border-radius: 999px; padding: 5px 6px 5px 12px; }
+  .mk-line p { font-size: 12px; }
+  .mk-replay { padding: 5px 10px; font-size: 12px; }
 }

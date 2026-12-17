@@ -61,11 +61,14 @@ const rng = (seed) => () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
 function Backdrop() {
   return (
     <g>
-      <rect x="-400" y="-300" width={SW + 800} height="820" fill="url(#mWall)" />
-      <rect x="-400" y="500" width={SW + 800} height="700" fill="url(#mWood)" />
-      <path d={`M-400 500 H${SW + 400}`} stroke="#E2AE6E" strokeWidth="3" opacity=".8" />
-      {[560, 620, 700, 790, 860].map((y, i) => (
-        <path key={y} d={`M-400 ${y} C400 ${y - 8 + i * 3} 900 ${y + 10} ${SW + 400} ${y - 4}`} stroke="#7A5228" strokeWidth={1.5 + (i % 2)} opacity=".22" fill="none" />
+      {/* wall and table run well past the frame, for wide, tall and zoomed views */}
+      <rect x="-1400" y="-1300" width={SW + 2800} height="1010" fill="#F1DDAE" />
+      <rect x="-1400" y="-300" width={SW + 2800} height="820" fill="url(#mWall)" />
+      <rect x="-1400" y="500" width={SW + 2800} height="700" fill="url(#mWood)" />
+      <rect x="-1400" y="1190" width={SW + 2800} height="1200" fill="#8A5C2C" />
+      <path d={`M-1400 500 H${SW + 1400}`} stroke="#E2AE6E" strokeWidth="3" opacity=".8" />
+      {[560, 620, 700, 790, 860, 950, 1060].map((y, i) => (
+        <path key={y} d={`M-1400 ${y} C400 ${y - 8 + i * 3} 900 ${y + 10} ${SW + 1400} ${y - 4}`} stroke="#7A5228" strokeWidth={1.5 + (i % 2)} opacity=".22" fill="none" />
       ))}
       <ellipse cx="800" cy="640" rx="760" ry="300" fill="url(#mPool)" />
     </g>
@@ -472,9 +475,9 @@ function Defs() {
       <clipPath id="mBox"><rect width={SW} height={SH} /></clipPath>
       {/* stations draw past their 1600×900 frame to fill wider or taller screens; during a camera pan
           the outgoing one stops at its right edge and the incoming one at its left, so they meet cleanly */}
-      <clipPath id="mBleed"><rect x={-1200} y={-600} width={SW + 2400} height={SH + 1200} /></clipPath>
-      <clipPath id="mBleedL"><rect x={-1200} y={-600} width={SW + 1200} height={SH + 1200} /></clipPath>
-      <clipPath id="mBleedR"><rect x={0} y={-600} width={SW + 1200} height={SH + 1200} /></clipPath>
+      <clipPath id="mBleed"><rect x={-1200} y={-1200} width={SW + 2400} height={SH + 2400} /></clipPath>
+      <clipPath id="mBleedL"><rect x={-1200} y={-1200} width={SW + 1200} height={SH + 2400} /></clipPath>
+      <clipPath id="mBleedR"><rect x={0} y={-1200} width={SW + 1200} height={SH + 2400} /></clipPath>
     </defs>
   );
 }
@@ -490,31 +493,41 @@ function useFit(ref, enabled) {
   return box;
 }
 
-// Wide screens: the whole 900-unit height always fits, so nothing at the bottom (scale readout,
-// Kunju's feet) is cut off, and the held station fills any extra width. Narrow screens: fit the central
-// 900 units of width, placed between the step buttons and the caption card so neither covers it.
-function fit(box) {
+// Each station is framed by its "action box" (frame units of the 1600×900 view, after the station's own
+// zoom): the box is fitted as large as possible into the space below the step bar, and the station
+// draws past its frame to fill the rest of the screen. Phones (narrow) use tighter boxes because they
+// are limited by width. Between stations the box is blended as the camera pans.
+const FOCUS = {
+  wide: [[260, 90, 1350, 875], [260, 95, 1390, 880], [380, 200, 1300, 850]],
+  narrow: [[480, 95, 1265, 875], [440, 110, 1265, 880], [420, 200, 1200, 850]],
+};
+function frame(box, headBottom, c) {
   const { w, h } = box;
-  if (w / h >= 1.25) {
-    // the caption card sits top-left; slide (and if needed shrink) the scene so its action, which
-    // spans about x 420..1360, starts to the right of the card
-    const L = Math.min(80, Math.max(18, 0.05 * w)) + Math.min(h <= 520 ? 260 : 400, w - 36) + 24;
-    const k = Math.min(h / SH, (w - 8 - L) / 980);
-    return { k, left: Math.max((w - SW * k) / 2, L - 380 * k), top: (h - SH * k) / 2 };
-  }
-  const T = w <= 700 ? 128 : 150; // below the step buttons
-  const C = (w <= 700 ? 170 : 215) + Math.min(90, Math.max(24, 0.08 * h)) + 12; // caption card and its margin
-  const k = Math.min(w / 900, Math.max(0.2, (h - T - C) / 720));
-  return { k, left: w / 2 - 810 * k, top: T - 160 * k + (h - T - C - 720 * k) / 2 };
+  const list = w / h >= 1 ? FOCUS.wide : FOCUS.narrow;
+  const i = Math.min(1, Math.floor(c)), t = Math.max(0, Math.min(1, c - i));
+  const [x0, y0, x1, y1] = list[i].map((v, j) => v + (list[i + 1][j] - v) * t);
+  const pad = w <= 700 ? 8 : 24;
+  const rx = pad, rw = w - 2 * pad, ry = headBottom + 10, rh = Math.max(80, h - ry - 12);
+  const k = Math.min(rw / (x1 - x0), rh / (y1 - y0));
+  const left = rx + (rw - (x1 - x0) * k) / 2 - x0 * k;
+  const top = ry + (rh - (y1 - y0) * k) * (w / h >= 1 ? 0.5 : 0.3) - y0 * k; // tall screens: sit nearer the caption
+  return { k, left, top };
 }
-function Stage({ box, children }) {
-  const { k, left, top } = fit(box);
-  const hz = Math.round(top + 500 * k); // horizon: where the wall meets the table
-  const bg = `linear-gradient(#F1DDAE 0, #F8EBCB ${hz}px, #E2AE6E ${hz}px, #B98247 ${hz + 3}px, #8A5C2C 100%)`;
+function Stage({ box, head, cam, children }) {
+  const ref = useRef(null);
+  const bg = useRef(null);
+  const apply = () => {
+    const { k, left, top } = frame(box, head, -cam.get() / SW);
+    if (ref.current) ref.current.style.transform = `translate(${left}px, ${top}px) scale(${k})`;
+    const hz = Math.round(top + 500 * k); // horizon: where the wall meets the table
+    if (bg.current) bg.current.style.background = `linear-gradient(#F1DDAE 0, #F8EBCB ${hz}px, #E2AE6E ${hz}px, #B98247 ${hz + 3}px, #8A5C2C 100%)`;
+  };
+  useMotionValueEvent(cam, 'change', apply);
+  useLayoutEffect(apply, [box, head]);
   return (
     <>
-      <div className="mk-backdrop" style={{ background: bg }} />
-      <div className="mk-stage" style={{ transform: `translate(${left}px, ${top}px) scale(${k})` }}>{children}</div>
+      <div className="mk-backdrop" ref={bg} />
+      <div className="mk-stage" ref={ref}>{children}</div>
     </>
   );
 }
@@ -542,8 +555,17 @@ export default function MadeSection() {
   const reduce = useReducedMotion();
   const view = useRef(null);
   const box = useFit(view, !reduce);
+  const headRef = useRef(null);
+  const [head, setHead] = useState(150); // bottom edge of the step bar, in px from the top of the scene
+  useLayoutEffect(() => {
+    const el = headRef.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setHead(el.offsetTop + el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [reduce]);
   const p = useMotionValue(0);
-  const inView = useInView(view, { amount: 0.7 }); // the pinned scene, not the taller scroll track
+  const inView = useInView(view, { amount: 0.75 }); // the pinned scene, not the taller scroll track
   const run = useRef(null);
   const camX = useTransform(p, CAM_IN, CAM_OUT);
   const lps = WIN.map(([a, b]) => useTransform(p, [a, b], [0, 1], { clamp: true })); // fixed length, hook order is stable
@@ -587,9 +609,9 @@ export default function MadeSection() {
       </div>
       {reduce ? <StillPanels /> : (
         <div className="mk-track">
-          <div className={`mk-sticky ${box.w / box.h >= 1.25 ? 'wide' : 'narrow'}`}>
+          <div className="mk-sticky">
             <div className="mk-view" ref={view}>
-              <Stage box={box}>
+              <Stage box={box} head={head} cam={camX}>
                 <svg viewBox={`0 0 ${SW * 3} ${SH}`} width={SW * 3} height={SH} aria-hidden="true">
                   <Defs />
                   <m.g style={{ x: camX }}>
@@ -603,23 +625,24 @@ export default function MadeSection() {
                 </svg>
               </Stage>
             </div>
-            <ol className="mk-steps" aria-label="Steps">
-              {STEPS.map((s, i) => (
-                <li key={s.key} className={i === step ? 'on' : i < step ? 'past' : ''}>
-                  <button type="button" onClick={() => jump(START[i])} aria-current={i === step ? 'step' : undefined}><span>{s.n}</span>{s.title}</button>
-                </li>
-              ))}
-              <m.i className="mk-bar" style={{ width: bar }} aria-hidden="true" />
-            </ol>
-            <div className="mk-caption" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                <m.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
-                  <p className="mk-n">{STEPS[step].n}</p>
-                  <h3>{STEPS[step].title}</h3>
-                  <p>{STEPS[step].text}</p>
-                </m.div>
-              </AnimatePresence>
-              {done && <button type="button" className="mk-replay" onClick={() => jump(0)}>↻ Watch again</button>}
+            {/* step buttons and the caption share one bar above the scene, so nothing covers the action */}
+            <div className="mk-head" ref={headRef}>
+              <ol className="mk-steps" aria-label="Steps">
+                {STEPS.map((s, i) => (
+                  <li key={s.key} className={i === step ? 'on' : i < step ? 'past' : ''}>
+                    <button type="button" onClick={() => jump(START[i])} aria-current={i === step ? 'step' : undefined}><span>{s.n}</span>{s.title}</button>
+                  </li>
+                ))}
+                <m.i className="mk-bar" style={{ width: bar }} aria-hidden="true" />
+              </ol>
+              <div className="mk-line" aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.p key={step} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
+                    <b className="mk-sr">{STEPS[step].title}: </b>{STEPS[step].text}
+                  </m.p>
+                </AnimatePresence>
+                {done && <button type="button" className="mk-replay" onClick={() => jump(0)}>↻ Watch again</button>}
+              </div>
             </div>
           </div>
         </div>
