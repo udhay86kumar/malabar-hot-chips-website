@@ -5,7 +5,7 @@ const path = require('path');
 const B = path.join(__dirname, '..');
 const OUT = __dirname;
 const C = { ink: '#2A241C', gold: '#C9972B', yellow: '#F2C14E', green: '#1F4D3A', maroon: '#7A1F2B', cream: '#FBF7EC', line: '#A8761A' };
-const W = 1600, H = 900, GROUND = 792, THREAD_X = 1150;
+const W = 1600, H = 900, GROUND = 744, THREAD_X = 1160;
 
 let n = 0;
 function embed(file, x, y, w, h, extra = '') {
@@ -15,90 +15,130 @@ function embed(file, x, y, w, h, extra = '') {
   return s.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" ${extra} `);
 }
 
-const palm = (x, y, s, flip = 1) => {
-  const fronds = [[-150, -40], [-120, 10], [-70, 40], [60, 40], [120, 6], [150, -42], [20, -70], [-40, -72]];
-  return `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})">
-  <path d="M0 0 C-10 -120 10 -260 40 -380" fill="none" stroke="#5B4326" stroke-width="22" stroke-linecap="round"/>
-  ${[-60, -120, -180, -240, -300].map((yy, i) => `<path d="M${-8 + i * 6} ${yy} l22 -6" stroke="#3E2D18" stroke-width="3" opacity=".5"/>`).join('')}
-  <g transform="translate(40 -380)">${fronds.map(([dx, dy]) => `<path d="M0 0 Q${dx * 0.5} ${dy - 40} ${dx} ${dy + 30}" fill="none" stroke="${C.green}" stroke-width="16" stroke-linecap="round"/><path d="M0 0 Q${dx * 0.5} ${dy - 40} ${dx} ${dy + 30}" fill="none" stroke="#2E6B4F" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/>`).join('')}
-  <circle cx="-6" cy="10" r="11" fill="#6E8B3D"/><circle cx="10" cy="14" r="11" fill="#5E7A33"/><circle cx="2" cy="24" r="10" fill="#6E8B3D"/></g></g>`;
-};
-const farPalm = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#3E6B55" stroke-linecap="round"><path d="M0 0 C-3 -30 3 -60 8 -90" stroke-width="4"/><g transform="translate(8 -90)" stroke-width="5">${[[-30, 6], [-20, 14], [20, 14], [30, 6], [0, -12]].map(([dx, dy]) => `<path d="M0 0 Q${dx / 2} ${dy - 14} ${dx} ${dy + 8}"/>`).join('')}</g></g>`;
-const boat = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-70 0 Q0 18 70 0 L58 12 Q0 26 -58 12 Z" fill="#4A3318"/><path d="M-46 0 Q-46 -30 0 -32 Q46 -30 46 0 Z" fill="#8A6A3A"/><path d="M-46 -4 Q0 -10 46 -4" stroke="#C9972B" stroke-width="2" fill="none"/></g>`;
+const seeded = (seed) => () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
 
-function thoranam() {
-  let s = `<path d="M-20 34 Q${W / 2} 78 ${W + 20} 34" fill="none" stroke="#6B4A22" stroke-width="3"/>`;
+function roof() {
+  let t = `<rect x="0" y="0" width="${W}" height="66" fill="#A84A28"/>`;
+  for (let row = 0; row < 2; row++) for (let x = -40 + (row % 2) * 30; x < W + 60; x += 60) {
+    const y = 4 + row * 30;
+    t += `<path d="M${x} ${y} h60 v22 a30 10 0 0 1 -60 0 Z" fill="${row === 1 ? '#B9572F' : '#A84A28'}" stroke="#7E3418" stroke-width="2"/><path d="M${x + 8} ${y + 6} h40" stroke="#D07A4E" stroke-width="3" opacity=".5" stroke-linecap="round"/>`;
+  }
+  return t + `<rect x="0" y="64" width="${W}" height="20" fill="#6B4A22"/><path d="M0 70 H${W}" stroke="#8A6234" stroke-width="2"/><path d="M0 84 H${W}" stroke="#3E2A12" stroke-width="3"/>`;
+}
+function thoranam(y0 = 84) {
+  let s = `<path d="M-20 ${y0} Q${W / 2} ${y0 + 40} ${W + 20} ${y0}" fill="none" stroke="#5B3E1C" stroke-width="3"/>`;
   for (let i = 0; i < 30; i++) {
-    const x = 20 + i * 54, t = x / W, y = 34 + 4 * 44 * t * (1 - t) + 2;
-    const rot = (i % 2 ? 6 : -6);
+    const x = 20 + i * 54, t = x / W, y = y0 + 4 * 40 * t * (1 - t) - 2;
     s += i % 5 === 2
       ? `<g transform="translate(${x} ${y + 10})"><circle r="11" fill="#E8892B"/><circle r="6" fill="#F2A93B"/><circle r="2.5" fill="#B5561C"/></g>`
-      : `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 C14 18 12 52 0 70 C-12 52 -14 18 0 0 Z" fill="${i % 2 ? '#3E7A3A' : '#4E8C3F'}" stroke="#2D5E2B" stroke-width="1.5"/><path d="M0 4 V66" stroke="#9CC46E" stroke-width="1.5"/></g>`;
+      : `<g transform="translate(${x} ${y}) rotate(${i % 2 ? 6 : -6})"><path d="M0 0 C14 18 12 52 0 70 C-12 52 -14 18 0 0 Z" fill="${i % 2 ? '#3E7A3A' : '#4E8C3F'}" stroke="#2D5E2B" stroke-width="1.5"/><path d="M0 4 V66" stroke="#9CC46E" stroke-width="1.5"/></g>`;
   }
   return s;
 }
+function jar(x, y, kind) {
+  const r = seeded(x + y); const fills = { yellow: ['#F2C14E', '#E3AE3E'], brown: ['#9A5E26', '#7E4A1C'], red: ['#F0B84A', '#E3AE3E'], pepper: ['#F2C14E', '#E9B640'], mix: ['#E8892B', '#C96A1E'] }[kind];
+  let chips = '';
+  for (let i = 0; i < 26; i++) chips += `<ellipse cx="${(x - 34 + r() * 68).toFixed(1)}" cy="${(y - 70 + r() * 76).toFixed(1)}" rx="${(9 + r() * 5).toFixed(1)}" ry="${(5 + r() * 4).toFixed(1)}" fill="${fills[i % 2]}" stroke="#A8761A" stroke-width="1"/>` +
+    (kind === 'red' && i % 2 ? `<circle cx="${(x - 30 + r() * 60).toFixed(1)}" cy="${(y - 66 + r() * 70).toFixed(1)}" r="2" fill="#B8321F"/>` : '') + (kind === 'pepper' && i % 2 ? `<circle cx="${(x - 30 + r() * 60).toFixed(1)}" cy="${(y - 66 + r() * 70).toFixed(1)}" r="2" fill="#2A241C"/>` : '');
+  return `<g><clipPath id="j${x}${y}"><rect x="${x - 42}" y="${y - 96}" width="84" height="104" rx="16"/></clipPath>
+  <g clip-path="url(#j${x}${y})">${chips}</g>
+  <rect x="${x - 42}" y="${y - 96}" width="84" height="104" rx="16" fill="#DDEFF0" fill-opacity=".28" stroke="#9FB9B5" stroke-width="2.5"/>
+  <path d="M${x - 30} ${y - 84} v70" stroke="#fff" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+  <rect x="${x - 34}" y="${y - 112}" width="68" height="18" rx="5" fill="${C.gold}" stroke="#8E6618" stroke-width="2"/><rect x="${x - 22}" y="${y - 50}" width="44" height="22" rx="4" fill="${C.cream}" stroke="${C.gold}" stroke-width="1.5"/><circle cx="${x}" cy="${y - 39}" r="6" fill="${C.green}"/></g>`;
+}
+function bananaBunch(x, y) {
+  let s = `<path d="M${x} 84 V${y}" stroke="#5B3E1C" stroke-width="4"/><path d="M${x} ${y} V${y + 230}" stroke="#6B5A2A" stroke-width="14" stroke-linecap="round"/>`;
+  for (let row = 0; row < 5; row++) for (const k of [-1, 1]) for (const spread of [0.6, 1.2]) {
+    const by = y + 40 + row * 42, dx = k * 34 * spread;
+    const d = `M${x} ${by} C${x + dx} ${by + 14} ${x + dx * 1.6} ${by - 4} ${x + dx * 1.8} ${by - 34}`;
+    s += `<path d="${d}" fill="none" stroke="#7E7A22" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${row < 2 ? '#C9C24A' : '#B5B23E'}" stroke-width="17" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#E6DC86" stroke-width="5" stroke-linecap="round" opacity=".6"/><circle cx="${x + dx * 1.8}" cy="${by - 36}" r="4" fill="#3E3412"/>`;
+  }
+  return s;
+}
+function uruli(cx, top) {
+  const steam = [-60, 0, 60].map((d, i) => `<path d="M${cx + d} ${top - 10} c-22 -40 22 -70 0 -110 c-10 -20 8 -36 2 -50" fill="none" stroke="#fff" stroke-width="${10 - i * 2}" stroke-linecap="round" opacity=".5"/>`).join('');
+  const r = seeded(cx); let chips = '';
+  for (let i = 0; i < 14; i++) chips += `<ellipse cx="${(cx - 110 + r() * 220).toFixed(1)}" cy="${(top + 2 + r() * 14).toFixed(1)}" rx="${(13 + r() * 5).toFixed(1)}" ry="5" fill="${i % 2 ? '#F2C14E' : '#E9B640'}" stroke="#A8761A" stroke-width="1"/>`;
+  return `${steam}<path d="M${cx - 170} ${top} C${cx - 160} ${top + 70} ${cx + 160} ${top + 70} ${cx + 170} ${top} Z" fill="url(#brass)" stroke="#7A5512" stroke-width="3"/>
+  <ellipse cx="${cx}" cy="${top}" rx="170" ry="24" fill="#B8862A" stroke="#7A5512" stroke-width="3"/><ellipse cx="${cx}" cy="${top + 4}" rx="152" ry="17" fill="#D9A23A"/>${chips}
+  ${[-120, -50, 30, 100].map((d) => `<circle cx="${cx + d}" cy="${top + 6}" r="3" fill="#FFF4C4" opacity=".8"/>`).join('')}
+  <path d="M${cx - 178} ${top + 4} q-24 -6 -26 14 q10 10 26 2 M${cx + 178} ${top + 4} q24 -6 26 14 q-10 10 -26 2" fill="none" stroke="#8E6618" stroke-width="6" stroke-linecap="round"/>`;
+}
+function lamp(cx, base) {
+  return `<g><ellipse cx="${cx}" cy="${base - 4}" rx="46" ry="10" fill="#8E6618"/><path d="M${cx - 40} ${base - 6} Q${cx} ${base - 40} ${cx + 40} ${base - 6} Z" fill="url(#brass)"/>
+  <rect x="${cx - 7}" y="${base - 170}" width="14" height="140" fill="url(#brass)"/>${[0, 40, 80].map((d) => `<ellipse cx="${cx}" cy="${base - 60 - d}" rx="12" ry="6" fill="#B8862A"/>`).join('')}
+  <path d="M${cx - 44} ${base - 172} Q${cx} ${base - 140} ${cx + 44} ${base - 172} Z" fill="url(#brass)" stroke="#7A5512" stroke-width="2"/>
+  <path d="M${cx} ${base - 236} l8 -14 l8 14 l-8 10 z M${cx - 6} ${base - 212} h12 v40 h-12 z" fill="#B8862A"/>
+  ${[-36, 36].map((d) => `<g transform="translate(${cx + d} ${base - 178})"><circle r="34" fill="#FFD36A" opacity=".25"/><path d="M0 -26 C10 -12 9 2 0 6 C-9 2 -10 -12 0 -26 Z" fill="#FFB43A"/><path d="M0 -16 C5 -8 4 0 0 3 C-4 0 -5 -8 0 -16 Z" fill="#FFF1B8"/></g>`).join('')}</g>`;
+}
 
 function scene(inner, { thread = 'hang', glow = 0.55 } = {}) {
+  const tassel = (x, y, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><circle r="10" fill="${C.gold}"/><path d="M-7 6 L-10 44 M-3 6 L-4 46 M0 6 V48 M3 6 L4 46 M7 6 L10 44" stroke="${C.gold}" stroke-width="2.8" stroke-linecap="round"/></g>`;
   const threadSvg = thread === 'hang'
-    ? `<path d="M${THREAD_X} 62 V430" stroke="${C.maroon}" stroke-width="3"/><g transform="translate(${THREAD_X} 430)"><circle r="9" fill="${C.gold}"/><path d="M-7 6 L-10 40 M-3 6 L-4 42 M0 6 V44 M3 6 L4 42 M7 6 L10 40" stroke="${C.gold}" stroke-width="2.5" stroke-linecap="round"/></g>`
-    : thread === 'swing' ? `<path d="M${THREAD_X} 62 Q${THREAD_X + 30} 200 ${THREAD_X + 70} 300" fill="none" stroke="${C.maroon}" stroke-width="3"/><g transform="translate(${THREAD_X + 70} 300) rotate(-28)"><circle r="9" fill="${C.gold}"/><path d="M-7 6 L-10 40 M-3 6 L-4 42 M0 6 V44 M3 6 L4 42 M7 6 L10 40" stroke="${C.gold}" stroke-width="2.5" stroke-linecap="round"/></g><path d="M${THREAD_X + 96} 270 q14 10 10 26 M${THREAD_X + 110} 250 q20 16 14 40" fill="none" stroke="${C.maroon}" stroke-width="2.5" opacity=".5" stroke-linecap="round"/>` : thread;
+    ? `<path d="M${THREAD_X} 100 V360" stroke="${C.maroon}" stroke-width="3.5"/>${tassel(THREAD_X, 360)}`
+    : thread === 'swing' ? `<path d="M${THREAD_X} 100 Q${THREAD_X + 24} 200 ${THREAD_X + 62} 290" fill="none" stroke="${C.maroon}" stroke-width="3.5"/>${tassel(THREAD_X + 62, 290, -28)}<path d="M${THREAD_X + 92} 262 q14 10 10 26 M${THREAD_X + 106} 240 q20 16 14 40" fill="none" stroke="${C.maroon}" stroke-width="2.5" opacity=".5" stroke-linecap="round"/>` : thread;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6DFA4"/><stop offset=".55" stop-color="#FBEFCB"/><stop offset="1" stop-color="#FBF7EC"/></linearGradient>
-<radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".45" stop-color="#F6CB5A" stop-opacity=".85"/><stop offset="1" stop-color="#F2C14E" stop-opacity="0"/></radialGradient>
-<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B7A62"/><stop offset="1" stop-color="#1F4D3A"/></linearGradient>
-<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFDDAE"/><stop offset="1" stop-color="#E2C98E"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFD9A6"/><stop offset="1" stop-color="#F7E9C6"/></linearGradient>
+<radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".45" stop-color="#F6CB5A" stop-opacity=".7"/><stop offset="1" stop-color="#F2C14E" stop-opacity="0"/></radialGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6618"/><stop offset=".35" stop-color="#E8BE58"/><stop offset=".6" stop-color="#C9972B"/><stop offset="1" stop-color="#7A5512"/></linearGradient>
+<linearGradient id="teak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5228"/><stop offset="1" stop-color="#4E3418"/></linearGradient>
+<linearGradient id="ray" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".7"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></linearGradient>
+<filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.8"/></filter>
 </defs>
-<rect width="${W}" height="${H}" fill="url(#sky)"/>
-<circle cx="${THREAD_X}" cy="560" r="${300}" fill="url(#sun)" opacity="${glow + 0.3}"/>
-<circle cx="${THREAD_X}" cy="560" r="120" fill="#F7D774" opacity="${glow}"/>
-<path d="M0 548 C200 538 420 552 640 544 C900 534 1200 550 1600 540 V600 H0 Z" fill="#2E5E4A"/>
-${[[40, .6], [110, .5], [640, .7], [720, .55], [1330, 1], [1420, .85], [1500, 1.1]].map(([x, sc], i) => farPalm(x, 552 - (i % 3) * 3, sc)).join('')}
-<rect x="0" y="592" width="${W}" height="140" fill="url(#water)"/>
-<g fill="none" stroke="${C.gold}" stroke-linecap="round" opacity=".7">${[620, 650, 684, 716].map((y, i) => `<path d="M${-40 + i * 60} ${y} C${200 + i * 30} ${y - 12} ${400} ${y + 12} ${640 + i * 20} ${y} S${1100} ${y - 10} ${1640} ${y}" stroke-width="${2.5 - i * 0.4}" stroke-dasharray="${60 + i * 20} ${40 + i * 10}"/>`).join('')}</g>
-<path d="M${THREAD_X - 110} 600 h220 M${THREAD_X - 70} 622 h140 M${THREAD_X - 40} 646 h80" stroke="#F7D774" stroke-width="4" opacity=".55" stroke-linecap="round"/>
-${boat(330, 600)}
-<path d="M0 742 C300 716 700 726 1000 724 C1250 722 1450 712 1600 720 V${H} H0 Z" fill="url(#sand)"/>
-<path d="M0 742 C300 716 700 726 1000 724 C1250 722 1450 712 1600 720" fill="none" stroke="${C.gold}" stroke-width="3" opacity=".6"/>
-${palm(-30, 920, 0.9)}${palm(1560, 900, 1.15, -1)}
+<rect width="${W}" height="${H}" fill="url(#wall)"/>
+<g filter="url(#soft)" opacity=".92">
+  <circle cx="${THREAD_X}" cy="500" r="340" fill="url(#sun)" opacity="${glow}"/>
+  ${[350, 540].map((y) => `<rect x="790" y="${y}" width="620" height="16" rx="3" fill="#7A5228"/><rect x="790" y="${y + 16}" width="620" height="6" fill="#4E3418" opacity=".5"/>`).join('')}
+  ${[[850, 350, 'yellow'], [990, 350, 'pepper'], [1130, 350, 'red'], [1270, 350, 'brown'], [1360, 350, 'yellow'], [850, 540, 'mix'], [990, 540, 'yellow'], [1270, 540, 'yellow'], [1360, 540, 'pepper']].map(([x, y, k]) => jar(x, y, k)).join('')}
+  ${bananaBunch(1500, 150)}
+</g>
+<path d="M0 84 L520 84 L980 740 L0 740 Z" fill="url(#ray)" opacity=".35"/>
+${roof()}
 ${thoranam()}
 ${threadSvg}
+${uruli(250, GROUND - 52)}
+<rect x="0" y="${GROUND - 6}" width="${W}" height="30" fill="#A8743E"/><path d="M0 ${GROUND - 4} H${W}" stroke="#D29A5A" stroke-width="3"/>
+<rect x="0" y="${GROUND + 24}" width="${W}" height="${H - GROUND}" fill="url(#teak)"/>
+<path d="M0 ${GROUND + 44} H${W}" stroke="${C.gold}" stroke-width="7"/><path d="M0 ${GROUND + 53} H${W}" stroke="${C.maroon}" stroke-width="2.5"/>
+${Array.from({ length: 8 }, (_, i) => `<rect x="${24 + i * 200}" y="${GROUND + 70}" width="176" height="120" rx="6" fill="#5B3E1C" stroke="#3E2A12" stroke-width="2"/><circle cx="${112 + i * 200}" cy="${GROUND + 70}" r="4" fill="${C.gold}"/>`).join('')}
+${lamp(1530, GROUND - 4)}
 ${inner}
 </svg>`;
 }
 
 // Pose placement: pose viewBox is 300x420 starting at (-150,-230); feet ~ y=176 -> 406/420 down.
-const KH = 330, KW = KH * 300 / 420;
+const KH = 430, KW = KH * 300 / 420;
 const kunjuAt = (file, cx, extra = '') => embed(file, cx - KW / 2, GROUND - KH * 0.967, KW, KH, extra);
 // Packet: 400x560
-const PH = 380, PW = PH * 400 / 560;
+const PH = 480, PW = PH * 400 / 560;
 const packetAt = (cx, bottom, rot = -5) => `<g transform="rotate(${rot} ${cx} ${bottom})">${embed('packet/front-classic.svg', cx - PW / 2, bottom - PH, PW, PH)}</g>`;
-const shadow = (cx, w, o = 0.18) => `<ellipse cx="${cx}" cy="${GROUND + 4}" rx="${w}" ry="14" fill="${C.ink}" opacity="${o}"/>`;
-const leafMat = (cx) => `<g transform="translate(${cx} ${GROUND + 2})"><path d="M-190 0 C-120 -34 120 -34 200 0 C120 30 -120 30 -190 0 Z" fill="#3E7A3A" stroke="#2D5E2B" stroke-width="3"/><path d="M-188 0 H198" stroke="#9CC46E" stroke-width="3"/></g>`;
+const shadow = (cx, w, o = 0.18) => `<ellipse cx="${cx}" cy="${GROUND + 4}" rx="${w}" ry="16" fill="${C.ink}" opacity="${o}"/>`;
+const leafMat = (cx) => `<g transform="translate(${cx} ${GROUND + 2})"><path d="M-230 0 C-150 -40 150 -40 240 0 C150 34 -150 34 -230 0 Z" fill="#3E7A3A" stroke="#2D5E2B" stroke-width="3"/><path d="M-228 0 H238" stroke="#9CC46E" stroke-width="3"/></g>`;
 const chipAt = (x, y, r, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(1 .6)"><ellipse rx="${r}" ry="${r * 0.9}" fill="#F2C14E" stroke="${C.line}" stroke-width="2"/><ellipse rx="${r * 0.55}" ry="${r * 0.47}" fill="none" stroke="${C.line}" stroke-opacity=".35" stroke-width="1.5"/></g>`;
 const sparkle = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z" fill="#FFF4C4" stroke="${C.gold}" stroke-width="1.5"/>`;
 
-const PACK_X = THREAD_X + 10, KUNJU_END_X = 880;
+const PACK_X = THREAD_X + 10, KUNJU_END_X = 860;
 const landed = leafMat(PACK_X) + shadow(PACK_X, 150) + packetAt(PACK_X, GROUND + 6) +
-  chipAt(PACK_X - 170, GROUND + 4, 18, 10) + chipAt(PACK_X + 175, GROUND + 6, 16, -20) + chipAt(PACK_X + 140, GROUND - 2, 14, 30) +
-  sparkle(PACK_X - 150, 470, 1.2) + sparkle(PACK_X + 160, 430, 0.9) + sparkle(PACK_X + 120, 560, 0.6);
+  chipAt(PACK_X - 205, GROUND + 4, 20, 10) + chipAt(PACK_X + 215, GROUND + 6, 18, -20) + chipAt(PACK_X + 180, GROUND - 2, 15, 30) +
+  sparkle(PACK_X - 190, 390, 1.3) + sparkle(PACK_X + 200, 340, 1) + sparkle(PACK_X + 190, 560, 0.7);
 
 const frames = {
   open: scene(''),
   end: scene(shadow(KUNJU_END_X, 70) + kunjuAt('mascot/pose-wave.svg', KUNJU_END_X) + landed, { thread: 'swing', glow: 0.7 }),
-  beat2: scene(shadow(360, 60, 0.14) + kunjuAt('mascot/turnaround-threeq.svg', 360)),
+  beat2: scene(shadow(520, 60, 0.14) + kunjuAt('mascot/turnaround-threeq.svg', 520)),
   // pull pose: hand sits ~ (228,80) in its 300x420 box
   beat3: (() => {
     const s = KH / 420, x = THREAD_X - 228 * s, y = GROUND - KH * 0.967;
     return scene(shadow(x + 150 * s, 70) + embed('mascot/pose-pull-thread.svg', x, y, KW, KH), { thread: `<path d="M${THREAD_X} 62 V${y + 80 * s}" stroke="${C.maroon}" stroke-width="3"/>` });
   })(),
   beat4: scene(shadow(KUNJU_END_X, 70) + kunjuAt('mascot/pose-wave.svg', KUNJU_END_X) + shadow(PACK_X, 90, 0.1) +
-    `<g opacity=".9">${packetAt(PACK_X, 430, 8)}</g>` + [-90, -40, 40, 90].map((d) => `<path d="M${PACK_X + d} 0 V${40 + Math.abs(d) / 3}" stroke="${C.gold}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`).join(''), { thread: 'swing' }),
+    `<g opacity=".95">${packetAt(PACK_X, 360, 8)}</g>` + [-90, -40, 40, 90].map((d) => `<path d="M${PACK_X + d} 0 V${40 + Math.abs(d) / 3}" stroke="${C.gold}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`).join(''), { thread: 'swing' }),
 };
 for (const [k, v] of Object.entries(frames)) fs.writeFileSync(path.join(OUT, `frame-${k}.svg`), v);
 
 // Headline overlay on the final frame (the site reveals this in HTML after the clip ends).
-const headline = `<div style="position:absolute;left:6.5%;top:17%;width:42%;color:${C.ink}">
+const headline = `<div style="position:absolute;left:5.5%;top:24%;width:42%;color:${C.ink}">
 <div style="font:800 14px system-ui;letter-spacing:.26em;color:${C.maroon}">FRESHLY MADE IN PALLAVARAM</div>
 <div style="font:700 60px/1.04 Georgia,serif;margin-top:14px">The crunch of Kerala, <span style="color:${C.green}">fried fresh</span> in coconut oil.</div>
 <div style="font:17px/1.55 system-ui;margin-top:16px;max-width:430px;opacity:.85">Thin-sliced Nendran bananas, salted while hot and packed the same day.</div>
