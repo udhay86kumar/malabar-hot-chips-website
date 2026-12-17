@@ -275,9 +275,6 @@ function Hero() {
             <SoundIcon on={sound} />
             {sound ? 'Sound on' : 'Sound off'}
           </button>
-          {phase === 'done' && !reduce && (
-            <button type="button" className="st-ctl" onClick={() => setRun((r) => r + 1)}>↺ Replay</button>
-          )}
         </div>
       </div>
       {!wide && headline}
