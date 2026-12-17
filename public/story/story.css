@@ -83,8 +83,8 @@ a { color: inherit; }
 .mk-intro { text-align: center; padding: 72px 24px 28px; }
 .mk-intro h2 { font: 700 clamp(34px, 5vw, 56px)/1.05 var(--serif); margin: 10px 0 12px; }
 .mk-intro p:last-child { margin: 0 auto; max-width: 520px; line-height: 1.6; opacity: .8; }
-/* a little taller than the screen: the scene pins briefly as it arrives, fully in view */
-.mk-track { height: 130vh; height: 130svh; position: relative; }
+/* scroll-driven: the scene pins while about one screen of scrolling plays each step */
+.mk-track { height: 460vh; height: 460svh; position: relative; }
 .mk-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .mk-view { position: absolute; inset: 0; overflow: hidden; }
 .mk-backdrop { position: absolute; inset: 0; }
@@ -300,27 +300,37 @@ a { color: inherit; }
   .ft-packet, .ft-kunju { left: 22%; width: 130px; }
   .ft-bottom { flex-direction: column; }
 }
-.mk-line { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 18px; border-radius: 999px;
-  background: rgba(251, 247, 236, .94); box-shadow: 0 6px 20px rgba(42, 36, 28, .14); }
-.mk-line p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
-.mk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mk-line { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 20px; border-radius: 20px;
+  background: rgba(251, 247, 236, .95); box-shadow: 0 8px 24px rgba(42, 36, 28, .16); }
+.mk-cap h3 { margin: 0; font: 700 28px/1.1 var(--serif); color: var(--green); }
+.mk-cap .mk-n { margin-right: 10px; font: 800 13px var(--sans); letter-spacing: .16em; color: var(--maroon); vertical-align: 5px; }
+.mk-cap p { margin: 3px 0 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
+.mk-hint { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; padding: 9px 18px; border-radius: 999px;
+  background: var(--green); color: var(--cream); font: 700 14px var(--sans); white-space: nowrap; box-shadow: 0 8px 22px rgba(31, 77, 58, .3); }
+.mk-hint span { display: inline-block; margin-left: 4px; animation: mk-nudge 1.4s ease-in-out infinite; }
+@keyframes mk-nudge { 50% { transform: translateY(4px); } }
 /* narrower screens: the caption sits under the step buttons */
 @media (max-width: 1100px) {
   .mk-head { flex-direction: column; gap: 8px; width: min(560px, calc(100% - 24px)); }
-  .mk-line { width: 100%; justify-content: center; border-radius: 18px; padding: 8px 10px 8px 16px; }
-  .mk-line p { text-align: center; flex: 1; }
+  .mk-line { width: 100%; justify-content: center; }
+  .mk-cap { flex: 1; text-align: center; }
 }
 @media (max-width: 700px) {
   .mk-head { top: 74px; }
-  .mk-line { min-height: 0; }
-  .mk-line p { font-size: 14px; }
+  .mk-line { padding: 9px 10px 9px 14px; }
+  .mk-cap h3 { font-size: 23px; }
+  .mk-cap p { font-size: 14px; }
   .mk-replay { padding: 6px 11px; font-size: 13px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .mk-head { top: 78px; flex-direction: row; width: max-content; }
   .mk-steps button { padding: 6px 10px; font-size: 12px; }
   .mk-steps li span { display: none; }
-  .mk-line { width: auto; min-height: 0; border-radius: 999px; padding: 5px 6px 5px 12px; }
-  .mk-line p { font-size: 12px; }
+  .mk-line { width: auto; padding: 5px 8px 5px 12px; border-radius: 14px; }
+  .mk-cap { text-align: left; }
+  .mk-cap h3 { font-size: 17px; }
+  .mk-cap .mk-n { font-size: 10px; vertical-align: 2px; }
+  .mk-cap p { font-size: 12px; margin-top: 1px; }
+  .mk-hint { bottom: 10px; padding: 6px 14px; font-size: 12px; }
   .mk-replay { padding: 5px 10px; font-size: 12px; }
 }
