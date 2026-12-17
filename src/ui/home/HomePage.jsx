@@ -45,6 +45,8 @@ function Section({ id, className = '', eyebrow, title, intro, children }) {
 }
 
 /* ---------- navigation ---------- */
+const STORY_URL = '/story/';
+
 const NAV_LINKS = [
   ['how', 'How it works'], ['snacks', 'Snacks'], ['fresh', 'Fresh'], ['why', 'Why us'], ['reviews', 'Reviews'], ['delivery', 'Delivery'],
 ];
@@ -77,6 +79,7 @@ function Nav({ cartCount, user, onCheckout, onSignIn, onOrders, reduce }) {
           {NAV_LINKS.map(([id, label]) => (
             <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>{label}</a>
           ))}
+          <a href={STORY_URL} className="hm-story-link">Our story</a>
         </nav>
         <div className="hm-nav-actions">
           <span className="hm-hide-sm">{account}</span>
@@ -103,6 +106,9 @@ function Nav({ cartCount, user, onCheckout, onSignIn, onOrders, reduce }) {
                   <a href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>{label}<Icon name="chevron" /></a>
                 </m.li>
               ))}
+              <m.li variants={{ hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0 } }}>
+                <a href={STORY_URL}>Our story: how our chips are made<Icon name="chevron" /></a>
+              </m.li>
             </m.ul>
             <div className="hm-menu-actions">
               {account}
@@ -484,6 +490,28 @@ function Delivery() {
   );
 }
 
+/* ---------- story teaser: links to the scroll story at /story/ ---------- */
+function StoryBand({ reduce }) {
+  return (
+    <section className="hm-storyband" aria-labelledby="storyband-title">
+      <m.a href={STORY_URL} className="hm-wrap hm-storyband-card"
+        initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, ease: EASE }}>
+        <div className="hm-storyband-copy">
+          <p className="hm-storyband-kicker">The Malabar Hot Chips story</p>
+          <h2 id="storyband-title">Meet Kunju and see how our banana chips are made.</h2>
+          <p>From Nendran bananas to hot coconut oil to a sealed 100 g packet, told in a short story you can scroll through.</p>
+          <span className="hm-btn hm-storyband-btn">Watch the story <Icon name="chevron" /></span>
+        </div>
+        <div className="hm-storyband-art" aria-hidden="true">
+          <img className="hm-storyband-pack" src="/story/pack-classic.webp" alt="" width="220" height="308" loading="lazy" />
+          <m.img className="hm-storyband-kunju" src="/story/kunju-wave.svg" alt="" width="200" height="280" loading="lazy"
+            animate={reduce ? undefined : { rotate: [0, -4, 0, 4, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }} />
+        </div>
+      </m.a>
+    </section>
+  );
+}
+
 /* ---------- 8. final CTA + footer ---------- */
 function FinalCta({ reduce }) {
   const ref = useRef(null);
@@ -522,6 +550,7 @@ function Footer({ onCategory, onPolicy, onSignIn, user, onOrders }) {
             <img src="/img/logo.svg" alt="" width="36" height="36" /><span>{SHOP.name}</span>
           </a>
           <p className="hm-footer-tag">{SHOP.tagline}</p>
+          <p><a className="hm-footer-story" href={STORY_URL}>Our story: how our chips are made →</a></p>
           <ul className="hm-social">
             {Object.entries(SOCIAL_ICONS).map(([k, svg]) => (
               <li key={k}>
@@ -598,6 +627,7 @@ export default function HomePage({ products, productsError, cart = {}, user, onA
             <HowItWorks />
             <Products products={products} productsError={productsError} onRetry={onRetry} cart={cart} onAdd={onAdd} category={category} setCategory={setCategory} />
             <FreshExperience reduce={reduce} bananaProduct={banana} onAdd={onAdd} />
+            <StoryBand reduce={reduce} />
             <WhyUs />
             <Testimonials />
             <Delivery />
