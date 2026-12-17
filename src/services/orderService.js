@@ -1,5 +1,5 @@
 'use strict';
-const { PreparationStatus: S, FULFILMENT_STATUSES, canTransition } = require('../domain/preparationStatus');
+const { PreparationStatus: S, FULFILMENT_STATUSES, PREPARATION_STEPS, canTransition } = require('../domain/preparationStatus');
 const { badRequest, notFound, conflict, forbidden } = require('../domain/errors');
 const { validateShopDecision, validateNewOrder, optionalText } = require('../domain/validation');
 const { iso } = require('./time');
@@ -10,6 +10,7 @@ const rupees = (paise) => `₹${(paise / 100).toFixed(2)}`;
 const SETTABLE = new Set([
   'accepted_quantity', 'unavailable_quantity', 'revised_price', 'estimated_preparation_minutes', 'shop_note',
   'shop_decided_at', 'offer_expires_at', 'customer_approved_at', 'decline_reason',
+  'preparation_step', 'preparation_started_at', 'preparation_step_at',
 ]);
 
 /**
@@ -112,6 +113,7 @@ function createOrderService({ clock, config, audit, stock, payments, notificatio
       id: i.id,
       productId: i.product_id,
       productName: i.product_name,
+      imageUrl: i.image_url || null,
       unitLabel: i.unit_label,
       unitPrice: i.unit_price_paise,
       preparationType: i.preparation_type,
@@ -125,6 +127,9 @@ function createOrderService({ clock, config, audit, stock, payments, notificatio
       shopDecidedAt: iso(i.shop_decided_at),
       offerExpiresAt: iso(i.offer_expires_at),
       customerApprovedAt: iso(i.customer_approved_at),
+      preparationStep: i.preparation_step || null,
+      preparationStartedAt: iso(i.preparation_started_at),
+      preparationStepAt: iso(i.preparation_step_at),
       shopNote: i.shop_note,
       declineReason: i.decline_reason,
       version: i.version,
@@ -132,7 +137,8 @@ function createOrderService({ clock, config, audit, stock, payments, notificatio
   }
 
   async function orderView(q, o, { withEvents = true } = {}) {
-    const items = await q.query('SELECT * FROM order_items WHERE order_id = $1 ORDER BY id', [o.id]);
+    const items = await q.query(`SELECT oi.*, p.image_url FROM order_items oi JOIN products p ON p.id = oi.product_id
+      WHERE oi.order_id = $1 ORDER BY oi.id`, [o.id]);
     return {
       id: o.id,
       orderCode: o.order_code,
@@ -341,11 +347,42 @@ function createOrderService({ clock, config, audit, stock, payments, notificatio
         });
       }
     }
-    await transition(t, item, to, { actor: shopkeeper, action: `STATUS_${to}` });
+    const at = clock.now();
+    const set = to === S.PREPARING ? { preparation_step: 'SLICING', preparation_started_at: at, preparation_step_at: at } : {};
+    await transition(t, item, to, { actor: shopkeeper, action: `STATUS_${to}`, set });
     if (to === S.PREPARING) await stock.deduct(t, item);
     await payments.reconcile(t, orderId);
     const msg = CUSTOMER_STATUS_MESSAGES[to];
     if (msg) await notifications.notify(t, item.customer_id, { ...msg(item), orderId, itemId });
+    return { order: await getOrder(t, shopkeeper, orderId), unchanged: false };
+  }
+
+  // ---------- kitchen steps inside PREPARING ----------
+
+  /** Records the shopkeeper moving to the next kitchen step. Forward-only; repeating the current step is a no-op. */
+  async function updateStep(t, shopkeeper, orderId, itemId, body) {
+    requireRole(shopkeeper, 'SHOPKEEPER');
+    const step = body && body.step;
+    if (!PREPARATION_STEPS.includes(step)) {
+      throw badRequest(`step must be one of ${PREPARATION_STEPS.join(', ')}`, { field: 'step' });
+    }
+    const item = await loadItemForUpdate(t, shopkeeper, orderId, itemId);
+    if (item.preparation_status !== S.PREPARING) {
+      throw conflict('STEP_NOT_ALLOWED', `Kitchen steps can only be recorded while preparing (item is ${item.preparation_status})`, {
+        preparationStatus: item.preparation_status,
+      });
+    }
+    const from = item.preparation_step || 'SLICING';
+    if (step === from) return { order: await getOrder(t, shopkeeper, orderId), unchanged: true };
+    if (PREPARATION_STEPS.indexOf(step) < PREPARATION_STEPS.indexOf(from)) {
+      throw conflict('STEP_BACKWARDS', `Cannot go back from ${from} to ${step}`, { from, to: step });
+    }
+    const res = await t.run(`UPDATE order_items SET preparation_step = $1, preparation_step_at = $2, version = version + 1
+      WHERE id = $3 AND version = $4 AND preparation_status = 'PREPARING'`, [step, clock.now(), item.id, item.version]);
+    if (res.rowCount !== 1) throw conflict('CONCURRENT_MODIFICATION', 'This item was updated by someone else. Refresh and try again.');
+    await audit.record(t, {
+      item, actor: shopkeeper, action: `STEP_${step}`, from: S.PREPARING, to: S.PREPARING, details: { fromStep: from, toStep: step },
+    });
     return { order: await getOrder(t, shopkeeper, orderId), unchanged: false };
   }
 
@@ -373,7 +410,7 @@ function createOrderService({ clock, config, audit, stock, payments, notificatio
     return due.length;
   }
 
-  return { createOrder, getOrder, listOrders, shopDecision, acceptOffer, declineOffer, updateStatus, expireDueOffers };
+  return { createOrder, getOrder, listOrders, shopDecision, acceptOffer, declineOffer, updateStatus, updateStep, expireDueOffers };
 }
 
 module.exports = { createOrderService };

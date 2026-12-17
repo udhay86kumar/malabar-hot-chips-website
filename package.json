@@ -4,6 +4,8 @@
   "description": "Malabar Hot Chips storefront with fresh-chips partial-acceptance workflow",
   "main": "src/server.js",
   "scripts": {
+    "build:ui": "esbuild src/ui/prep/index.jsx --bundle --minify --format=iife --global-name=PrepExperience --jsx=automatic --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=public/js/prep.js",
+    "prestart": "npm run build:ui",
     "start": "node src/server.js",
     "db:setup": "node src/db/setup.js",
     "test": "node --test test/*.test.js"
@@ -25,6 +27,10 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "esbuild": "^0.28.2",
+    "framer-motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "supertest": "^7.3.2"
   },
   "private": true,

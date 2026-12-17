@@ -47,7 +47,7 @@ function createApiRouter({ db, sweep, orders, notifications, runIdempotent }) {
     res.json({
       products: rows.map((p) => ({
         id: p.id, sku: p.sku, name: p.name, unitLabel: p.unit_label, price: p.price_paise,
-        preparationType: p.preparation_type, availableQuantity: p.available_quantity,
+        preparationType: p.preparation_type, availableQuantity: p.available_quantity, imageUrl: p.image_url,
       })),
     });
   });
@@ -88,6 +88,11 @@ function createApiRouter({ db, sweep, orders, notifications, runIdempotent }) {
     await sweep();
     const [orderId, itemId] = itemIds(req);
     await runIdempotent(req, res, async (t) => ({ body: await orders.updateStatus(t, req.user, orderId, itemId, req.body) }));
+  });
+
+  router.post('/shop/orders/:orderId/items/:itemId/step', requireRole('SHOPKEEPER'), async (req, res) => {
+    const [orderId, itemId] = itemIds(req);
+    await runIdempotent(req, res, async (t) => ({ body: await orders.updateStep(t, req.user, orderId, itemId, req.body) }));
   });
 
   // ----- notifications -----

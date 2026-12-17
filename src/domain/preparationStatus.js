@@ -44,4 +44,7 @@ const UNDECIDED_STATUSES = Object.freeze([S.PENDING_SHOP_CONFIRMATION, S.PARTIAL
 
 const canTransition = (from, to) => (TRANSITIONS[from] || []).includes(to);
 
-module.exports = { PreparationStatus: S, TRANSITIONS, FULFILMENT_STATUSES, CANCELLED_STATUSES, UNDECIDED_STATUSES, canTransition };
+/** Kitchen steps inside PREPARING, in order. */
+const PREPARATION_STEPS = Object.freeze(['SLICING', 'FRYING', 'SEASONING']);
+
+module.exports = { PREPARATION_STEPS, PreparationStatus: S, TRANSITIONS, FULFILMENT_STATUSES, CANCELLED_STATUSES, UNDECIDED_STATUSES, canTransition };

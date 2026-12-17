@@ -7,3 +7,4 @@ data/
 .netlify
 
 .netlify/
+public/js/prep.js

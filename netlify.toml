@@ -3,7 +3,7 @@
   publish = "public"
   functions = "netlify/functions"
   # Applies database migrations (and demo data when SEED_DEMO_DATA=true) on every deploy.
-  command = "npm run db:setup"
+  command = "npm run build:ui && npm run db:setup"
 
 [build.environment]
   NODE_VERSION = "22"
