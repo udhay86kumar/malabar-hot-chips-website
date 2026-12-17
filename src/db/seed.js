@@ -1,33 +1,34 @@
 'use strict';
 const { hashPassword } = require('../middleware/auth');
 
-const DEMO_PASSWORD = 'chips123';
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'chips123';
 
-/** Inserts the demo shop, users and catalogue if the database is empty. Returns ids for tests. */
-function seed(db) {
-  const existing = db.prepare('SELECT id FROM shops LIMIT 1').get();
-  if (existing) return null;
-  return db.transaction(() => {
-    const shopId = Number(db.prepare('INSERT INTO shops (name) VALUES (?)').run('Malabar Hot Chips').lastInsertRowid);
-    const otherShopId = Number(db.prepare('INSERT INTO shops (name) VALUES (?)').run('Kozhikode Snacks').lastInsertRowid);
-    const user = db.prepare('INSERT INTO users (name, email, password_hash, role, shop_id) VALUES (?, ?, ?, ?, ?)');
-    const pw = hashPassword(DEMO_PASSWORD);
+/** Inserts the demo shop, users and catalogue if the database is empty. Returns ids, or null if already seeded. */
+async function seed(db, { password = DEMO_PASSWORD } = {}) {
+  return db.tx(async (t) => {
+    await t.query('SELECT pg_advisory_xact_lock(727275)');
+    if (await t.one('SELECT id FROM shops LIMIT 1')) return null;
+    const id = async (sql, params) => (await t.one(`${sql} RETURNING id`, params)).id;
+    const shopId = await id('INSERT INTO shops (name) VALUES ($1)', ['Malabar Hot Chips']);
+    const otherShopId = await id('INSERT INTO shops (name) VALUES ($1)', ['Kozhikode Snacks']);
+    const pw = hashPassword(password);
+    const user = (name, email, role, shop) => id('INSERT INTO users (name, email, password_hash, role, shop_id) VALUES ($1, $2, $3, $4, $5)', [name, email, pw, role, shop]);
     const ids = {
       shopId,
       otherShopId,
-      customerId: Number(user.run('Anu Customer', 'customer@example.com', pw, 'CUSTOMER', null).lastInsertRowid),
-      otherCustomerId: Number(user.run('Ravi Customer', 'customer2@example.com', pw, 'CUSTOMER', null).lastInsertRowid),
-      shopkeeperId: Number(user.run('Shafeeq (Malabar Hot Chips)', 'shop@example.com', pw, 'SHOPKEEPER', shopId).lastInsertRowid),
-      otherShopkeeperId: Number(user.run('Other Shopkeeper', 'othershop@example.com', pw, 'SHOPKEEPER', otherShopId).lastInsertRowid),
+      customerId: await user('Anu Customer', 'customer@example.com', 'CUSTOMER', null),
+      otherCustomerId: await user('Ravi Customer', 'customer2@example.com', 'CUSTOMER', null),
+      shopkeeperId: await user('Shafeeq (Malabar Hot Chips)', 'shop@example.com', 'SHOPKEEPER', shopId),
+      otherShopkeeperId: await user('Other Shopkeeper', 'othershop@example.com', 'SHOPKEEPER', otherShopId),
     };
-    const product = db.prepare(`INSERT INTO products (shop_id, sku, name, unit_label, price_paise, preparation_type, available_quantity)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`);
-    ids.freshBananaId = Number(product.run(shopId, 'FRESH-BANANA-250', 'Fresh Banana Chips', '250 g pack', 12000, 'FRESH', 20).lastInsertRowid);
-    ids.freshJackfruitId = Number(product.run(shopId, 'FRESH-JACK-250', 'Fresh Jackfruit Chips', '250 g pack', 18000, 'FRESH', 10).lastInsertRowid);
-    ids.readyBananaId = Number(product.run(shopId, 'RM-BANANA-200', 'Banana Chips (ready-made)', '200 g pack', 9000, 'READY_MADE', 50).lastInsertRowid);
-    ids.otherShopProductId = Number(product.run(otherShopId, 'KS-MIXTURE', 'Kerala Mixture', '250 g pack', 8000, 'READY_MADE', 30).lastInsertRowid);
+    const product = (shop, sku, name, unit, price, type, qty) => id(`INSERT INTO products (shop_id, sku, name, unit_label, price_paise, preparation_type, available_quantity)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)`, [shop, sku, name, unit, price, type, qty]);
+    ids.freshBananaId = await product(shopId, 'FRESH-BANANA-250', 'Fresh Banana Chips', '250 g pack', 12000, 'FRESH', 20);
+    ids.freshJackfruitId = await product(shopId, 'FRESH-JACK-250', 'Fresh Jackfruit Chips', '250 g pack', 18000, 'FRESH', 10);
+    ids.readyBananaId = await product(shopId, 'RM-BANANA-200', 'Banana Chips (ready-made)', '200 g pack', 9000, 'READY_MADE', 50);
+    ids.otherShopProductId = await product(otherShopId, 'KS-MIXTURE', 'Kerala Mixture', '250 g pack', 8000, 'READY_MADE', 30);
     return ids;
-  })();
+  });
 }
 
 module.exports = { seed, DEMO_PASSWORD };

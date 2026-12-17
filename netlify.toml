@@ -1,0 +1,30 @@
+# Netlify: static UI from public/, REST API as a Netlify Function, Postgres on Neon.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  # Applies database migrations (and demo data when SEED_DEMO_DATA=true) on every deploy.
+  command = "npm run db:setup"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+  # Keep the local-only PGlite build out of the function bundles.
+  external_node_modules = ["@electric-sql/pglite", "pg-native"]
+
+[functions."expire-offers"]
+  schedule = "*/5 * * * *"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+    X-Frame-Options = "DENY"

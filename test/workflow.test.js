@@ -1,7 +1,9 @@
 'use strict';
-const { test, describe } = require('node:test');
+const { test, describe, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { setup } = require('./helpers');
+const { setup, closeAll } = require('./helpers');
+
+afterEach(closeAll);
 
 const fresh6 = (ids) => [{ productId: ids.freshBananaId, quantity: 6 }];
 
@@ -24,13 +26,13 @@ describe('full acceptance', () => {
     assert.equal(decided.unavailableQuantity, 0);
     assert.equal(decided.revisedPrice, 72000);
     assert.equal(res.body.order.payableTotal, 72000);
-    assert.equal(t.stockOf(t.ids.freshBananaId), 14, 'full quantity reserved');
-    assert.ok(t.notificationsOf(t.ids.customerId).some((n) => n.type === 'ITEM_CONFIRMED'));
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 14, 'full quantity reserved');
+    assert.ok((await t.notificationsOf(t.ids.customerId)).some((n) => n.type === 'ITEM_CONFIRMED'));
 
     const prep = await t.shop.post(t.statusUrl(order, item), { status: 'PREPARING' });
     assert.equal(prep.status, 200);
     assert.equal(prep.body.order.items[0].preparationStatus, 'PREPARING');
-    assert.equal(t.db.prepare('SELECT status FROM stock_reservations WHERE order_item_id = ?').pluck().get(item.id), 'DEDUCTED');
+    assert.equal((await t.db.one('SELECT status FROM stock_reservations WHERE order_item_id = $1', [item.id])).status, 'DEDUCTED');
   });
 
   test('full acceptance fails cleanly when fresh-batch capacity is insufficient', async () => {
@@ -41,7 +43,7 @@ describe('full acceptance', () => {
     assert.equal(res.body.error.code, 'INSUFFICIENT_STOCK');
     const after = (await t.customer.get(`/api/orders/${order.id}`)).body.order.items[0];
     assert.equal(after.preparationStatus, 'PENDING_SHOP_CONFIRMATION');
-    assert.equal(t.stockOf(t.ids.freshJackfruitId), 10);
+    assert.equal((await t.stockOf(t.ids.freshJackfruitId)), 10);
   });
 });
 
@@ -65,18 +67,18 @@ describe('partial acceptance', () => {
     assert.equal(res.body.order.status, 'AWAITING_CUSTOMER');
     assert.equal(res.body.order.payableTotal, 72000, 'payable only changes after customer approval');
 
-    const statuses = t.eventsOf(item.id).map((e) => e.to_status);
+    const statuses = (await t.eventsOf(item.id)).map((e) => e.to_status);
     assert.deepEqual(statuses, ['PENDING_SHOP_CONFIRMATION', 'PARTIALLY_ACCEPTED', 'AWAITING_CUSTOMER_APPROVAL']);
-    const offerEvent = t.eventsOf(item.id)[1];
+    const offerEvent = (await t.eventsOf(item.id))[1];
     assert.equal(offerEvent.actor_role, 'SHOPKEEPER');
     assert.equal(offerEvent.actor_user_id, t.ids.shopkeeperId);
 
-    const n = t.notificationsOf(t.ids.customerId).find((x) => x.type === 'PARTIAL_OFFER');
+    const n = (await t.notificationsOf(t.ids.customerId)).find((x) => x.type === 'PARTIAL_OFFER');
     assert.ok(n, 'customer notified');
     assert.match(n.body, /only 4 of the 6/);
     assert.match(n.body, /₹480\.00/);
     assert.match(n.body, /15 min/);
-    assert.equal(t.stockOf(t.ids.freshBananaId), 16, 'offered quantity reserved once');
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 16, 'offered quantity reserved once');
   });
 
   test('preparation cannot start before the customer approves', async () => {
@@ -120,7 +122,7 @@ describe('partial acceptance', () => {
     }
     const after = (await t.shop.get(`/api/orders/${order.id}`)).body.order.items[0];
     assert.equal(after.preparationStatus, 'PENDING_SHOP_CONFIRMATION');
-    assert.equal(t.stockOf(t.ids.freshBananaId), 20, 'nothing reserved by invalid requests');
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 20, 'nothing reserved by invalid requests');
   });
 });
 
@@ -136,8 +138,8 @@ describe('rejection', () => {
     assert.equal(o.payableTotal, 0);
     assert.equal(o.payment.status, 'VOIDED');
     assert.equal(o.payment.capturedAmount, 0);
-    assert.equal(t.stockOf(t.ids.freshBananaId), 20);
-    const n = t.notificationsOf(t.ids.customerId).find((x) => x.type === 'ITEM_REJECTED');
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 20);
+    const n = (await t.notificationsOf(t.ids.customerId)).find((x) => x.type === 'ITEM_REJECTED');
     assert.match(n.body, /Fryer under maintenance/);
     const status = await t.shop.post(t.statusUrl(order, order.items[0]), { status: 'PREPARING' });
     assert.equal(status.status, 409);
@@ -158,22 +160,22 @@ describe('customer approval', () => {
     assert.ok(o.items[0].customerApprovedAt);
     assert.equal(o.payableTotal, 48000);
     assert.equal(o.payment.codAmountDue, 48000);
-    assert.ok(t.notificationsOf(t.ids.shopkeeperId).some((n) => n.type === 'OFFER_ACCEPTED'));
-    assert.equal(t.eventsOf(item.id).at(-1).actor_role, 'CUSTOMER');
+    assert.ok((await t.notificationsOf(t.ids.shopkeeperId)).some((n) => n.type === 'OFFER_ACCEPTED'));
+    assert.equal((await t.eventsOf(item.id)).at(-1).actor_role, 'CUSTOMER');
 
     for (const status of ['PREPARING', 'READY_FOR_PACKING', 'PACKED', 'OUT_FOR_DELIVERY', 'DELIVERED']) {
       const r = await t.shop.post(t.statusUrl(order, item), { status });
       assert.equal(r.status, 200, `${status}: ${JSON.stringify(r.body)}`);
       assert.equal(r.body.order.items[0].preparationStatus, status);
     }
-    const types = t.notificationsOf(t.ids.customerId).map((n) => n.type);
+    const types = (await t.notificationsOf(t.ids.customerId)).map((n) => n.type);
     assert.ok(types.includes('PREPARATION_STARTED'));
     assert.ok(types.includes('ITEM_READY'));
     const final = (await t.customer.get(`/api/orders/${order.id}`)).body.order;
     assert.equal(final.status, 'DELIVERED');
     assert.equal(final.payment.status, 'COLLECTED');
     assert.equal(final.payment.codAmountDue, 48000);
-    assert.equal(t.stockOf(t.ids.freshBananaId), 16);
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 16);
   });
 
   test('status steps cannot be skipped', async () => {
@@ -194,7 +196,7 @@ describe('customer decline and expiry', () => {
     const order = await t.placeOrder(fresh6(t.ids), 'COD');
     const item = order.items[0];
     await t.shop.post(t.decisionUrl(order, item), t.partialBody);
-    assert.equal(t.stockOf(t.ids.freshBananaId), 16);
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 16);
 
     const res = await t.customer.post(t.declineUrl(order, item), { reason: 'Need all 6 for a party' });
     assert.equal(res.status, 200, JSON.stringify(res.body));
@@ -204,8 +206,8 @@ describe('customer decline and expiry', () => {
     assert.equal(o.status, 'CANCELLED');
     assert.equal(o.payableTotal, 0);
     assert.equal(o.payment.status, 'CANCELLED');
-    assert.equal(t.stockOf(t.ids.freshBananaId), 20);
-    const n = t.notificationsOf(t.ids.shopkeeperId).find((x) => x.type === 'OFFER_DECLINED');
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 20);
+    const n = (await t.notificationsOf(t.ids.shopkeeperId)).find((x) => x.type === 'OFFER_DECLINED');
     assert.match(n.body, /Need all 6/);
 
     const prep = await t.shop.post(t.statusUrl(order, item), { status: 'PREPARING' });
@@ -229,9 +231,9 @@ describe('customer decline and expiry', () => {
     assert.equal(o.items[0].preparationStatus, 'OFFER_EXPIRED');
     assert.equal(o.items[0].customerApprovedAt, null);
     assert.equal(o.payment.status, 'VOIDED');
-    assert.equal(t.stockOf(t.ids.freshBananaId), 20);
-    assert.ok(t.notificationsOf(t.ids.shopkeeperId).some((n) => n.type === 'OFFER_EXPIRED'));
-    assert.equal(t.eventsOf(item.id).at(-1).actor_role, 'SYSTEM');
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 20);
+    assert.ok((await t.notificationsOf(t.ids.shopkeeperId)).some((n) => n.type === 'OFFER_EXPIRED'));
+    assert.equal((await t.eventsOf(item.id)).at(-1).actor_role, 'SYSTEM');
   });
 });
 
@@ -248,8 +250,8 @@ describe('duplicate requests and idempotency', () => {
     assert.equal(second.status, 200);
     assert.equal(second.headers['idempotent-replayed'], 'true');
     assert.deepEqual(second.body, first.body);
-    assert.equal(t.eventsOf(item.id).filter((e) => e.action === 'CUSTOMER_ACCEPTED_OFFER').length, 1);
-    assert.equal(t.notificationsOf(t.ids.shopkeeperId).filter((n) => n.type === 'OFFER_ACCEPTED').length, 1);
+    assert.equal((await t.eventsOf(item.id)).filter((e) => e.action === 'CUSTOMER_ACCEPTED_OFFER').length, 1);
+    assert.equal((await t.notificationsOf(t.ids.shopkeeperId)).filter((n) => n.type === 'OFFER_ACCEPTED').length, 1);
 
     const reused = await t.customer.post(t.declineUrl(order, item), {}, 'accept-key-0001');
     assert.equal(reused.status, 422);
@@ -258,7 +260,7 @@ describe('duplicate requests and idempotency', () => {
     const newKey = await t.customer.post(t.acceptUrl(order, item));
     assert.equal(newKey.status, 200);
     assert.equal(newKey.body.unchanged, true);
-    assert.equal(t.eventsOf(item.id).filter((e) => e.action === 'CUSTOMER_ACCEPTED_OFFER').length, 1);
+    assert.equal((await t.eventsOf(item.id)).filter((e) => e.action === 'CUSTOMER_ACCEPTED_OFFER').length, 1);
   });
 
   test('missing Idempotency-Key is rejected', async () => {
@@ -280,16 +282,16 @@ describe('duplicate requests and idempotency', () => {
     assert.equal(b.headers['idempotent-replayed'], 'true');
     assert.equal(c.status, 409);
     assert.equal(c.body.error.code, 'ITEM_ALREADY_DECIDED');
-    assert.equal(t.stockOf(t.ids.freshBananaId), 14);
-    assert.equal(t.db.prepare('SELECT COUNT(*) FROM stock_reservations').pluck().get(), 1);
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 14);
+    assert.equal((await t.db.one('SELECT COUNT(*)::int AS n FROM stock_reservations')).n, 1);
 
     const p1 = await t.shop.post(t.statusUrl(order, item), { status: 'PREPARING' });
     const p2 = await t.shop.post(t.statusUrl(order, item), { status: 'PREPARING' });
     assert.equal(p1.status, 200);
     assert.equal(p2.status, 200);
     assert.equal(p2.body.unchanged, true);
-    assert.equal(t.stockOf(t.ids.freshBananaId), 14);
-    assert.equal(t.notificationsOf(t.ids.customerId).filter((n) => n.type === 'PREPARATION_STARTED').length, 1);
+    assert.equal((await t.stockOf(t.ids.freshBananaId)), 14);
+    assert.equal((await t.notificationsOf(t.ids.customerId)).filter((n) => n.type === 'PREPARATION_STARTED').length, 1);
   });
 
   test('retrying order placement with the same key creates one order and one authorization', async () => {
@@ -300,7 +302,7 @@ describe('duplicate requests and idempotency', () => {
     assert.equal(r1.status, 201);
     assert.equal(r2.status, 201);
     assert.equal(r2.body.order.id, r1.body.order.id);
-    assert.equal(t.db.prepare('SELECT COUNT(*) FROM orders').pluck().get(), 1);
+    assert.equal((await t.db.one('SELECT COUNT(*)::int AS n FROM orders')).n, 1);
     assert.equal(t.gateway.calls.filter((c) => c.op === 'authorize').length, 1);
   });
 });
@@ -413,10 +415,10 @@ describe('database safeguards', () => {
     const t = await setup();
     const order = await t.placeOrder(fresh6(t.ids));
     const item = order.items[0];
-    assert.throws(() => t.db.prepare('UPDATE order_items SET product_id = ? WHERE id = ?').run(t.ids.readyBananaId, item.id), /immutable/);
-    assert.throws(() => t.db.prepare("UPDATE order_items SET preparation_type = 'READY_MADE' WHERE id = ?").run(item.id), /immutable/);
-    assert.throws(() => t.db.prepare('UPDATE order_items SET accepted_quantity = 7, unavailable_quantity = 0 WHERE id = ?').run(item.id), /invariant/);
-    assert.throws(() => t.db.prepare("UPDATE order_item_events SET action = 'X'").run(), /append-only/);
-    assert.throws(() => t.db.prepare('DELETE FROM order_item_events').run(), /append-only/);
+    await assert.rejects(t.db.query('UPDATE order_items SET product_id = $1 WHERE id = $2', [t.ids.readyBananaId, item.id]), /immutable/);
+    await assert.rejects(t.db.query("UPDATE order_items SET preparation_type = 'READY_MADE' WHERE id = $1", [item.id]), /immutable/);
+    await assert.rejects(t.db.query('UPDATE order_items SET accepted_quantity = 7, unavailable_quantity = 0 WHERE id = $1', [item.id]), /invariant/);
+    await assert.rejects(t.db.query("UPDATE order_item_events SET action = 'X'"), /append-only/);
+    await assert.rejects(t.db.query('DELETE FROM order_item_events'), /append-only/);
   });
 });

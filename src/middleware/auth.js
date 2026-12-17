@@ -17,12 +17,11 @@ function verifyPassword(password, stored) {
 }
 
 function authenticate(db) {
-  const find = db.prepare(`SELECT u.id, u.name, u.email, u.role, u.shop_id FROM auth_tokens t
-    JOIN users u ON u.id = t.user_id WHERE t.token = ?`);
-  return (req, _res, next) => {
+  return async (req, _res, next) => {
     const header = req.get('Authorization') || '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : null;
-    const user = token ? find.get(token) : null;
+    const user = token ? await db.one(`SELECT u.id, u.name, u.email, u.role, u.shop_id FROM auth_tokens t
+      JOIN users u ON u.id = t.user_id WHERE t.token = $1`, [token]) : null;
     if (!user) return next(new AppError(401, 'UNAUTHENTICATED', 'Please sign in'));
     req.user = user;
     req.token = token;

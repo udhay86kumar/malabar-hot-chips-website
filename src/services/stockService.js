@@ -3,45 +3,38 @@ const { conflict } = require('../domain/errors');
 
 /**
  * Stock for an order item moves RESERVED -> DEDUCTED (preparation started) or RESERVED -> RELEASED.
- * The UNIQUE(order_item_id) constraint plus status-guarded UPDATEs make every step happen at most once,
- * even if a request is retried. Must be called inside a transaction.
+ * UNIQUE(order_item_id), the conditional decrement and status-guarded UPDATEs make every step
+ * happen at most once, even under concurrent or retried requests. Call inside a transaction.
  */
-function createStockService(db, clock) {
-  const now = () => clock.now().toISOString();
-  const findRes = db.prepare('SELECT * FROM stock_reservations WHERE order_item_id = ?');
-
+function createStockService(clock) {
   return {
-    reserve(item, quantity) {
-      if (findRes.get(item.id)) throw conflict('STOCK_ALREADY_RESERVED', 'Stock is already reserved for this item');
-      const take = db.prepare(`UPDATE products SET available_quantity = available_quantity - ?
-        WHERE id = ? AND available_quantity >= ?`).run(quantity, item.product_id, quantity);
-      if (take.changes !== 1) {
-        const available = db.prepare('SELECT available_quantity FROM products WHERE id = ?').pluck().get(item.product_id);
-        throw conflict('INSUFFICIENT_STOCK', `Only ${available} available for ${item.product_name}`, { available });
+    async reserve(t, item, quantity) {
+      if (await t.one('SELECT 1 FROM stock_reservations WHERE order_item_id = $1', [item.id])) {
+        throw conflict('STOCK_ALREADY_RESERVED', 'Stock is already reserved for this item');
       }
-      db.prepare(`INSERT INTO stock_reservations (order_item_id, product_id, quantity, status, created_at, updated_at)
-        VALUES (?, ?, ?, 'RESERVED', ?, ?)`).run(item.id, item.product_id, quantity, now(), now());
+      const take = await t.run(`UPDATE products SET available_quantity = available_quantity - $1
+        WHERE id = $2 AND available_quantity >= $1`, [quantity, item.product_id]);
+      if (take.rowCount !== 1) {
+        const p = await t.one('SELECT available_quantity FROM products WHERE id = $1', [item.product_id]);
+        throw conflict('INSUFFICIENT_STOCK', `Only ${p.available_quantity} available for ${item.product_name}`, { available: p.available_quantity });
+      }
+      await t.query(`INSERT INTO stock_reservations (order_item_id, product_id, quantity, status, created_at, updated_at)
+        VALUES ($1, $2, $3, 'RESERVED', $4, $4)`, [item.id, item.product_id, quantity, clock.now()]);
     },
 
-    release(item) {
-      const res = findRes.get(item.id);
+    async release(t, item) {
+      const res = await t.one(`UPDATE stock_reservations SET status = 'RELEASED', updated_at = $1
+        WHERE order_item_id = $2 AND status = 'RESERVED' RETURNING product_id, quantity`, [clock.now(), item.id]);
       if (!res) return false;
-      const upd = db.prepare(`UPDATE stock_reservations SET status = 'RELEASED', updated_at = ?
-        WHERE id = ? AND status = 'RESERVED'`).run(now(), res.id);
-      if (upd.changes === 1) {
-        db.prepare('UPDATE products SET available_quantity = available_quantity + ? WHERE id = ?').run(res.quantity, res.product_id);
-        return true;
-      }
-      return false;
+      await t.query('UPDATE products SET available_quantity = available_quantity + $1 WHERE id = $2', [res.quantity, res.product_id]);
+      return true;
     },
 
-    deduct(item) {
-      const upd = db.prepare(`UPDATE stock_reservations SET status = 'DEDUCTED', updated_at = ?
-        WHERE order_item_id = ? AND status = 'RESERVED'`).run(now(), item.id);
-      if (upd.changes !== 1) throw conflict('STOCK_NOT_RESERVED', 'No active stock reservation for this item');
+    async deduct(t, item) {
+      const r = await t.run(`UPDATE stock_reservations SET status = 'DEDUCTED', updated_at = $1
+        WHERE order_item_id = $2 AND status = 'RESERVED'`, [clock.now(), item.id]);
+      if (r.rowCount !== 1) throw conflict('STOCK_NOT_RESERVED', 'No active stock reservation for this item');
     },
-
-    get: (itemId) => findRes.get(itemId),
   };
 }
 
