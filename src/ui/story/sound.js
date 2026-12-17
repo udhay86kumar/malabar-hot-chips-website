@@ -86,6 +86,17 @@ export function createSfx() {
       let t = now() + 0.03;
       for (let i = 0; i < 9; i++) { burst(t, { type: 'highpass', freq: 1800 + Math.random() * 2200, peak: 0.16 + Math.random() * 0.12, attack: 0.002, decay: 0.025 + Math.random() * 0.03 }); t += 0.025 + Math.random() * 0.05; }
     },
+    // Kunju's big bite: a dense, crackly snap with a low body, then crumbly tail
+    bite() {
+      let t = now() + 0.02;
+      burst(t, { type: 'bandpass', freq: 900, peak: 0.28, attack: 0.002, decay: 0.06 });
+      for (let i = 0; i < 16; i++) { burst(t, { type: 'highpass', freq: 1400 + Math.random() * 3200, peak: 0.12 + Math.random() * 0.14 * (1 - i / 20), attack: 0.002, decay: 0.02 + Math.random() * 0.035 }); t += 0.012 + Math.random() * 0.03; }
+    },
+    // a soft chew: a few quiet, muffled crunches
+    chew() {
+      let t = now() + 0.02;
+      for (let i = 0; i < 5; i++) { burst(t, { type: 'bandpass', freq: 1200 + Math.random() * 1600, peak: 0.07 + Math.random() * 0.05, attack: 0.003, decay: 0.03 + Math.random() * 0.03 }); t += 0.03 + Math.random() * 0.04; }
+    },
     // the sparkle when Kunju waves
     chime() { const t = now(); [880, 1108.7, 1318.5].forEach((f, i) => tone(t + i * 0.09, { from: f, peak: 0.08, decay: 0.7 })); },
   };

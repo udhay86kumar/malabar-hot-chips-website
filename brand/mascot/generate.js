@@ -146,6 +146,11 @@ fs.writeFileSync(OUT + 'pose-thumbs-up.svg', svg('-150 -230 300 420', kunju({ e:
 // section 2: watching the slices drop in (hands up, delighted) and fanning (fist raised for the fan)
 fs.writeFileSync(OUT + 'pose-watch.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [58, -40, 30, 'fist'], L: [-58, -40, -30, 'fist'] } })));
 fs.writeFileSync(OUT + 'pose-fan.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', brows: 'up' }, arms: { R: [96, -70, 30, 'fist'], L: [-90, 40, -14] } })));
+// section 5 bite sequence: ready (chip in hand) > lift (to the mouth) > bite (pose-cup-crunch) > chew
+const cupArm = { L: [-30, 40, -30] };
+fs.writeFileSync(OUT + 'pose-cup-ready.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'smile', brows: 'up' }, arms: { ...cupArm, R: [62, 24, 22] }, prop: { front: cup(-10, 30) + chip(70, 8, 15, -15) } })));
+fs.writeFileSync(OUT + 'pose-cup-lift.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { ...cupArm, R: [52, -24, 30] }, prop: { front: cup(-10, 30) + chip(42, -38, 15, -25) } })));
+fs.writeFileSync(OUT + 'pose-cup-chew.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', eyes: 'closed', brows: 'up' }, arms: { ...cupArm, R: [64, 28, 22] }, prop: { front: cup(-10, 30) } })));
 // looking up at the thread, before the tug
 fs.writeFileSync(OUT + 'pose-look-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [78, -150, 30] } })));
 Object.entries(expressions).forEach(([k, e], i) => fs.writeFileSync(OUT + `expr-${i + 1}.svg`, svg('-70 -150 160 150', kunju({ e }))));

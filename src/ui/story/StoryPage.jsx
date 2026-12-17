@@ -3,6 +3,7 @@ import { LazyMotion, domMax, m, MotionConfig, useReducedMotion } from 'framer-mo
 import { SoundProvider, useSound, SoundIcon } from './soundContext';
 import MadeSection from './MadeSection';
 import FlavoursSection from './FlavoursSection';
+import MascotSection from './MascotSection';
 
 /*
  * Scroll-story site for Malabar Hot Chips, built one section at a time.
@@ -306,10 +307,11 @@ export default function StoryPage() {
           <Hero />
           <MadeSection />
           <FlavoursSection />
-          <section className="st-next">
+          <MascotSection />
+          <section className="st-next alt">
             <p className="st-eyebrow">Coming next</p>
-            <h2>Meet Kunju</h2>
-            <p>A few banana facts, and Kunju with a cup of chips.</p>
+            <h2>Footer</h2>
+            <p>Brand, email signup, quick links, and Kunju peeking from behind the packet.</p>
           </section>
         </main>
        </SoundProvider>
