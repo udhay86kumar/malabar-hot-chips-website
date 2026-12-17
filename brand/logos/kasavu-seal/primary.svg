@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Malabar Hot Chips: Kasavu seal logo">
+  <defs>
+    <radialGradient id="chip" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".6" stop-color="#F2C14E"/><stop offset="1" stop-color="#C9972B"/></radialGradient>
+    <path id="top" d="M76 256a180 180 0 0 1 360 0"/>
+    <path id="bottom" d="M96 256a160 160 0 0 0 320 0"/>
+    <clipPath id="inner"><circle cx="256" cy="256" r="118"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="236" fill="#FBF7EC"/>
+  <!-- zari border: gold bands like a kasavu saree edge -->
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#C9972B" stroke-width="10"/>
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#C9972B" stroke-width="2"/>
+  <circle cx="256" cy="256" r="208" fill="none" stroke="#C9972B" stroke-width="2" stroke-dasharray="2 7"/>
+  <circle cx="256" cy="256" r="134" fill="none" stroke="#C9972B" stroke-width="2"/>
+  <circle cx="256" cy="256" r="128" fill="none" stroke="#C9972B" stroke-width="6"/>
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" letter-spacing="7" fill="#1F4D3A">
+    <textPath href="#top" startOffset="50%" text-anchor="middle">MALABAR HOT CHIPS</textPath>
+  </text>
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" letter-spacing="6" fill="#7A1F2B">
+    <textPath href="#bottom" startOffset="50%" text-anchor="middle">PALLAVARAM · FRESHLY MADE</textPath>
+  </text>
+  <g fill="#C9972B"><path d="M64 256l8-6 8 6-8 6z"/><path d="M432 256l8-6 8 6-8 6z"/></g>
+  <!-- centre: a golden chip rising like the sun over coconut-oil waves -->
+  <g clip-path="url(#inner)">
+    <rect x="130" y="130" width="252" height="252" fill="#1F4D3A"/>
+    <g stroke="#F2C14E" stroke-width="4" stroke-linecap="round" opacity=".55">
+      <path d="M256 150v-24M199 166l-12-20M313 166l12-20M162 205l-21-12M350 205l21-12"/>
+    </g>
+    <circle cx="256" cy="262" r="62" fill="url(#chip)" stroke="#A97A1E" stroke-width="2"/>
+    <circle cx="256" cy="262" r="36" fill="none" stroke="#A97A1E" stroke-opacity=".35" stroke-width="3"/>
+    <g fill="#A97A1E" opacity=".45"><circle cx="243" cy="250" r="3"/><circle cx="270" cy="276" r="2.5"/><circle cx="262" cy="244" r="2"/></g>
+    <path d="M130 300c30-12 50-12 80 0s50 12 80 0 50-12 92 0V382H130z" fill="#2E6B50"/>
+    <path d="M130 300c30-12 50-12 80 0s50 12 80 0 50-12 92 0" fill="none" stroke="#C9972B" stroke-width="3"/>
+    <path d="M130 330c30-12 50-12 80 0s50 12 80 0 50-12 92 0" fill="none" stroke="#C9972B" stroke-width="2" opacity=".6"/>
+  </g>
+</svg>

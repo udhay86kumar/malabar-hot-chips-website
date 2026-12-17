@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Malabar Hot Chips mark">
+  <defs>
+    <radialGradient id="chip" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".6" stop-color="#F2C14E"/><stop offset="1" stop-color="#C9972B"/></radialGradient>
+    <clipPath id="inner"><circle cx="128" cy="128" r="100"/></clipPath>
+  </defs>
+  <circle cx="128" cy="128" r="124" fill="#FBF7EC"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#C9972B" stroke-width="10"/>
+  <circle cx="128" cy="128" r="106" fill="none" stroke="#C9972B" stroke-width="3"/>
+  <g clip-path="url(#inner)">
+    <rect width="256" height="256" fill="#1F4D3A"/>
+    <g stroke="#F2C14E" stroke-width="5" stroke-linecap="round" opacity=".6"><path d="M128 40v-16M84 54l-9-14M172 54l9-14"/></g>
+    <circle cx="128" cy="128" r="52" fill="url(#chip)" stroke="#A97A1E" stroke-width="2"/>
+    <circle cx="128" cy="128" r="30" fill="none" stroke="#A97A1E" stroke-opacity=".35" stroke-width="3.5"/>
+    <path d="M20 168c30-14 52-14 82 0s52 14 82 0 52-14 82 0V256H20z" fill="#2E6B50"/>
+    <path d="M20 168c30-14 52-14 82 0s52 14 82 0 52-14 82 0" fill="none" stroke="#C9972B" stroke-width="4"/>
+  </g>
+</svg>
