@@ -2,9 +2,9 @@
 
 Storefront for fresh and ready-made chips, with a shopkeeper **partial-acceptance workflow** for fresh/hot chips orders.
 
-Stack: Node.js (>= 20), Express 5, PostgreSQL (Neon in production, embedded [PGlite](https://pglite.dev) for local dev and tests), vanilla HTML/CSS/JS (no build step), `node:test` + supertest. Deployed on **Netlify**: static UI plus the API as Netlify Functions.
+Stack: Node.js (>= 20), Express 5, PostgreSQL (Neon in production, embedded [PGlite](https://pglite.dev) for local dev and tests), vanilla HTML/CSS/JS (no build step), `node:test` + supertest. Deployed on **Render** (free plan): the app's own Node server serves the static UI and the API. The earlier Netlify setup is kept below as an alternative.
 
-Live demo: https://malabar-hot-chips.netlify.app
+Live site: https://malabar-hot-chips.onrender.com (once the Render service is created; the old Netlify address is https://malabar-hot-chips.netlify.app)
 
 ## Run locally
 
@@ -18,7 +18,19 @@ Demo logins (password `chips123`, override with `DEMO_PASSWORD`): `customer@exam
 
 To run against a real Postgres instead, set `DATABASE_URL` for `npm start`. For tests, set `TEST_DATABASE_URL` and run `node --test --test-concurrency=1 test/*.test.js`. The test database's `public` schema is wiped for each test.
 
-## Deploy to Netlify + Neon (free tiers)
+## Deploy to Render + Neon (current)
+
+`render.yaml` is a Render Blueprint for one free web service: `npm ci && npm run build:ui`, then `node src/server.js`, which applies pending migrations on start and expires unanswered offers every 30 seconds.
+
+1. In Render: **New → Blueprint**, connect GitHub and pick this repository. Render reads `render.yaml`.
+2. When asked for `DATABASE_URL`, paste the Neon **pooled** connection string (Neon console → Connect; host contains `-pooler`, ends with `?sslmode=require`). It is stored in Render only, never in the repository.
+3. Apply. Every push to `main` then deploys automatically.
+
+`SEED_DEMO_DATA` is `false` because the Neon database already holds the shop, accounts and catalogue; the existing accounts keep their passwords. On a new, empty database set it to `true` once (and `DEMO_PASSWORD`).
+
+Free-plan note: the service sleeps after 15 minutes without traffic, so the next visit takes about a minute while it starts.
+
+## Deploy to Netlify + Neon (earlier setup)
 
 1. **Create a Neon database.** In Neon, create a project and copy its **pooled** connection string (host contains `-pooler`, ends with `?sslmode=require`). Alternatively, install the Netlify DB (Neon) extension on the site, which sets `NETLIFY_DATABASE_URL` for you; the app reads either variable.
 2. **Create the Netlify site.** Add new site → Import from Git → pick this repository and branch. `netlify.toml` already sets the build command, publish folder, functions and redirects.
@@ -100,6 +112,7 @@ src/runtime.js                 shared app + connection pool for functions and th
 src/server.js                  local dev server (embedded PGlite unless DATABASE_URL is set)
 netlify/functions/             api (REST API) and expire-offers (scheduled)
 netlify.toml                   Netlify build, functions, schedule, redirects
+render.yaml                    Render Blueprint (current host)
 src/db/index.js                Postgres / PGlite adapter + migration runner
 src/db/setup.js                deploy-time migrate (+ optional demo seed)
 src/db/migrations/*.sql        001 base schema, 002 partial-acceptance fields/tables, 003 mock gateway state

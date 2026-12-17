@@ -42,6 +42,12 @@ function createApp({ db, clock = systemClock, gateway = new MockPaymentGateway()
 
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1); // behind the host's proxy (Render): req.ip and req.protocol come from it
+  // Same security headers the Netlify setup sent (netlify.toml), for hosts that run this server directly.
+  app.use((_req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' });
+    next();
+  });
   app.use(express.json({ limit: '32kb' }));
   const router = createApiRouter({ db, sweep, orders, notifications, runIdempotent });
   // Netlify rewrites /api/* to the function; depending on the runtime the path arrives with either prefix.

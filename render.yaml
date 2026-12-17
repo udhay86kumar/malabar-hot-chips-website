@@ -1,0 +1,22 @@
+# Render Blueprint: the shop's Node server (static site + REST API) on Render's free plan,
+# connected to the existing Neon Postgres database. Render → New → Blueprint → this repository.
+services:
+  - type: web
+    name: malabar-hot-chips
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npm run build:ui
+    startCommand: node src/server.js
+    healthCheckPath: /api/products
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL # Neon connection string; entered in Render's dashboard, never committed
+        sync: false
+      - key: SEED_DEMO_DATA # the Neon database already holds the shop, accounts and catalogue
+        value: "false"
+      - key: PG_POOL_MAX
+        value: "5"
