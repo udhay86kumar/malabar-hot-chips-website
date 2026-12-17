@@ -5,7 +5,7 @@ import MadeSection from './MadeSection';
 
 /*
  * Scroll-story site for Malabar Hot Chips, built one section at a time.
- * Section 1, the hero (about 7 s): Kunju walks in, stops and looks up, tugs the thread, the packet
+ * Section 1, the hero (about 4 s): Kunju walks in, stops and looks up, tugs the thread, the packet
  * drops in slow motion onto a banana leaf (dust, a small shake, chips spill), Kunju waves, the headline
  * fades in. Plays once, then holds the final frame. Sound is off until the visitor turns it on.
  *
@@ -21,8 +21,8 @@ const S = KH / 420;
 const K = { start: -220, pull: THREAD_X - 228 * S + KW / 2, end: 860 }; // Kunju centre x per beat
 
 // Beats, in ms from the start. Each is the moment that phase begins.
-const BEATS = [['walk', 700], ['reach', 3400], ['pull', 4300], ['drop', 4800], ['land', 5900], ['wave', 6350], ['done', 6850]];
-const WALK_MS = 2650, STEP_MS = 265;
+const BEATS = [['walk', 250], ['reach', 1850], ['pull', 2300], ['drop', 2600], ['land', 3300], ['wave', 3550], ['done', 3850]];
+const WALK_MS = 1600, STEP_MS = 220;
 const ORDER = ['idle', ...BEATS.map(([p]) => p)];
 const at = (phase, from) => ORDER.indexOf(phase) >= ORDER.indexOf(from);
 
@@ -177,7 +177,7 @@ function Hero() {
   const cam = landed
     ? { scale: 1, x: [0, -9, 8, -5, 3, 0], y: [0, 6, -5, 3, -1, 0] }
     : at(phase, 'reach') ? { scale: 1.06, x: 0, y: 0 } : { scale: 1, x: 0, y: 0 };
-  const camT = instant || (landed ? { duration: 0.5, ease: 'easeOut', scale: { duration: 0.9, ease: [0.2, 0.7, 0.2, 1] } } : { duration: 1.6, ease: [0.4, 0, 0.2, 1] });
+  const camT = instant || (landed ? { duration: 0.5, ease: 'easeOut', scale: { duration: 0.9, ease: [0.2, 0.7, 0.2, 1] } } : { duration: 0.9, ease: [0.4, 0, 0.2, 1] });
 
   const headline = (
     <m.div
@@ -230,7 +230,7 @@ function Hero() {
                 animate={{ cx: kunjuX, opacity: 0.3 }} transition={instant || kunjuT} />
               <m.ellipse cx={PACK_X} cy={GROUND + 2} rx="150" ry="14" fill="#1A0F06" filter="url(#stBlur)" initial={false}
                 animate={at(phase, 'drop') ? { opacity: 0.32, scale: 1 } : { opacity: 0, scale: 0.2 }}
-                transition={instant || { duration: 1.1, ease: [0.7, 0, 1, 1] }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+                transition={instant || { duration: 0.7, ease: [0.7, 0, 1, 1] }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
             </svg>
 
             {/* Kunju: position, footstep bounce and pose */}
@@ -246,7 +246,7 @@ function Hero() {
             {/* the packet: fast into frame, slow motion past Kunju, then a hard landing with a squash */}
             <m.div className="st-packet" style={{ left: PACK_X - PW / 2, top: GROUND + 6 - PH, width: PW, height: PH }} initial={false}
               animate={at(phase, 'drop') ? { y: [-(GROUND + 60), -330, -90, 0], rotate: [12, 6, 1, 0] } : { y: -(GROUND + 60), rotate: 12 }}
-              transition={instant || { duration: 1.1, times: [0, 0.22, 0.86, 1], ease: ['easeIn', 'linear', 'easeIn'] }}>
+              transition={instant || { duration: 0.7, times: [0, 0.25, 0.8, 1], ease: ['easeIn', 'linear', 'easeIn'] }}>
               <m.div className="st-squash" initial={false}
                 animate={landed ? { scaleY: [0.84, 1.06, 0.98, 1], scaleX: [1.1, 0.97, 1.01, 1], rotate: [0, -7, -3, -4] } : { scaleY: 1, scaleX: 1, rotate: 0 }}
                 transition={instant || { duration: 0.6, ease: 'easeOut' }}>

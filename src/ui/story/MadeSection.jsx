@@ -86,7 +86,7 @@ function Chip({ x, y, r = 24, fill = GOLD, rot = 0, sy = 0.62, seed = 1, raw = f
 function Uruli({ cx, cy, children }) {
   return (
     <g>
-      <ellipse cx={cx} cy={cy + 150} rx="470" ry="40" fill="#1A0F06" opacity=".3" filter="url(#mBlur)" />
+      <ellipse cx={cx} cy={cy + 150} rx="470" ry="40" fill="url(#mShadow)" opacity=".3" />
       <path d={`M${cx - 500} ${cy} C${cx - 470} ${cy + 190} ${cx + 470} ${cy + 190} ${cx + 500} ${cy} Z`} fill="url(#mBrass)" stroke="#7A5512" strokeWidth="4" />
       <path d={`M${cx - 512} ${cy + 8} q-60 -10 -64 30 q24 26 64 6 M${cx + 512} ${cy + 8} q60 -10 64 30 q-24 26 -64 6`} fill="none" stroke="#8E6618" strokeWidth="14" strokeLinecap="round" />
       <ellipse cx={cx} cy={cy} rx="500" ry="132" fill="#B8862A" stroke="#7A5512" strokeWidth="4" />
@@ -101,7 +101,7 @@ function Steam({ x, y, o }) {
   return (
     <m.g style={{ opacity: o }}>
       {[-120, 0, 130].map((d, i) => (
-        <path key={d} className="mk-steam" style={{ animationDelay: `${i * 0.7}s` }} d={`M${x + d} ${y} c-30 -50 30 -90 0 -140 c-20 -40 20 -70 4 -110`} fill="none" stroke="#fff" strokeWidth={16 - i * 3} strokeLinecap="round" opacity=".5" filter="url(#mBlur)" />
+        <path key={d} className="mk-steam" style={{ animationDelay: `${i * 0.7}s` }} d={`M${x + d} ${y} c-30 -50 30 -90 0 -140 c-20 -40 20 -70 4 -110`} fill="none" stroke="#fff" strokeWidth={16 - i * 3} strokeLinecap="round" opacity=".3" />
       ))}
     </m.g>
   );
@@ -133,7 +133,7 @@ function SliceStation({ lp }) {
         ))}
       </g>
       {/* board */}
-      <ellipse cx="860" cy="800" rx="470" ry="30" fill="#1A0F06" opacity=".25" filter="url(#mBlur)" />
+      <ellipse cx="860" cy="800" rx="470" ry="30" fill="url(#mShadow)" opacity=".25" />
       <rect x="400" y="560" width="920" height="230" rx="34" fill="#D9A86A" stroke="#9A6A34" strokeWidth="4" />
       <rect x="400" y="760" width="920" height="30" rx="14" fill="#B27F44" />
       {[600, 640, 700].map((y) => <path key={y} d={`M430 ${y} C700 ${y - 6} 1000 ${y + 8} 1290 ${y}`} stroke="#B27F44" strokeWidth="2" opacity=".5" fill="none" />)}
@@ -197,7 +197,7 @@ function FryStation({ lp }) {
       </g>
       {/* flame glow under the pan */}
       <g className="mk-flame">
-        <ellipse cx="800" cy="760" rx="380" ry="60" fill="#FF9F2E" opacity=".35" filter="url(#mBlur)" />
+        <ellipse cx="800" cy="760" rx="380" ry="60" fill="url(#mGlow)" />
       </g>
       <Uruli cx={800} cy={560}>
         {slices.map((s, i) => <FrySlice key={i} i={i} lp={lp} fill={fill} rim={rim} {...s} />)}
@@ -252,7 +252,7 @@ function LiftStation({ lp }) {
       </g>
       {/* cane basket lined with paper */}
       <g transform="translate(1190 610)">
-        <ellipse cx="0" cy="150" rx="250" ry="34" fill="#1A0F06" opacity=".3" filter="url(#mBlur)" />
+        <ellipse cx="0" cy="150" rx="250" ry="34" fill="url(#mShadow)" opacity=".3" />
         <path d="M-240 0 C-220 140 220 140 240 0 Z" fill="#C08A4E" stroke="#7A5228" strokeWidth="4" />
         {[-180, -120, -60, 0, 60, 120, 180].map((x) => <path key={x} d={`M${x} 8 C${x * 0.9} 60 ${x * 0.8} 100 ${x * 0.7} 120`} stroke="#8A5E2A" strokeWidth="4" fill="none" />)}
         {[30, 60, 90].map((y) => <path key={y} d={`M${-236 + y * 0.3} ${y} C-100 ${y + 26} 100 ${y + 26} ${236 - y * 0.3} ${y}`} stroke="#E2B47A" strokeWidth="3" fill="none" opacity=".7" />)}
@@ -330,7 +330,7 @@ function PackStation({ lp }) {
     <g>
       <Backdrop />
       {/* scale */}
-      <ellipse cx={PX} cy="820" rx="300" ry="26" fill="#1A0F06" opacity=".3" filter="url(#mBlur)" />
+      <ellipse cx={PX} cy="820" rx="300" ry="26" fill="url(#mShadow)" opacity=".3" />
       <path d={`M${PX - 280} 720 h560 l-26 96 h-508 z`} fill="#EFE6D2" stroke="#B8A98A" strokeWidth="4" />
       <rect x={PX - 240} y={PB} width="480" height="22" rx="8" fill="url(#mSteel)" stroke="#6F7C84" strokeWidth="3" />
       <rect x={PX - 92} y="744" width="184" height="54" rx="10" fill="#1F2A24" />
@@ -361,7 +361,7 @@ function PackStation({ lp }) {
         <rect x={PX - 20} y={PB - PH - 140} width="40" height="112" fill="#555C62" />
       </m.g>
       <m.g style={{ opacity: puff }}>
-        {[-120, -40, 50, 130].map((d, i) => <circle key={d} cx={PX + d} cy={PB - PH - 10 - i * 8} r={28 + i * 4} fill="#fff" opacity=".6" filter="url(#mBlur)" />)}
+        {[-120, -40, 50, 130].map((d, i) => <circle key={d} cx={PX + d} cy={PB - PH - 10 - i * 8} r={28 + i * 4} fill="url(#mPuff)" />)}
       </m.g>
       {/* stamp */}
       <m.g style={{ x: PX + 330, y: 250, scale: stamp, rotate: stampRot }}>
@@ -373,7 +373,7 @@ function PackStation({ lp }) {
       </m.g>
       {/* Kunju pops up to approve the packet */}
       <m.g style={{ y: kunjuY, rotate: kunjuRot, originX: '50%', originY: '100%' }}>
-        <ellipse cx={PX + 330} cy="836" rx="90" ry="14" fill="#1A0F06" opacity=".25" filter="url(#mBlur)" />
+        <ellipse cx={PX + 330} cy="836" rx="90" ry="14" fill="url(#mShadow)" opacity=".25" />
         <image href="/story/kunju-thumbs.svg" x={PX + 330 - 140} y={836 - 392 * 0.967} width="280" height="392" />
       </m.g>
     </g>
@@ -405,6 +405,9 @@ function Defs() {
       <linearGradient id="mSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#EEF2F4" /><stop offset=".5" stopColor="#B8C1C6" /><stop offset="1" stopColor="#8C979E" /></linearGradient>
       <linearGradient id="mFlesh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FBF4D2" /><stop offset="1" stopColor="#E4D89C" /></linearGradient>
       <radialGradient id="mRim" cx="50%" cy="50%" r="50%"><stop offset=".55" stopColor="#8A4F12" stopOpacity="0" /><stop offset=".85" stopColor="#8A4F12" stopOpacity=".28" /><stop offset="1" stopColor="#6E3C0C" stopOpacity=".55" /></radialGradient>
+      <radialGradient id="mShadow"><stop offset="0" stopColor="#1A0F06" stopOpacity="1" /><stop offset="1" stopColor="#1A0F06" stopOpacity="0" /></radialGradient>
+      <radialGradient id="mPuff"><stop offset="0" stopColor="#fff" stopOpacity=".8" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+      <radialGradient id="mGlow"><stop offset="0" stopColor="#FF9F2E" stopOpacity=".5" /><stop offset="1" stopColor="#FF9F2E" stopOpacity="0" /></radialGradient>
       <filter id="mBlur" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="8" /></filter>
     </defs>
   );
@@ -486,7 +489,7 @@ export default function MadeSection() {
                   <Defs />
                   <m.g style={{ x: camX }}>
                     {STATIONS.map((Station, i) => (
-                      <g key={i} transform={`translate(${i * SW} 0)`}><Station lp={lps[i]} /></g>
+                      <g key={i} transform={`translate(${i * SW} 0)`} style={{ display: Math.abs(i - step) <= 1 ? undefined : 'none' }}><Station lp={lps[i]} /></g>
                     ))}
                   </m.g>
                 </svg>
