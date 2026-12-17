@@ -185,6 +185,20 @@ for (const mood of Object.keys(MOODS)) {
   for (const [k, v] of Object.entries(frames[mood])) fs.writeFileSync(path.join(OUT, `frame-${mood}-${k}.svg`), v);
 }
 
+// Web assets for the animated hero (public/story/): empty morning stage + the pieces that move.
+{
+  const WEB = path.join(B, '..', 'public', 'story');
+  fs.mkdirSync(WEB, { recursive: true });
+  fs.writeFileSync(path.join(WEB, 'hero-stage.svg'), scene('', { mood: 'morning', thread: '' }));
+  const copy = (from, to, fix = (x) => x) => fs.writeFileSync(path.join(WEB, to), fix(fs.readFileSync(path.join(B, from), 'utf8')));
+  copy('mascot/turnaround-threeq.svg', 'kunju-walk.svg');
+  copy('mascot/pose-wave.svg', 'kunju-wave.svg');
+  // the pull pose carries its own thread; the page animates the real one
+  copy('mascot/pose-pull-thread.svg', 'kunju-pull.svg', (x) => x.replace(/<path d="M78 -400 V-150"[^>]*\/><circle cx="78" cy="-206" r="4"[^>]*\/>/, ''));
+  copy('packet/front-classic.svg', 'packet-classic.svg');
+  copy('logos/kasavu-seal/horizontal.svg', 'logo-horizontal.svg');
+}
+
 // Headline overlay on the final frame (the site reveals this in HTML after the clip ends).
 const headline = (mood) => { const h = MOODS[mood].head; return `<div style="position:absolute;left:5.5%;top:24%;width:44%;color:${h.text}">
 <style>.a{color:${h.accent}}</style>
