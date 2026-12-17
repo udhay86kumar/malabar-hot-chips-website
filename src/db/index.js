@@ -104,8 +104,9 @@ async function migrate(db) {
   await db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   const files = fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
+  const done = new Set((await db.query('SELECT name FROM schema_migrations')).map((r) => r.name));
   const ran = [];
-  for (const file of files) {
+  for (const file of files.filter((f) => !done.has(f))) {
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
     const applied = await db.tx(async (t) => {
       // Serialise concurrent migrators (e.g. two deploys) on one advisory lock.

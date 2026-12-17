@@ -7,7 +7,7 @@ let runtime;
 
 /**
  * One app + connection pool per process (reused across warm serverless invocations).
- * Schema migrations are applied at deploy time (`npm run db:setup`), not here.
+ * Schema migrations are applied at deploy time (`npm run db:setup`), or on cold start when DB_AUTO_SETUP=true.
  */
 function getRuntime(options = {}) {
   if (!runtime) {
@@ -16,6 +16,12 @@ function getRuntime(options = {}) {
       // Serverless instances share no memory, so the mock gateway keeps its state in Postgres.
       const gateway = new MockPaymentGateway({ persist: true });
       const consoleChannel = { send: (n) => console.log(`[notify user ${n.userId}] ${n.title}`) };
+      if (process.env.DB_AUTO_SETUP === 'true') {
+        // For deploys where the build cannot reach the database: migrate (and optionally seed) on cold start.
+        // Cheap once applied (one query); concurrent instances serialise on advisory locks.
+        const { setup } = require('./db/setup');
+        await setup({ db });
+      }
       const app = createApp({ db, gateway, channels: [consoleChannel], ...options });
       return { db, app };
     })().catch((err) => {
