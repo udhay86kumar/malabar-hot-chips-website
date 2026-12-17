@@ -4,7 +4,7 @@ Storefront for fresh and ready-made chips, with a shopkeeper **partial-acceptanc
 
 Stack: Node.js (>= 20), Express 5, PostgreSQL (Neon in production, embedded [PGlite](https://pglite.dev) for local dev and tests), vanilla HTML/CSS/JS (no build step), `node:test` + supertest. Deployed on **Render** (free plan): the app's own Node server serves the static UI and the API. The earlier Netlify setup is kept below as an alternative.
 
-Live site: https://malabar-hot-chips.onrender.com (once the Render service is created; the old Netlify address is https://malabar-hot-chips.netlify.app)
+Live site: https://malabar-hot-chips.onrender.com (the older Netlify copy at https://malabar-hot-chips.netlify.app is no longer updated)
 
 ## Run locally
 
