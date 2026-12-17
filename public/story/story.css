@@ -83,9 +83,11 @@ a { color: inherit; }
 .mk-intro { text-align: center; padding: 72px 24px 28px; }
 .mk-intro h2 { font: 700 clamp(34px, 5vw, 56px)/1.05 var(--serif); margin: 10px 0 12px; }
 .mk-intro p:last-child { margin: 0 auto; max-width: 520px; line-height: 1.6; opacity: .8; }
-.mk-track { height: 100vh; height: 100svh; position: relative; }
+/* taller than the screen so the scene pins in place while it plays, fully in view */
+.mk-track { height: 150vh; height: 150svh; position: relative; }
 .mk-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .mk-view { position: absolute; inset: 0; overflow: hidden; }
+.mk-backdrop { position: absolute; inset: 0; }
 .mk-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
 .mk-stage svg { display: block; overflow: visible; }
 
@@ -306,4 +308,13 @@ a { color: inherit; }
   .ft-art { grid-column: auto; grid-row: auto; height: 220px; order: -1; max-width: 320px; margin: 0 auto; width: 100%; }
   .ft-packet, .ft-kunju { left: 22%; width: 130px; }
   .ft-bottom { flex-direction: column; }
+}
+/* short landscape screens (phones on their side): a compact caption so the scene stays visible */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mk-steps { top: 74px; }
+  .mk-steps button { padding: 6px 10px; font-size: 12px; }
+  .mk-sticky.wide .mk-caption { top: 124px; width: min(260px, calc(100% - 36px)); padding: 12px 14px; }
+  .mk-caption h3 { font-size: 20px; margin: 2px 0 4px; }
+  .mk-caption p:last-child { font-size: 13px; }
+  .mk-replay { margin-top: 8px; padding: 6px 12px; font-size: 12px; }
 }

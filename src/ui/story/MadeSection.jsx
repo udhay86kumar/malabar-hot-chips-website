@@ -470,6 +470,11 @@ function Defs() {
       <radialGradient id="mPuff"><stop offset="0" stopColor="#fff" stopOpacity=".8" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
       <radialGradient id="mGlow"><stop offset="0" stopColor="#FF9F2E" stopOpacity=".5" /><stop offset="1" stopColor="#FF9F2E" stopOpacity="0" /></radialGradient>
       <clipPath id="mBox"><rect width={SW} height={SH} /></clipPath>
+      {/* stations draw past their 1600×900 frame to fill wider or taller screens; during a camera pan
+          the outgoing one stops at its right edge and the incoming one at its left, so they meet cleanly */}
+      <clipPath id="mBleed"><rect x={-1200} y={-600} width={SW + 2400} height={SH + 1200} /></clipPath>
+      <clipPath id="mBleedL"><rect x={-1200} y={-600} width={SW + 1200} height={SH + 1200} /></clipPath>
+      <clipPath id="mBleedR"><rect x={0} y={-600} width={SW + 1200} height={SH + 1200} /></clipPath>
     </defs>
   );
 }
@@ -485,12 +490,33 @@ function useFit(ref, enabled) {
   return box;
 }
 
+// Wide screens: the whole 900-unit height always fits, so nothing at the bottom (scale readout,
+// Kunju's feet) is cut off, and the held station fills any extra width. Narrow screens: fit the central
+// 900 units of width, placed between the step buttons and the caption card so neither covers it.
+function fit(box) {
+  const { w, h } = box;
+  if (w / h >= 1.25) {
+    // the caption card sits top-left; slide (and if needed shrink) the scene so its action, which
+    // spans about x 420..1360, starts to the right of the card
+    const L = Math.min(80, Math.max(18, 0.05 * w)) + Math.min(h <= 520 ? 260 : 400, w - 36) + 24;
+    const k = Math.min(h / SH, (w - 8 - L) / 980);
+    return { k, left: Math.max((w - SW * k) / 2, L - 380 * k), top: (h - SH * k) / 2 };
+  }
+  const T = w <= 700 ? 128 : 150; // below the step buttons
+  const C = (w <= 700 ? 170 : 215) + Math.min(90, Math.max(24, 0.08 * h)) + 12; // caption card and its margin
+  const k = Math.min(w / 900, Math.max(0.2, (h - T - C) / 720));
+  return { k, left: w / 2 - 810 * k, top: T - 160 * k + (h - T - C - 720 * k) / 2 };
+}
 function Stage({ box, children }) {
-  const wide = box.w / box.h >= 1.25;
-  const k = wide ? Math.max(box.w / SW, box.h / SH) : box.w / 900;
-  const left = wide ? (box.w - SW * k) / 2 : -360 * k;
-  const top = wide ? (box.h - SH * k) * 0.6 : (box.h - SH * k) / 2;
-  return <div className="mk-stage" style={{ transform: `translate(${left}px, ${top}px) scale(${k})` }}>{children}</div>;
+  const { k, left, top } = fit(box);
+  const hz = Math.round(top + 500 * k); // horizon: where the wall meets the table
+  const bg = `linear-gradient(#F1DDAE 0, #F8EBCB ${hz}px, #E2AE6E ${hz}px, #B98247 ${hz + 3}px, #8A5C2C 100%)`;
+  return (
+    <>
+      <div className="mk-backdrop" style={{ background: bg }} />
+      <div className="mk-stage" style={{ transform: `translate(${left}px, ${top}px) scale(${k})` }}>{children}</div>
+    </>
+  );
 }
 
 function StillPanels() {
@@ -514,21 +540,22 @@ function StillPanels() {
 
 export default function MadeSection() {
   const reduce = useReducedMotion();
-  const root = useRef(null);
   const view = useRef(null);
   const box = useFit(view, !reduce);
   const p = useMotionValue(0);
-  const inView = useInView(root, { amount: 0.6 });
+  const inView = useInView(view, { amount: 0.7 }); // the pinned scene, not the taller scroll track
   const run = useRef(null);
   const camX = useTransform(p, CAM_IN, CAM_OUT);
   const lps = WIN.map(([a, b]) => useTransform(p, [a, b], [0, 1], { clamp: true })); // fixed length, hook order is stable
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const [pan, setPan] = useState(false); // camera moving between stations
   const snd = useSound();
   const prev = useRef(0);
   useMotionValueEvent(p, 'change', (v) => {
     setStep(stepAt(v));
     setDone(v >= 1);
+    setPan(CAM_IN.some((c, j) => j % 2 === 1 && v > c && v < CAM_IN[j + 1]));
     const a = prev.current;
     prev.current = v;
     if (!snd.on) return;
@@ -559,7 +586,7 @@ export default function MadeSection() {
         <p>Three steps, from the bunch to the bag.</p>
       </div>
       {reduce ? <StillPanels /> : (
-        <div className="mk-track" ref={root}>
+        <div className="mk-track">
           <div className={`mk-sticky ${box.w / box.h >= 1.25 ? 'wide' : 'narrow'}`}>
             <div className="mk-view" ref={view}>
               <Stage box={box}>
@@ -567,7 +594,8 @@ export default function MadeSection() {
                   <Defs />
                   <m.g style={{ x: camX }}>
                     {STATIONS.map((Station, i) => (
-                      <g key={i} transform={`translate(${i * SW} 0)`} clipPath="url(#mBox)" style={{ display: Math.abs(i - step) <= 1 ? undefined : 'none' }}>
+                      <g key={i} transform={`translate(${i * SW} 0)`} clipPath={`url(#${!pan ? 'mBleed' : i === step ? 'mBleedR' : 'mBleedL'})`}
+                        style={{ display: i === step || (pan && i === step - 1) ? undefined : 'none' }}>
                         <Zoom lp={lps[i]} stops={ZOOM[i]}><Station lp={lps[i]} /></Zoom>
                       </g>
                     ))}
