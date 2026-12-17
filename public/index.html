@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malabar Hot Chips</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Malabar Hot Chips</div>
+    <nav id="nav" class="nav" hidden></nav>
+    <div id="session" class="session" hidden>
+      <button id="bell" class="btn btn-ghost bell" type="button" aria-label="Notifications">
+        Notifications <span id="bell-count" class="count" hidden>0</span>
+      </button>
+      <span id="who" class="who"></span>
+      <button id="logout" class="btn btn-ghost" type="button">Sign out</button>
+    </div>
+  </header>
+  <aside id="notifications" class="drawer" hidden aria-label="Notifications"></aside>
+  <main id="main" class="main"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
