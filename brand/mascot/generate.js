@@ -80,8 +80,13 @@ function kunju(o = {}) {
     `<path d="M${-mw - 9} 116 H${mw + 9} L${mw + 10} 128 H${-mw - 10} Z" fill="${C.gold}"/><path d="M${-mw - 10} 131 H${mw + 10}" stroke="${C.maroon}" stroke-width="2.5"/>` +
     (o.back ? '' : `<path d="M${ov} 30 C${ov + 2} 70 ${ov + 4} 104 ${ov + 6} 136" fill="none" stroke="${C.gold}" stroke-width="7"/><path d="M${ov + 6} 30 C${ov + 8} 70 ${ov + 10} 104 ${ov + 12} 136" fill="none" stroke="${C.maroon}" stroke-width="1.6"/>` +
     `<path d="M${ov - 14} 18 q10 -10 22 0 q-6 12 -22 0z" fill="${C.cloth}" stroke="#D8CBB0" stroke-width="2"/>`);
-  const feet = `<path d="M-24 134 L-28 164 M24 134 L28 164" stroke="${C.line}" stroke-width="13" stroke-linecap="round"/><path d="M-24 134 L-28 164 M24 134 L28 164" stroke="#E4AE35" stroke-width="7" stroke-linecap="round"/>` +
-    `<ellipse cx="${-32 + t * 8}" cy="170" rx="20" ry="7" fill="${C.sandal}"/><ellipse cx="${32 + t * 8}" cy="170" rx="20" ry="7" fill="${C.sandal}"/><path d="M${-38 + t * 8} 166 q8 -6 14 0 M${26 + t * 8} 166 q8 -6 14 0" fill="none" stroke="${C.gold}" stroke-width="3"/>`;
+  // feet: step = 0 standing, +1 right foot forward, -1 left foot forward (walk cycle)
+  const st = o.step || 0;
+  const fL = st > 0 ? [-42, 158, -14] : st < 0 ? [-12, 164, 0] : [-28, 164, 0];
+  const fR = st > 0 ? [44, 164, 0] : st < 0 ? [14, 158, -14] : [28, 164, 0];
+  const leg = (hx, [fx, fy]) => `M${hx} 134 L${fx} ${fy}`;
+  const sandal = ([fx, fy, rot]) => `<g transform="translate(${fx - 4 + t * 8} ${fy + 6}) rotate(${rot})"><ellipse rx="20" ry="7" fill="${C.sandal}"/><path d="M-6 -4 q8 -6 14 0" fill="none" stroke="${C.gold}" stroke-width="3"/></g>`;
+  const feet = `<path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="${C.line}" stroke-width="13" stroke-linecap="round"/><path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="#E4AE35" stroke-width="7" stroke-linecap="round"/>` + sandal(fL) + sandal(fR);
   const shL = [-w + 4, -12], shR = [w - 4, -12];
   const a = Object.assign({ L: [-w - 20, 44, -14], R: [w + 20, 44, 14] }, o.arms);
   const armsBack = o.back;
@@ -133,6 +138,11 @@ fs.writeFileSync(OUT + 'kunju-front.svg', svg(VB, views.front));
 for (const [k, v] of Object.entries(views)) fs.writeFileSync(OUT + `turnaround-${k}.svg`, svg(VB, v));
 const poseFiles = ['wave', 'pull-thread', 'cup-crunch'];
 Object.values(poses).forEach((v, i) => fs.writeFileSync(OUT + `pose-${poseFiles[i]}.svg`, svg('-150 -230 300 420', v)));
+// walk cycle (three-quarter, facing right): two contact frames with opposite arm and leg swing
+fs.writeFileSync(OUT + 'walk-a.svg', svg('-150 -230 300 420', kunju({ t: 0.55, step: 1, e: { mouth: 'grin' }, arms: { L: [-28, 28, -26], R: [54, 52, 22] } })));
+fs.writeFileSync(OUT + 'walk-b.svg', svg('-150 -230 300 420', kunju({ t: 0.55, step: -1, e: { mouth: 'grin' }, arms: { L: [-72, 48, -6], R: [94, 22, 4] } })));
+// looking up at the thread, before the tug
+fs.writeFileSync(OUT + 'pose-look-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [78, -150, 30] } })));
 Object.entries(expressions).forEach(([k, e], i) => fs.writeFileSync(OUT + `expr-${i + 1}.svg`, svg('-70 -150 160 150', kunju({ e }))));
 
 // board
@@ -155,6 +165,5 @@ ${Object.entries(expressions).map(([k, e]) => cell(k, svg('-70 -150 160 150', ku
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001;margin-top:22px">${sect('KEY POSES · FOR THE SITE SCENES')}<div style="display:flex;justify-content:space-around">
 ${Object.entries(poses).map(([k, v]) => cell(k, svg('-150 -230 300 420', v), 340)).join('')}</div></div>
 </div></body></html>`;
-const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: +(process.argv[3] || 2) });
-  await p.setContent(html); await p.waitForTimeout(400); await p.screenshot({ path: process.argv[2], fullPage: true }); await b.close(); })();
+if (process.argv[2]) (async () => { const { chromium } = require('playwright'); await (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: +(process.argv[3] || 2) });
+  await p.setContent(html); await p.waitForTimeout(400); await p.screenshot({ path: process.argv[2], fullPage: true }); await b.close(); })(); })();

@@ -191,7 +191,9 @@ for (const mood of Object.keys(MOODS)) {
   fs.mkdirSync(WEB, { recursive: true });
   fs.writeFileSync(path.join(WEB, 'hero-stage.svg'), scene('', { mood: 'morning', thread: '' }));
   const copy = (from, to, fix = (x) => x) => fs.writeFileSync(path.join(WEB, to), fix(fs.readFileSync(path.join(B, from), 'utf8')));
-  copy('mascot/turnaround-threeq.svg', 'kunju-walk.svg');
+  copy('mascot/walk-a.svg', 'kunju-walk-a.svg');
+  copy('mascot/walk-b.svg', 'kunju-walk-b.svg');
+  copy('mascot/pose-look-up.svg', 'kunju-look.svg');
   copy('mascot/pose-wave.svg', 'kunju-wave.svg');
   // the pull pose carries its own thread; the page animates the real one
   copy('mascot/pose-pull-thread.svg', 'kunju-pull.svg', (x) => x.replace(/<path d="M78 -400 V-150"[^>]*\/><circle cx="78" cy="-206" r="4"[^>]*\/>/, ''));
