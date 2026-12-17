@@ -34,7 +34,7 @@ function useNarrow(q = '(max-width: 760px)') {
   return on;
 }
 
-function usePrice() {
+export function usePrice() {
   const [price, setPrice] = useState(null);
   useEffect(() => {
     let live = true;
