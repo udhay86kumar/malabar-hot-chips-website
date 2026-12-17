@@ -19,7 +19,23 @@ const FACTS = [
   { k: '100 g', title: 'Packed the same day', text: 'Sliced thin, salted while hot, and sealed in 100 g packs the day they are fried.' },
 ];
 
-const CRUMBS = [[-70, -40, 6], [-40, -90, 5], [10, -110, 7], [60, -80, 5], [90, -30, 6], [-90, 10, 4], [40, -130, 4], [110, 20, 5]];
+// Crumbs fly from the mouth; chips hop out of the cup. Positions are % of Kunju's box.
+const MOUTH = ['54%', '47%'], CUP = ['47%', '60%'];
+const CRUMBS = Array.from({ length: 22 }, (_, i) => {
+  const a = -Math.PI * (0.05 + (i / 21) * 0.9) + (i % 2 ? 0.15 : -0.1), d = 70 + ((i * 37) % 90);
+  return [Math.cos(a) * d * (i % 3 ? 1.2 : 0.8), Math.sin(a) * d, 3 + (i % 4) * 1.5];
+});
+const HOPS = [[-120, -150, -50], [-60, -200, 30], [70, -190, -20], [130, -140, 60]];
+
+function MiniChip() {
+  return (
+    <svg viewBox="-20 -14 40 28" width="34" height="24" aria-hidden="true">
+      <ellipse rx="17" ry="11" fill="#F2C14E" stroke="#9A6418" strokeWidth="1.6" />
+      <ellipse rx="8" ry="5" fill="none" stroke="#A8761A" strokeOpacity=".4" />
+      <path d="M-10 -5 q6 -5 15 -1" stroke="#fff" strokeOpacity=".6" strokeWidth="2" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default function MascotSection() {
   const reduce = useReducedMotion();
@@ -27,20 +43,22 @@ export default function MascotSection() {
   const stage = useRef(null);
   const inView = useInView(stage, { amount: 0.55, once: true });
   const [frame, setFrame] = useState('ready');
-  const [bites, setBites] = useState(0); // counts bites; each one re-triggers the burst
+  const [bites, setBites] = useState(0); // chips eaten; each one re-triggers the burst and reveals a fact
   const [playing, setPlaying] = useState(false);
   const timers = useRef([]);
+  const busy = useRef(false);
   const sndRef = useRef(snd);
   sndRef.current = snd;
 
   const bite = () => {
-    timers.current.forEach(clearTimeout);
+    if (busy.current) return; // one chip at a time
+    busy.current = true;
     setPlaying(true);
     timers.current = BEATS.map(([t, f, s], i) => setTimeout(() => {
       setFrame(f);
       if (s) sndRef.current.play(s);
       if (i === 2) setBites((n) => n + 1);
-      if (i === BEATS.length - 1) setPlaying(false);
+      if (i === BEATS.length - 1) { busy.current = false; setPlaying(false); }
     }, t));
   };
   useEffect(() => { if (inView) bite(); }, [inView]);
@@ -52,20 +70,41 @@ export default function MascotSection() {
   };
 
   const munch = frame === 'bite' || frame === 'chew';
+  const shown = reduce ? FACTS.length : Math.min(bites, FACTS.length);
   return (
     <section id="kunju" className="ku" aria-labelledby="ku-title">
       <div className="ku-wrap">
-        <div className="ku-stage" ref={stage}>
+        <m.div className="ku-stage" ref={stage}
+          animate={!reduce && frame === 'bite' ? { x: [0, -9, 8, -6, 5, -2, 0], y: [0, 4, -3, 2, 0] } : { x: 0, y: 0 }}
+          transition={{ duration: 0.38 }}>
           <div className="ku-spot" aria-hidden="true" />
-          <m.div
-            className="ku-kunju"
-            initial={false}
-            animate={reduce ? {} : munch ? { scaleY: [1, 0.93, 1.03, 1], scaleX: [1, 1.05, 0.98, 1] } : frame === 'lift' ? { y: -10, rotate: -2 } : { y: [0, -6, 0], rotate: 0 }}
-            transition={munch ? { duration: 0.32 } : frame === 'lift' ? { type: 'spring', stiffness: 260, damping: 16 } : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            {FRAMES.map((f) => (
-              <img key={f} src={`/story/kunju-cup-${f}.svg`} alt="" width="300" height="420" className={f === frame ? 'on' : ''} decoding="async" />
-            ))}
+          {/* close-up: the camera pushes in on his face for the bite and the chew */}
+          <m.div className="ku-zoom" initial={false}
+            animate={{ scale: !reduce && munch ? 1.28 : 1 }}
+            transition={{ type: 'spring', stiffness: munch ? 320 : 140, damping: munch ? 18 : 20 }}>
+            <m.button type="button" className="ku-kunju" onClick={bite} aria-label="Feed Kunju a chip"
+              initial={false}
+              animate={reduce ? {} : munch ? { scaleY: [1, 0.9, 1.05, 1], scaleX: [1, 1.07, 0.97, 1] } : frame === 'lift' ? { y: -10, rotate: -2 } : { y: [0, -6, 0], rotate: 0 }}
+              transition={munch ? { duration: 0.32 } : frame === 'lift' ? { type: 'spring', stiffness: 260, damping: 16 } : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              whileHover={reduce || playing ? undefined : { scale: 1.03 }}>
+              {FRAMES.map((f) => (
+                <img key={f} src={`/story/kunju-cup-${f}.svg`} alt="" width="300" height="420" className={f === frame ? 'on' : ''} decoding="async" />
+              ))}
+            </m.button>
+            {!reduce && bites > 0 && (
+              <div className="ku-fx" key={`c${bites}`} aria-hidden="true">
+                {CRUMBS.map(([x, y, r], i) => (
+                  <m.i key={i} style={{ left: MOUTH[0], top: MOUTH[1], width: r * 2, height: r * 2 }}
+                    initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x, y: [0, y, y + 260], opacity: [1, 1, 0], rotate: x * 4 }}
+                    transition={{ duration: 1.2, ease: 'easeOut', times: [0, 0.3, 1], delay: (i % 5) * 0.015 }} />
+                ))}
+                {HOPS.map(([x, y, r], i) => (
+                  <m.span key={`h${i}`} className="ku-hop" style={{ left: CUP[0], top: CUP[1] }}
+                    initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }} animate={{ x, y: [0, y, y + 300], opacity: [0, 1, 1, 0], rotate: r * 4 }}
+                    transition={{ duration: 1.1, ease: 'easeOut', times: [0, 0.35, 1], delay: 0.05 + i * 0.05 }}><MiniChip /></m.span>
+                ))}
+              </div>
+            )}
           </m.div>
           <span className="ku-floor" aria-hidden="true" />
           <AnimatePresence>
@@ -78,33 +117,35 @@ export default function MascotSection() {
               </m.div>
             )}
           </AnimatePresence>
-          {!reduce && bites > 0 && (
-            <div className="ku-crumbs" key={`c${bites}`} aria-hidden="true">
-              {CRUMBS.map(([x, y, r], i) => (
-                <m.i key={i} style={{ width: r * 2, height: r * 2 }}
-                  initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x, y: [0, y, y + 160], opacity: [1, 1, 0], rotate: x * 3 }}
-                  transition={{ duration: 1.1, ease: 'easeOut', times: [0, 0.35, 1] }} />
-              ))}
-            </div>
-          )}
           <div className="ku-controls">
+            <p className="ku-count" aria-live="polite">
+              <m.strong key={bites} initial={reduce ? false : { scale: 1.6, color: '#F2C14E' }} animate={{ scale: 1, color: '#FBF7EC' }} transition={{ duration: 0.4 }}>{bites}</m.strong>
+              {bites === 1 ? ' chip eaten' : ' chips eaten'}
+              <span className="ku-hint"> · Tap Kunju to feed him</span>
+            </p>
             {!snd.on && <button type="button" className="ku-btn gold" onClick={soundOn}><SoundIcon on={false} /> Hear the crunch</button>}
-            <button type="button" className="ku-btn" onClick={bite} disabled={playing}>Another bite</button>
           </div>
-        </div>
+        </m.div>
         <div className="ku-copy">
           <p className="st-eyebrow">Meet Kunju</p>
           <h2 id="ku-title">Our little crunch expert</h2>
           <p className="ku-lede">Kunju means “little one”. He is a Nendran banana in his best kasavu mundu, and he takes his chips very seriously.</p>
           <ol className="ku-facts">
-            {FACTS.map((f, i) => (
-              <m.li key={f.k}
-                initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }}
-                transition={{ duration: 0.5, delay: 0.15 + i * 0.15 }}>
-                <span className="ku-k">{f.k}</span>
-                <div><strong>{f.title}</strong><p>{f.text}</p></div>
-              </m.li>
-            ))}
+            {FACTS.map((f, i) => {
+              const open = i < shown;
+              return (
+                <li key={f.k} className={open ? 'open' : 'locked'}>
+                  <span className="ku-k">{f.k}</span>
+                  <div className="ku-fact"><strong>{f.title}</strong><p>{f.text}</p></div>
+                  {!open && (
+                    <button type="button" className="ku-unlock" onClick={bite} disabled={playing}>
+                      <MiniChip /> Feed Kunju to reveal
+                    </button>
+                  )}
+                  {open && !reduce && <m.span className="ku-flash" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.8 }} aria-hidden="true" />}
+                </li>
+              );
+            })}
           </ol>
         </div>
       </div>
