@@ -1,5 +1,6 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence, useScroll, useTransform, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { useSound } from './soundContext';
 
 /*
  * Section 2, "How the chips are made": a pinned, scroll-driven walk along one counter through four
@@ -12,13 +13,22 @@ const SW = 1600, SH = 900;
 const STEPS = [
   { key: 'slice', n: '01', title: 'Slice', text: 'Raw Nendran bananas, peeled and sliced thin.' },
   { key: 'fry', n: '02', title: 'Fry', text: 'Straight into hot coconut oil, until every slice turns golden.' },
-  { key: 'lift', n: '03', title: 'Lift', text: 'Lifted out with a big slotted ladle, drained, and salted while hot.' },
+  { key: 'lift', n: '03', title: 'Lift & salt', text: 'Lifted out with a big slotted ladle, drained, and salted while hot.' },
   { key: 'pack', n: '04', title: 'Pack', text: 'Weighed to 100 g and sealed the same day.' },
 ];
 // Scroll windows: [start, end] of each station's own animation, and the camera's holds and pans.
 const WIN = [[0.02, 0.19], [0.21, 0.46], [0.52, 0.73], [0.79, 0.97]];
 const CAM_IN = [0, 0.2, 0.27, 0.47, 0.54, 0.74, 0.81, 1];
 const CAM_OUT = [0, 0, -1, -1, -2, -2, -3, -3].map((v) => v * SW);
+// Sound cues in scroll progress (local station progress mapped to the whole section).
+const g = (i, lp) => WIN[i][0] + lp * (WIN[i][1] - WIN[i][0]);
+const CUES = [
+  ...Array.from({ length: 9 }, (_, k) => [g(0, (k + 1) / 9), 'chop']),
+  ...Array.from({ length: 8 }, (_, k) => [g(1, 0.07 + k * 0.04), 'plip']),
+  [g(2, 0.16), 'clink'], [g(2, 0.58), 'clink'], [g(2, 0.84), 'shake'], [g(2, 0.89), 'shake'],
+  [g(3, 0.58), 'beep'], [g(3, 0.74), 'press'], [g(3, 0.87), 'stamp'], [g(3, 0.95), 'chime'],
+].sort((x, y) => x[0] - y[0]);
+const sizzleAt = (v) => (v < 0.2 ? 0 : v < 0.27 ? (v - 0.2) / 0.07 : v < 0.6 ? 1 : v < 0.8 ? 1 - ((v - 0.6) / 0.2) * 0.9 : Math.max(0, 0.1 - (v - 0.8)));
 const stepAt = (p) => (p < 0.235 ? 0 : p < 0.505 ? 1 : p < 0.775 ? 2 : 3);
 
 const RAW = '#F1E7BF', GOLD = '#F2C14E', DEEP = '#E7A934';
@@ -40,12 +50,35 @@ function Backdrop() {
   );
 }
 
-function Chip({ x, y, r = 24, fill = GOLD, rot = 0, sy = 0.62 }) {
+function chipPath(r, seed) {
+  const rnd = rng(seed * 7 + 3);
+  const n = 22, ph = rnd() * 6;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const k = r * (1 + 0.05 * Math.sin(a * 5 + ph) + (rnd() - 0.5) * 0.07);
+    return [Math.cos(a) * k, Math.sin(a) * k * 0.94];
+  });
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  let d = `M${mid(pts[n - 1], pts[0]).map((v) => v.toFixed(1)).join(' ')}`;
+  pts.forEach((p, i) => { const q = mid(p, pts[(i + 1) % n]); d += ` Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; });
+  return `${d} Z`;
+}
+
+// A banana chip: crinkled edge, browner rim, a faint ring of seeds, oil sheen. `raw` is a fresh slice.
+function Chip({ x, y, r = 24, fill = GOLD, rot = 0, sy = 0.62, seed = 1, raw = false, rim = 1 }) {
+  const d = useMemo(() => chipPath(r, seed), [r, seed]);
+  const b = rng(seed + 11);
+  const blot = [(b() - 0.5) * r * 0.8, (b() - 0.5) * r * 0.6, r * (0.25 + b() * 0.2)];
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(1 ${sy})`}>
-      <m.ellipse rx={r} ry={r * 0.92} fill={fill} stroke="#A8761A" strokeWidth="2" />
-      <ellipse rx={r * 0.55} ry={r * 0.48} fill="none" stroke="#A8761A" strokeOpacity=".3" strokeWidth="1.6" />
-      <path d={`M${-r * 0.6} ${-r * 0.35} q${r * 0.4} ${-r * 0.3} ${r * 0.9} 0`} stroke="#fff" strokeOpacity=".4" strokeWidth="2.5" fill="none" />
+      <m.path d={d} fill={fill} stroke={raw ? '#CDBD78' : '#9A6418'} strokeWidth="1.6" />
+      {!raw && <m.path d={d} fill="url(#mRim)" style={{ opacity: rim }} />}
+      {!raw && <m.ellipse cx={blot[0]} cy={blot[1]} rx={blot[2]} ry={blot[2] * 0.7} fill="#9A5A16" style={{ opacity: typeof rim === 'number' ? rim * 0.2 : useTransform(rim, (v) => v * 0.2) }} />}
+      <ellipse rx={r * 0.5} ry={r * 0.45} fill="none" stroke={raw ? '#CDBD78' : '#A8761A'} strokeOpacity=".35" strokeWidth="1.3" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <circle key={i} cx={Math.cos(i * 1.26 + seed) * r * 0.17} cy={Math.sin(i * 1.26 + seed) * r * 0.15} r={r * 0.045} fill={raw ? '#A89A62' : '#7A4A12'} opacity=".55" />
+      ))}
+      <path d={`M${-r * 0.62} ${-r * 0.32} q${r * 0.4} ${-r * 0.32} ${r * 0.95} -0.04`} stroke="#fff" strokeOpacity={raw ? 0.35 : 0.55} strokeWidth="2.6" fill="none" strokeLinecap="round" />
     </g>
   );
 }
@@ -109,9 +142,12 @@ function SliceStation({ lp }) {
       <g clipPath="url(#mCut)">
         <path d="M470 676 C560 600 900 596 1130 640 C1150 660 1140 690 1120 696 C900 668 600 680 500 712 C470 710 458 690 470 676 Z" fill="url(#mFlesh)" stroke="#C9B86A" strokeWidth="3" />
         <path d="M520 664 C700 626 900 624 1100 650" stroke="#FFF9DC" strokeWidth="6" opacity=".7" fill="none" strokeLinecap="round" />
+        {[684, 694].map((y, i) => <path key={y} d={`M${500 + i * 20} ${y} C700 ${y - 34} 900 ${y - 36} 1110 ${y - 26}`} stroke="#DCCD8C" strokeWidth="1.6" opacity=".7" fill="none" />)}
+        <path d="M500 677 C700 645 900 642 1115 660" stroke="#B9A86A" strokeWidth="2.5" strokeDasharray="2 9" opacity=".6" fill="none" strokeLinecap="round" />
       </g>
+      <m.ellipse cx={cutX} cy="668" rx="9" ry="30" fill="#F7EFCB" stroke="#CDBD78" strokeWidth="2" />
       {/* slices fan out as they are cut */}
-      {pile.map((s, i) => <PileSlice key={i} lp={lp} {...s} />)}
+      {pile.map((s, i) => <PileSlice key={i} i={i} lp={lp} {...s} />)}
       {/* knife */}
       <m.g style={{ x: cutX, y: knifeY }}>
         <g transform="translate(0 540) rotate(8)">
@@ -125,15 +161,12 @@ function SliceStation({ lp }) {
   );
 }
 
-function PileSlice({ lp, x, y, rot, t }) {
+function PileSlice({ lp, x, y, rot, t, i }) {
   const o = useTransform(lp, [t - 0.02, t], [0, 1]);
   const dy = useTransform(lp, [t - 0.02, t + 0.03], [-30, 0]);
   return (
     <m.g style={{ opacity: o, y: dy }}>
-      <g transform={`translate(${x} ${y}) rotate(${rot}) scale(1 .62)`}>
-        <ellipse rx="26" ry="24" fill={RAW} stroke="#C9B86A" strokeWidth="2" />
-        <ellipse rx="14" ry="12" fill="none" stroke="#C9B86A" strokeOpacity=".5" strokeWidth="1.6" />
-      </g>
+      <Chip x={x} y={y} r={26} rot={rot} fill={RAW} raw seed={i + 40} />
     </m.g>
   );
 }
@@ -144,6 +177,7 @@ function FryStation({ lp }) {
   const r = rng(5);
   const slices = Array.from({ length: 22 }, (_, i) => ({ x: 800 + (r() - 0.5) * 760, y: 580 + (r() - 0.5) * 150, rot: r() * 180, t: 0.04 + (i / 22) * 0.3 }));
   const fill = useTransform(lp, [0.35, 0.75, 1], [RAW, GOLD, DEEP]);
+  const rim = useTransform(lp, [0.45, 1], [0, 1]);
   const steam = useTransform(lp, [0.2, 0.6], [0.2, 1]);
   return (
     <g>
@@ -166,7 +200,7 @@ function FryStation({ lp }) {
         <ellipse cx="800" cy="760" rx="380" ry="60" fill="#FF9F2E" opacity=".35" filter="url(#mBlur)" />
       </g>
       <Uruli cx={800} cy={560}>
-        {slices.map((s, i) => <FrySlice key={i} lp={lp} fill={fill} {...s} />)}
+        {slices.map((s, i) => <FrySlice key={i} i={i} lp={lp} fill={fill} rim={rim} {...s} />)}
         {Array.from({ length: 26 }, (_, i) => (
           <circle key={i} className="mk-bubble" style={{ animationDelay: `${(i * 0.37) % 2}s` }} cx={400 + ((i * 131) % 800)} cy={520 + ((i * 47) % 110)} r={3 + (i % 4)} fill="#FFF4C4" opacity=".7" />
         ))}
@@ -176,13 +210,13 @@ function FryStation({ lp }) {
   );
 }
 
-function FrySlice({ lp, x, y, rot, t, fill }) {
+function FrySlice({ lp, x, y, rot, t, fill, rim, i }) {
   const dy = useTransform(lp, [t, t + 0.06], [-620, 0]);
   const o = useTransform(lp, [t, t + 0.01], [0, 1]);
   const drift = useTransform(lp, [0.3, 1], [0, ((rot % 2) - 0.5) * 30]);
   return (
     <m.g style={{ y: dy, x: drift, opacity: o }}>
-      <Chip x={x} y={y} r={25} rot={rot} fill={fill} />
+      <Chip x={x} y={y} r={25} rot={rot} fill={fill} rim={rim} seed={i + 1} />
     </m.g>
   );
 }
@@ -191,13 +225,20 @@ function FrySlice({ lp, x, y, rot, t, fill }) {
 
 function LiftStation({ lp }) {
   // ladle path: in from the top right, down into the oil, up and over to the basket, tip, out
-  const lx = useTransform(lp, [0, 0.2, 0.42, 0.66, 0.82, 1], [1300, 600, 600, 1170, 1170, 1500]);
-  const ly = useTransform(lp, [0, 0.2, 0.3, 0.42, 0.66, 0.82, 1], [-200, 470, 560, 380, 330, 330, -200]);
-  const tilt = useTransform(lp, [0.64, 0.74, 0.84], [0, 38, 0]);
-  const inLadle = useTransform(lp, [0.3, 0.36, 0.7, 0.74], [0, 1, 1, 0]);
-  const inOil = useTransform(lp, [0.28, 0.36], [1, 0.15]);
-  const heap = useTransform(lp, [0.7, 0.86], [0, 1]);
-  const drip = useTransform(lp, [0.38, 0.62], [1, 0]);
+  const lx = useTransform(lp, [0, 0.16, 0.34, 0.53, 0.66, 0.8], [1300, 600, 600, 1170, 1170, 1700]);
+  const ly = useTransform(lp, [0, 0.16, 0.24, 0.34, 0.53, 0.66, 0.8], [-200, 470, 560, 380, 330, 330, -300]);
+  const tilt = useTransform(lp, [0.51, 0.59, 0.67], [0, 38, 0]);
+  const inLadle = useTransform(lp, [0.24, 0.29, 0.56, 0.59], [0, 1, 1, 0]);
+  const inOil = useTransform(lp, [0.22, 0.29], [1, 0.15]);
+  const heap = useTransform(lp, [0.56, 0.69], [0, 1]);
+  const drip = useTransform(lp, [0.3, 0.5], [1, 0]);
+  // salting: a wooden spoon of salt comes in, tips, and sprinkles over the hot chips
+  const spX = useTransform(lp, [0.7, 0.78, 0.95, 1], [1700, 1300, 1300, 1700]);
+  const spY = useTransform(lp, [0.7, 0.78, 0.95, 1], [-200, 330, 330, -200]);
+  const spTilt = useTransform(lp, [0.78, 0.83, 0.92, 0.95], [0, -34, -34, 0]);
+  const salt = useTransform(lp, [0.8, 0.83, 0.92, 0.95], [0, 1, 1, 0]);
+  const saltFall = useTransform(lp, (v) => (v * 30) % 1);
+  const glint = useTransform(lp, [0.86, 0.92, 1], [0, 1, 0.7]);
   const dripY = useTransform(lp, (v) => ((v * 14) % 1) * 160);
   const r = rng(9);
   const oil = Array.from({ length: 16 }, () => ({ x: 560 + (r() - 0.5) * 600, y: 590 + (r() - 0.5) * 120, rot: r() * 180 }));
@@ -206,7 +247,7 @@ function LiftStation({ lp }) {
       <Backdrop />
       <g transform="translate(-180 0)">
         <Uruli cx={760} cy={590}>
-          <m.g style={{ opacity: inOil }}>{oil.map((c, i) => <Chip key={i} x={c.x + 200} y={c.y} r={24} rot={c.rot} fill={DEEP} />)}</m.g>
+          <m.g style={{ opacity: inOil }}>{oil.map((c, i) => <Chip key={i} seed={i + 90} x={c.x + 200} y={c.y} r={24} rot={c.rot} fill={DEEP} />)}</m.g>
         </Uruli>
       </g>
       {/* cane basket lined with paper */}
@@ -218,7 +259,14 @@ function LiftStation({ lp }) {
         <ellipse cx="0" cy="0" rx="240" ry="60" fill="#8A5E2A" />
         <ellipse cx="0" cy="-4" rx="214" ry="46" fill="#FBF7EC" />
         <m.g style={{ scale: heap, originY: '100%' }}>
-          {Array.from({ length: 22 }, (_, i) => <Chip key={i} x={-170 + (i % 7) * 56 + ((i / 7) | 0) * 20} y={-6 - ((i / 7) | 0) * 26 + (i % 2) * 6} r={26} rot={(i * 41) % 180} fill={i % 3 ? GOLD : DEEP} />)}
+          {Array.from({ length: 22 }, (_, i) => <Chip key={i} seed={i + 60} x={-170 + (i % 7) * 56 + ((i / 7) | 0) * 20} y={-6 - ((i / 7) | 0) * 26 + (i % 2) * 6} r={26} rot={(i * 41) % 180} fill={i % 3 ? GOLD : DEEP} />)}
+        </m.g>
+        {/* salt crystals settle on the chips and catch the light */}
+        <m.g style={{ opacity: glint }}>
+          {Array.from({ length: 26 }, (_, i) => <rect key={i} x={-180 + ((i * 53) % 360)} y={-60 + ((i * 29) % 50)} width="6" height="6" fill="#fff" transform={`rotate(45 ${-178 + ((i * 53) % 360)} ${-58 + ((i * 29) % 50)})`} />)}
+          {[[-120, -70, 1], [40, -86, 0.8], [150, -54, 0.9]].map(([x, y, sc], i) => (
+            <path key={i} transform={`translate(${x} ${y}) scale(${sc})`} d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z" fill="#FFF8DC" stroke="#C9972B" strokeWidth="1.5" />
+          ))}
         </m.g>
       </g>
       {/* slotted ladle */}
@@ -229,7 +277,7 @@ function LiftStation({ lp }) {
           <ellipse cx="0" cy="0" rx="150" ry="52" fill="url(#mSteel)" stroke="#6F7C84" strokeWidth="4" />
           {Array.from({ length: 18 }, (_, i) => <circle key={i} cx={-110 + (i % 6) * 44} cy={-20 + ((i / 6) | 0) * 20} r="4" fill="#6F7C84" />)}
           <m.g style={{ opacity: inLadle }}>
-            {Array.from({ length: 9 }, (_, i) => <Chip key={i} x={-100 + (i % 5) * 50} y={-24 - ((i / 5) | 0) * 22} r={24} rot={i * 33} fill={DEEP} />)}
+            {Array.from({ length: 9 }, (_, i) => <Chip key={i} seed={i + 120} x={-100 + (i % 5) * 50} y={-24 - ((i / 5) | 0) * 22} r={24} rot={i * 33} fill={DEEP} />)}
           </m.g>
           <m.g style={{ opacity: drip }}>
             {[-80, -20, 50, 100].map((x, i) => (
@@ -238,8 +286,26 @@ function LiftStation({ lp }) {
           </m.g>
         </m.g>
       </m.g>
+      {/* wooden spoon of salt */}
+      <m.g style={{ x: spX, y: spY }}>
+        <m.g style={{ rotate: spTilt, originX: '30%', originY: '50%' }}>
+          <path d="M60 0 L360 -150" stroke="#8A5E2A" strokeWidth="16" strokeLinecap="round" />
+          <ellipse cx="0" cy="0" rx="70" ry="38" fill="#C08A4E" stroke="#7A5228" strokeWidth="3" />
+          <ellipse cx="0" cy="-8" rx="50" ry="20" fill="#FBFBF7" />
+          {[[-20, -12], [6, -16], [24, -8], [-4, -4]].map(([x, y], i) => <rect key={i} x={x} y={y} width="5" height="5" fill="#E9ECEF" />)}
+        </m.g>
+        <m.g style={{ opacity: salt }}>
+          {Array.from({ length: 20 }, (_, i) => <SaltGrain key={i} fall={saltFall} i={i} />)}
+        </m.g>
+      </m.g>
     </g>
   );
+}
+
+function SaltGrain({ fall, i }) {
+  const y = useTransform(fall, (v) => ((v + i / 20) % 1) * 230 + 10);
+  const x = -60 + (i * 37) % 70 + Math.sin(i) * 8;
+  return <m.rect x={x} y={y} width="7" height="7" rx="1" fill="#fff" stroke="#9AA5AC" strokeWidth="1.2" />;
 }
 
 /* ---------- 04 pack ---------- */
@@ -255,8 +321,10 @@ function PackStation({ lp }) {
   const sealed = useTransform(lp, [0.74, 0.76], [0, 1]);
   const mouth = useTransform(lp, [0.74, 0.76], [0.85, 0]);
   const puff = useTransform(lp, [0.74, 0.8, 0.88], [0, 1, 0]);
-  const stamp = useTransform(lp, [0.88, 0.96], [0, 1]);
-  const stampRot = useTransform(lp, [0.88, 0.96], [-40, -12]);
+  const stamp = useTransform(lp, [0.84, 0.9], [0, 1]);
+  const stampRot = useTransform(lp, [0.84, 0.9], [-40, -12]);
+  const kunjuY = useTransform(lp, [0.89, 0.95, 0.98], [560, -24, 0]);
+  const kunjuRot = useTransform(lp, [0.89, 0.95, 0.98], [10, -4, 0]);
   const PX = 820, PB = 700, PW = 300, PH = 420;
   return (
     <g>
@@ -296,12 +364,17 @@ function PackStation({ lp }) {
         {[-120, -40, 50, 130].map((d, i) => <circle key={d} cx={PX + d} cy={PB - PH - 10 - i * 8} r={28 + i * 4} fill="#fff" opacity=".6" filter="url(#mBlur)" />)}
       </m.g>
       {/* stamp */}
-      <m.g style={{ x: PX + 280, y: 330, scale: stamp, rotate: stampRot }}>
+      <m.g style={{ x: PX + 330, y: 250, scale: stamp, rotate: stampRot }}>
         <circle r="92" fill="#FBF7EC" stroke="#7A1F2B" strokeWidth="6" />
         <circle r="76" fill="none" stroke="#7A1F2B" strokeWidth="2" strokeDasharray="4 6" />
         <text y="-14" textAnchor="middle" fontFamily="system-ui, sans-serif" fontSize="22" fontWeight="900" letterSpacing="2" fill="#7A1F2B">PACKED</text>
         <text y="18" textAnchor="middle" fontFamily="system-ui, sans-serif" fontSize="26" fontWeight="900" letterSpacing="2" fill="#7A1F2B">TODAY</text>
         <text y="46" textAnchor="middle" fontFamily="system-ui, sans-serif" fontSize="12" fontWeight="700" letterSpacing="2" fill="#7A1F2B">PALLAVARAM</text>
+      </m.g>
+      {/* Kunju pops up to approve the packet */}
+      <m.g style={{ y: kunjuY, rotate: kunjuRot, originX: '50%', originY: '100%' }}>
+        <ellipse cx={PX + 330} cy="836" rx="90" ry="14" fill="#1A0F06" opacity=".25" filter="url(#mBlur)" />
+        <image href="/story/kunju-thumbs.svg" x={PX + 330 - 140} y={836 - 392 * 0.967} width="280" height="392" />
       </m.g>
     </g>
   );
@@ -312,7 +385,7 @@ function PourChip({ fall, i, x, top, bottom }) {
   const xs = useTransform(fall, (v) => x + Math.sin((v + i / 7) * 6) * 18 + (i % 3) * 14 - 14);
   return (
     <m.g style={{ x: xs, y }}>
-      <Chip x={0} y={0} r={20} rot={i * 50} fill={i % 2 ? GOLD : DEEP} />
+      <Chip x={0} y={0} r={20} rot={i * 50} seed={i + 150} fill={i % 2 ? GOLD : DEEP} />
     </m.g>
   );
 }
@@ -331,6 +404,7 @@ function Defs() {
       <linearGradient id="mBrass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7A5512" /><stop offset=".3" stopColor="#F0CC6A" /><stop offset=".45" stopColor="#FFF0B8" /><stop offset=".6" stopColor="#C9972B" /><stop offset="1" stopColor="#5E400C" /></linearGradient>
       <linearGradient id="mSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#EEF2F4" /><stop offset=".5" stopColor="#B8C1C6" /><stop offset="1" stopColor="#8C979E" /></linearGradient>
       <linearGradient id="mFlesh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FBF4D2" /><stop offset="1" stopColor="#E4D89C" /></linearGradient>
+      <radialGradient id="mRim" cx="50%" cy="50%" r="50%"><stop offset=".55" stopColor="#8A4F12" stopOpacity="0" /><stop offset=".85" stopColor="#8A4F12" stopOpacity=".28" /><stop offset="1" stopColor="#6E3C0C" stopOpacity=".55" /></radialGradient>
       <filter id="mBlur" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="8" /></filter>
     </defs>
   );
@@ -383,7 +457,17 @@ export default function MadeSection() {
   const camX = useTransform(p, CAM_IN, CAM_OUT);
   const lps = WIN.map(([a, b]) => useTransform(p, [a, b], [0, 1], { clamp: true })); // fixed length, hook order is stable
   const [step, setStep] = useState(0);
-  useMotionValueEvent(p, 'change', (v) => setStep(stepAt(v)));
+  const snd = useSound();
+  const prev = useRef(0);
+  useMotionValueEvent(p, 'change', (v) => {
+    setStep(stepAt(v));
+    const a = prev.current;
+    prev.current = v;
+    if (!snd.on) return;
+    snd.sizzle(v <= 0 || v >= 1 ? 0 : sizzleAt(v));
+    if (v <= a) return;
+    for (const [t, name] of CUES) if (a < t && v >= t) snd.play(name);
+  });
   const bar = useTransform(p, [0, 1], ['0%', '100%']);
 
   return (

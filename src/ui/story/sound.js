@@ -42,9 +42,37 @@ export function createSfx() {
   };
   const now = () => ctx.currentTime + 0.01;
 
+  // A looping sizzle (bright filtered noise plus random crackles) whose level follows the scroll.
+  const sizzleSrc = ctx.createBufferSource(); sizzleSrc.buffer = noise; sizzleSrc.loop = true;
+  const sizzleHp = ctx.createBiquadFilter(); sizzleHp.type = 'highpass'; sizzleHp.frequency.value = 1400;
+  const sizzleBp = ctx.createBiquadFilter(); sizzleBp.type = 'bandpass'; sizzleBp.frequency.value = 4200; sizzleBp.Q.value = 0.6;
+  const sizzleGain = ctx.createGain(); sizzleGain.gain.value = 0;
+  sizzleSrc.connect(sizzleHp).connect(sizzleBp).connect(sizzleGain).connect(master);
+  sizzleSrc.start();
+  let sizzleLevel = 0;
+  const crackle = setInterval(() => {
+    if (sizzleLevel > 0.05 && Math.random() < sizzleLevel * 0.6) burst(now(), { type: 'highpass', freq: 2500 + Math.random() * 3000, peak: 0.05 + Math.random() * 0.08 * sizzleLevel, attack: 0.001, decay: 0.015 + Math.random() * 0.02 });
+  }, 55);
+
   return {
     resume: () => ctx.resume(),
-    close: () => ctx.close(),
+    close: () => { clearInterval(crackle); ctx.close(); },
+    // 0 = silent, 1 = a full pan of oil
+    sizzle(level) { sizzleLevel = level; sizzleGain.gain.setTargetAtTime(level * 0.11, ctx.currentTime, 0.15); },
+    // knife through a raw banana onto a wooden board
+    chop() { const t = now(); burst(t, { type: 'bandpass', freq: 2600, q: 1.5, peak: 0.12, attack: 0.002, decay: 0.03 }); tone(t + 0.02, { from: 180, to: 90, peak: 0.25, decay: 0.07 }); },
+    // a slice landing in hot oil
+    plip() { const t = now(); tone(t, { from: 900, to: 420, peak: 0.06, decay: 0.08 }); burst(t, { type: 'highpass', freq: 3000, peak: 0.12, attack: 0.002, decay: 0.25 }); },
+    // steel ladle against brass
+    clink() { const t = now(); [2100, 3170, 4460].forEach((f, i) => tone(t, { from: f, peak: 0.07 / (i + 1), decay: 0.5 - i * 0.1 })); },
+    // salt from the spoon, a soft rattle
+    shake() { let t = now(); for (let i = 0; i < 7; i++) { burst(t, { type: 'highpass', freq: 5000, peak: 0.05, attack: 0.002, decay: 0.03 }); t += 0.04 + Math.random() * 0.03; } },
+    // the scale reaching 100 g
+    beep() { const t = now(); tone(t, { type: 'square', from: 1760, peak: 0.05, decay: 0.12, lp: 3000 }); },
+    // the heat sealer clamping, with a short hiss
+    press() { const t = now(); tone(t, { from: 110, to: 60, peak: 0.35, decay: 0.15 }); burst(t + 0.05, { type: 'highpass', freq: 2500, peak: 0.1, attack: 0.05, decay: 0.4 }); },
+    // the rubber stamp
+    stamp() { const t = now(); tone(t, { from: 160, to: 70, peak: 0.4, decay: 0.12 }); burst(t, { freq: 600, peak: 0.25, decay: 0.06 }); },
     // soft sandal on a wooden counter
     step() { const t = now(); burst(t, { freq: 520, peak: 0.22, decay: 0.07 }); tone(t, { from: 140, to: 70, peak: 0.18, decay: 0.08 }); },
     // the thread being tugged, then twanging free

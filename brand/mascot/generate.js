@@ -60,7 +60,7 @@ function arm(sx, sy, hx, hy, bend, hand = 'open', behind = false) {
   const mx = (sx + hx) / 2 + bend, my = (sy + hy) / 2;
   return `<path d="M${sx} ${sy} Q${mx} ${my} ${hx} ${hy}" fill="none" stroke="${C.line}" stroke-width="14" stroke-linecap="round" ${behind ? 'opacity=".9"' : ''}/><path d="M${sx} ${sy} Q${mx} ${my} ${hx} ${hy}" fill="none" stroke="#E4AE35" stroke-width="8" stroke-linecap="round"/>` +
     `<circle cx="${hx}" cy="${hy}" r="12" fill="${C.peelL}" stroke="${C.line}" stroke-width="3"/>` +
-    (hand === 'fist' ? `<path d="M${hx - 6} ${hy - 3} h12 M${hx - 6} ${hy + 3} h12" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/>` : `<circle cx="${hx + (hx > 0 ? -9 : 9)}" cy="${hy - 7}" r="5" fill="${C.peelL}" stroke="${C.line}" stroke-width="2.5"/>`);
+    (hand === 'thumb' ? `<path d="M${hx - 6} ${hy - 1} h12 M${hx - 6} ${hy + 5} h12" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/><rect x="${hx - 5}" y="${hy - 30}" width="11" height="24" rx="5.5" fill="${C.peelL}" stroke="${C.line}" stroke-width="2.5"/>` : hand === 'fist' ? `<path d="M${hx - 6} ${hy - 3} h12 M${hx - 6} ${hy + 3} h12" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/>` : `<circle cx="${hx + (hx > 0 ? -9 : 9)}" cy="${hy - 7}" r="5" fill="${C.peelL}" stroke="${C.line}" stroke-width="2.5"/>`);
 }
 
 // opts: t (-1..1 turn), back, e (expression), arms {L:[hx,hy,bend,hand], R:[...]}, prop, feet
@@ -141,6 +141,8 @@ Object.values(poses).forEach((v, i) => fs.writeFileSync(OUT + `pose-${poseFiles[
 // walk cycle (three-quarter, facing right): two contact frames with opposite arm and leg swing
 fs.writeFileSync(OUT + 'walk-a.svg', svg('-150 -230 300 420', kunju({ t: 0.55, step: 1, e: { mouth: 'grin' }, arms: { L: [-28, 28, -26], R: [54, 52, 22] } })));
 fs.writeFileSync(OUT + 'walk-b.svg', svg('-150 -230 300 420', kunju({ t: 0.55, step: -1, e: { mouth: 'grin' }, arms: { L: [-72, 48, -6], R: [94, 22, 4] } })));
+// thumbs-up for the sealed packet
+fs.writeFileSync(OUT + 'pose-thumbs-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { R: [92, -36, 26, 'thumb'], L: [-90, 40, -14] } })));
 // looking up at the thread, before the tug
 fs.writeFileSync(OUT + 'pose-look-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [78, -150, 30] } })));
 Object.entries(expressions).forEach(([k, e], i) => fs.writeFileSync(OUT + `expr-${i + 1}.svg`, svg('-70 -150 160 150', kunju({ e }))));

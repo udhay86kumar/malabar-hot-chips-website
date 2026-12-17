@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LazyMotion, domMax, m, MotionConfig, useReducedMotion } from 'framer-motion';
-import { createSfx } from './sound';
+import { SoundProvider, useSound, SoundIcon } from './soundContext';
 import MadeSection from './MadeSection';
 
 /*
@@ -99,12 +99,11 @@ function Dust({ show }) {
 function Hero() {
   const reduce = useReducedMotion();
   const wrap = useRef(null);
-  const sfx = useRef(null);
+  const snd = useSound();
   const [box, setBox] = useState({ w: 1280, h: 720 });
   const [phase, setPhase] = useState('idle');
   const [step, setStep] = useState(0);
   const [run, setRun] = useState(0);
-  const [sound, setSound] = useState(false);
 
   // Fit the 1600×900 stage to the hero.
   useLayoutEffect(() => {
@@ -130,29 +129,23 @@ function Hero() {
   // Walk cycle: alternate the two contact frames, one footstep each.
   useEffect(() => {
     if (phase !== 'walk') return undefined;
-    const id = setInterval(() => { setStep((n) => n + 1); if (sfx.current) sfx.current.step(); }, STEP_MS);
+    const id = setInterval(() => { setStep((n) => n + 1); snd.play('step'); }, STEP_MS);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, snd]);
 
   // Sound cues, only once the visitor has turned sound on.
   useEffect(() => {
-    const s = sfx.current;
-    if (!s) return;
-    if (phase === 'pull') setTimeout(() => s.twang(), 180);
-    if (phase === 'drop') s.whoosh();
-    if (phase === 'land') { s.thud(); s.crunch(); }
-    if (phase === 'wave') s.chime();
-  }, [phase]);
-  useEffect(() => () => { if (sfx.current) sfx.current.close(); }, []);
+    if (phase === 'pull') setTimeout(() => snd.play('twang'), 180);
+    if (phase === 'drop') snd.play('whoosh');
+    if (phase === 'land') { snd.play('thud'); snd.play('crunch'); }
+    if (phase === 'wave') snd.play('chime');
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleSound = () => {
-    if (sound) { setSound(false); if (sfx.current) { sfx.current.close(); sfx.current = null; } return; }
-    sfx.current = createSfx();
-    if (!sfx.current) return;
-    sfx.current.resume();
-    setSound(true);
-    if (phase === 'done' && !reduce) setRun((r) => r + 1); // hear it from the start
+    const nowOn = snd.toggle();
+    if (nowOn && phase === 'done' && !reduce) setRun((r) => r + 1); // hear it from the start
   };
+  const sound = snd.on;
 
   const wide = box.w / box.h >= 1.25;
   // Desktop: cover the hero, cropping a little more on the right than the left (the headline lives left).
@@ -276,10 +269,7 @@ function Hero() {
         </div>
         <div className="st-controls">
           <button type="button" className="st-ctl" aria-pressed={sound} onClick={toggleSound}>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-              {sound ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m16 9.5 5 5M21 9.5l-5 5" />}
-            </svg>
+            <SoundIcon on={sound} />
             {sound ? 'Sound on' : 'Sound off'}
           </button>
           {phase === 'done' && !reduce && (
@@ -293,10 +283,14 @@ function Hero() {
 }
 
 function Nav() {
+  const snd = useSound();
   return (
     <header className="st-nav">
       <a href="/story/" className="st-logo" aria-label="Malabar Hot Chips"><img src="/story/logo-horizontal.svg" alt="Malabar Hot Chips" height="44" /></a>
-      <nav><a href="#made">How it's made</a><a href="#flavours">Flavours</a><a className="st-shop" href="/">Shop</a></nav>
+      <nav>
+        <button type="button" className="st-navsound" aria-pressed={snd.on} aria-label={snd.on ? 'Turn sound off' : 'Turn sound on'} onClick={() => snd.toggle()}><SoundIcon on={snd.on} /></button>
+        <a href="#made">How it's made</a><a href="#flavours">Flavours</a><a className="st-shop" href="/">Shop</a>
+      </nav>
     </header>
   );
 }
@@ -305,6 +299,7 @@ export default function StoryPage() {
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
+       <SoundProvider>
         <Nav />
         <main>
           <Hero />
@@ -315,6 +310,7 @@ export default function StoryPage() {
             <p>The four flavour packs, floating above their cards.</p>
           </section>
         </main>
+       </SoundProvider>
       </MotionConfig>
     </LazyMotion>
   );

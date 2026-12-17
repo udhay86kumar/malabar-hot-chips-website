@@ -127,3 +127,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .mk-steam, .mk-bubble, .mk-flame { animation: none; } }
 /* on wide screens the caption sits on the empty wall, clear of the action */
 .mk-sticky.wide .mk-caption { top: 150px; bottom: auto; }
+.st-navsound { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; cursor: pointer; background: transparent; color: var(--green); }
+.st-navsound:hover { background: rgba(31, 77, 58, .08); }
+.st-navsound[aria-pressed="true"] { background: var(--green); color: var(--cream); }
+.st-navsound:focus-visible { outline: 3px solid var(--banana); outline-offset: 3px; }
