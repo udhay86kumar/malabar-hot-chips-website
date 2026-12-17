@@ -105,9 +105,13 @@ function kunju(o = {}) {
 }
 
 // props
-const cup = (x, y) => {
-  const chips = [[-18, -8, 12, -10], [0, -14, 13, 15], [18, -8, 12, 30], [-8, -2, 11, 5], [10, -1, 11, -25]].map(([a, b, r, rot]) => chip(x + a, y + b, r, rot)).join('');
-  return chips + `<path d="M${x - 34} ${y} L${x + 34} ${y} L${x + 24} ${y + 56} L${x - 24} ${y + 56} Z" fill="url(#cupg)" stroke="#123326" stroke-width="3" stroke-linejoin="round"/>` +
+// n = how many chips show above the rim (5 is a full cup; they disappear top-first)
+const cup = (x, y, n = 5) => {
+  const all = [[-18, -8, 12, -10], [0, -14, 13, 15], [18, -8, 12, 30], [-8, -2, 11, 5], [10, -1, 11, -25]];
+  const keep = [3, 4, 0, 2, 1].slice(0, n);
+  const chips = all.filter((_, i) => keep.includes(i)).map(([a, b, r, rot]) => chip(x + a, y + b, r, rot)).join('');
+  const empty = n === 0 ? `<ellipse cx="${x}" cy="${y}" rx="33" ry="7" fill="#0E2A1F" stroke="#123326" stroke-width="2"/>` : '';
+  return chips + empty + `<path d="M${x - 34} ${y} L${x + 34} ${y} L${x + 24} ${y + 56} L${x - 24} ${y + 56} Z" fill="url(#cupg)" stroke="#123326" stroke-width="3" stroke-linejoin="round"/>` +
     `<path d="M${x - 33} ${y + 8} H${x + 33}" stroke="${C.gold}" stroke-width="5"/><path d="M${x - 25} ${y + 48} H${x + 25}" stroke="${C.gold}" stroke-width="4"/><circle cx="${x}" cy="${y + 28}" r="10" fill="${C.cream}" stroke="${C.gold}" stroke-width="2.5"/><circle cx="${x}" cy="${y + 28}" r="4.5" fill="${C.yellow}"/>`;
 };
 
@@ -148,9 +152,21 @@ fs.writeFileSync(OUT + 'pose-watch.svg', svg('-150 -230 300 420', kunju({ e: { m
 fs.writeFileSync(OUT + 'pose-fan.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', brows: 'up' }, arms: { R: [96, -70, 30, 'fist'], L: [-90, 40, -14] } })));
 // section 5 bite sequence: ready (chip in hand) > lift (to the mouth) > bite (pose-cup-crunch) > chew
 const cupArm = { L: [-30, 40, -30] };
-fs.writeFileSync(OUT + 'pose-cup-ready.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'smile', brows: 'up' }, arms: { ...cupArm, R: [62, 24, 22] }, prop: { front: cup(-10, 30) + chip(70, 8, 15, -15) } })));
-fs.writeFileSync(OUT + 'pose-cup-lift.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { ...cupArm, R: [52, -24, 30] }, prop: { front: cup(-10, 30) + chip(42, -38, 15, -25) } })));
-fs.writeFileSync(OUT + 'pose-cup-chew.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'grin', eyes: 'closed', brows: 'up' }, arms: { ...cupArm, R: [64, 28, 22] }, prop: { front: cup(-10, 30) } })));
+const cupPose = {
+  ready: (n) => kunju({ e: { mouth: 'smile', brows: 'up' }, arms: { ...cupArm, R: [62, 24, 22] }, prop: { front: cup(-10, 30, n) + chip(70, 8, 15, -15) } }),
+  lift: (n) => kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { ...cupArm, R: [52, -24, 30] }, prop: { front: cup(-10, 30, n) + chip(42, -38, 15, -25) } }),
+  bite: (n) => kunju({ e: { mouth: 'bite', eyes: 'closed', brows: 'up' }, arms: { L: [-30, 40, -30], R: [44, 4, 24] }, prop: { front: cup(-10, 30, n) } }),
+  chew: (n) => kunju({ e: { mouth: 'grin', eyes: 'closed', brows: 'up' }, arms: { ...cupArm, R: [64, 28, 22] }, prop: { front: cup(-10, 30, n) } }),
+};
+fs.writeFileSync(OUT + 'pose-cup-ready.svg', svg('-150 -230 300 420', cupPose.ready(5)));
+fs.writeFileSync(OUT + 'pose-cup-lift.svg', svg('-150 -230 300 420', cupPose.lift(5)));
+fs.writeFileSync(OUT + 'pose-cup-chew.svg', svg('-150 -230 300 420', cupPose.chew(5)));
+// web frames for the emptying cup: -3 full, -2, -1, -0 empty (chips left in the cup)
+const LEFT = { 3: 5, 2: 3, 1: 1, 0: 0 };
+fs.mkdirSync(OUT + 'cup', { recursive: true });
+for (const [k, f] of Object.entries(cupPose)) for (const [left, n] of Object.entries(LEFT)) fs.writeFileSync(OUT + `cup/${k}-${left}.svg`, svg('-150 -230 300 420', f(n)));
+// empty cup: a shrug, one palm up, the empty cup tipped to show it
+fs.writeFileSync(OUT + 'cup/shrug-0.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'flat', brows: 'up' }, arms: { L: [-74, 6, -24], R: [96, -14, 26] }, prop: { front: `<g transform="rotate(-16 -104 -22)">${cup(-104, -22, 0)}</g>` + arm(-52, 30, -74, 6, -24).replace(/<path[^>]*>/g, '') } })));
 // looking up at the thread, before the tug
 fs.writeFileSync(OUT + 'pose-look-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [78, -150, 30] } })));
 Object.entries(expressions).forEach(([k, e], i) => fs.writeFileSync(OUT + `expr-${i + 1}.svg`, svg('-70 -150 160 150', kunju({ e }))));

@@ -198,8 +198,8 @@ for (const mood of Object.keys(MOODS)) {
   copy('mascot/pose-wave.svg', 'kunju-wave.svg');
   copy('mascot/pose-watch.svg', 'kunju-watch.svg');
   copy('mascot/pose-fan.svg', 'kunju-fan.svg');
-  for (const k of ['ready', 'lift', 'chew']) copy(`mascot/pose-cup-${k}.svg`, `kunju-cup-${k}.svg`);
-  copy('mascot/pose-cup-crunch.svg', 'kunju-cup-bite.svg');
+  fs.mkdirSync(path.join(WEB, 'cup'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(B, 'mascot', 'cup'))) copy(`mascot/cup/${f}`, `cup/${f}`);
   // the pull pose carries its own thread; the page animates the real one
   copy('mascot/pose-pull-thread.svg', 'kunju-pull.svg', (x) => x.replace(/<path d="M78 -400 V-150"[^>]*\/><circle cx="78" cy="-206" r="4"[^>]*\/>/, ''));
   copy('packet/front-classic.svg', 'packet-classic.svg');
