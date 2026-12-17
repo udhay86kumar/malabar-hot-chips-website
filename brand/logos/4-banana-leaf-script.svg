@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Malabar Hot Chips: banana leaf script logo">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E7A55"/><stop offset="1" stop-color="#1F4D3A"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="56" fill="#FBF7EC"/>
+  <!-- banana leaf, with veins -->
+  <g transform="translate(256 226) rotate(-6)">
+    <path d="M-226 4c40-74 168-104 278-86 84 14 150 52 176 86-40 62-152 96-266 88-96-6-168-40-188-88z" fill="url(#leaf)"/>
+    <path d="M-220 6c140-8 300-6 440-2" stroke="#6FAE82" stroke-width="3" fill="none"/>
+    <g stroke="#6FAE82" stroke-width="1.6" opacity=".55" fill="none">
+      <path d="M-170 6l20-44M-120 6l24-56M-70 6l24-64M-20 6l24-68M30 6l24-68M80 6l22-62M130 6l18-50M180 6l12-36"/>
+      <path d="M-170 6l22 40M-120 6l24 50M-70 6l24 56M-20 6l24 60M30 6l24 58M80 6l22 52M130 6l18 42M180 6l12 30"/>
+    </g>
+    <path d="M226 4c8 2 16 4 24 0" stroke="#1F4D3A" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="250" y="248" textLength="330" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="'Brush Script MT', 'Snell Roundhand', 'Segoe Script', Georgia, serif" font-style="italic" font-size="88" font-weight="700" fill="#FBF7EC" stroke="#1F4D3A" stroke-width="2" paint-order="stroke">Malabar</text>
+  <!-- gold zari underline: double band with a diamond motif -->
+  <g transform="translate(256 346)">
+    <path d="M-170 -10h340M-170 10h340" stroke="#C9972B" stroke-width="3"/>
+    <g fill="#C9972B">
+      <path d="M-150 0l8-7 8 7-8 7z"/><path d="M-110 0l8-7 8 7-8 7z"/><path d="M-70 0l8-7 8 7-8 7z"/><path d="M-30 0l8-7 8 7-8 7z"/>
+      <path d="M14 0l8-7 8 7-8 7z"/><path d="M54 0l8-7 8 7-8 7z"/><path d="M94 0l8-7 8 7-8 7z"/><path d="M134 0l8-7 8 7-8 7z"/>
+    </g>
+  </g>
+  <text x="256" y="416" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" letter-spacing="16" fill="#7A1F2B">HOT CHIPS</text>
+  <text x="256" y="452" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" letter-spacing="6" fill="#2A241C" opacity=".7">FRESHLY MADE IN PALLAVARAM</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Malabar Hot Chips: chip monogram logo">
+  <defs>
+    <radialGradient id="chip" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".6" stop-color="#F2C14E"/><stop offset="1" stop-color="#C9972B"/></radialGradient>
+    <g id="c"><circle r="40" fill="url(#chip)" stroke="#A97A1E" stroke-width="2.5"/><circle r="23" fill="none" stroke="#A97A1E" stroke-opacity=".35" stroke-width="3"/><circle cx="-8" cy="-8" r="2.6" fill="#A97A1E" opacity=".45"/></g>
+  </defs>
+  <rect x="56" y="40" width="400" height="400" rx="96" fill="#1F4D3A"/>
+  <rect x="72" y="56" width="368" height="368" rx="82" fill="none" stroke="#C9972B" stroke-width="3"/>
+  <rect x="80" y="64" width="352" height="352" rx="76" fill="none" stroke="#C9972B" stroke-width="1.5" stroke-dasharray="2 6"/>
+  <!-- the "M" is a trail of overlapping chip slices -->
+  <g>
+    <use href="#c" x="150" y="330"/><use href="#c" x="150" y="262"/><use href="#c" x="152" y="194"/><use href="#c" x="166" y="134"/>
+    <use href="#c" x="208" y="180"/><use href="#c" x="256" y="226"/>
+    <use href="#c" x="304" y="180"/><use href="#c" x="346" y="134"/>
+    <use href="#c" x="360" y="194"/><use href="#c" x="362" y="262"/><use href="#c" x="362" y="330"/>
+  </g>
+  <text x="256" y="490" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" letter-spacing="9" fill="#1F4D3A">MALABAR HOT CHIPS</text>
+</svg>

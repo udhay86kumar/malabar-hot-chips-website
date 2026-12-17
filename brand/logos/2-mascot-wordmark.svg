@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Malabar Hot Chips: mascot wordmark logo">
+  <defs>
+    <linearGradient id="peel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9AE2E"/><stop offset=".5" stop-color="#F7D163"/><stop offset="1" stop-color="#E2A52A"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="56" fill="#FBF7EC"/>
+  <!-- banana mascot standing behind the wordmark: curved body, stem, brown tip -->
+  <g transform="translate(256 176)">
+    <path d="M10 -128c6-14 20-18 28-10l-6 6c-6-2-10 0-14 8z" fill="#5B3A12"/>
+    <path d="M14 -118c-44 6-74 44-76 96-1 40 10 72 16 92h104c10-30 18-62 12-100-6-48-26-82-56-88z" fill="url(#peel)" stroke="#B9851E" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M30 -110c22 18 34 52 34 92" fill="none" stroke="#C98E22" stroke-width="3" opacity=".7"/>
+    <path d="M-30 -80c-12 22-16 50-14 80" fill="none" stroke="#FFF1B8" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="-16" cy="-36" rx="9" ry="12" fill="#2A241C"/><ellipse cx="26" cy="-36" rx="9" ry="12" fill="#2A241C"/>
+    <circle cx="-13" cy="-40" r="3" fill="#fff"/><circle cx="29" cy="-40" r="3" fill="#fff"/>
+    <path d="M-12 -10c10 14 30 14 40 0" fill="#7A1F2B" stroke="#2A241C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="-34" cy="-16" rx="9" ry="5" fill="#E98A5B" opacity=".55"/><ellipse cx="46" cy="-16" rx="9" ry="5" fill="#E98A5B" opacity=".55"/>
+    <path d="M68 8c22-8 32-30 28-50" fill="none" stroke="#B9851E" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="96" cy="-46" r="10" fill="#F7D163" stroke="#B9851E" stroke-width="3"/>
+    <path d="M-50 16c-22 4-34 16-36 30" fill="none" stroke="#B9851E" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="-88" cy="52" r="17" fill="#F2C14E" stroke="#A97A1E" stroke-width="3"/><circle cx="-88" cy="52" r="9" fill="none" stroke="#A97A1E" stroke-opacity=".4" stroke-width="2"/>
+    <!-- white mundu with gold kasavu border, fully visible above the wordmark -->
+    <path d="M-50 30h116l4 50h-124z" fill="#FFFDF6" stroke="#D8CBB0" stroke-width="2"/>
+    <path d="M-51 38h118" stroke="#C9972B" stroke-width="4"/>
+    <path d="M-53 66h124" stroke="#C9972B" stroke-width="8"/><path d="M-53 74h124" stroke="#7A1F2B" stroke-width="2"/>
+    <path d="M8 30v50" stroke="#E7DCC4" stroke-width="2"/>
+  </g>
+  <!-- wordmark: the mascot stands on it -->
+  <rect x="44" y="262" width="424" height="112" rx="30" fill="#1F4D3A"/>
+  <text x="256" y="342" text-anchor="middle" font-family="'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif" font-size="70" font-weight="900" fill="#FBF7EC" letter-spacing="1">Malabar</text>
+  <text x="256" y="432" text-anchor="middle" font-family="'Trebuchet MS', system-ui, sans-serif" font-size="34" font-weight="800" letter-spacing="14" fill="#C9972B">HOT CHIPS</text>
+  <path d="M120 452h272" stroke="#7A1F2B" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+</svg>
