@@ -1,8 +1,8 @@
 'use strict';
 /*
  * Malabar Hot Chips: customer storefront and shopkeeper dashboard (vanilla JS, no build step).
- * The fresh-chips preparation animation is a separate React island (public/js/prep.js) that is
- * loaded on demand and driven only by order-item data from the API.
+ * The homepage and the fresh-chips preparation animation are React islands (public/js/ui.js), loaded
+ * on demand. The preparation view is driven only by order-item data from the API.
  */
 
 const state = {
@@ -13,12 +13,20 @@ const state = {
   products: [],
   notifications: [],
   shopTab: 'decide',
-  cart: {},
+  cart: loadCart(),
   paymentMethod: 'COD',
   seenNotices: null, // Set of notification ids already shown (null until first load)
   lastSig: '',
   orderStamps: new Map(), // order id -> updatedAt, to flash cards that changed
 };
+function loadCart() {
+  try {
+    const c = JSON.parse(localStorage.getItem('cart') || '{}');
+    return Object.fromEntries(Object.entries(c).filter(([, q]) => Number.isInteger(q) && q > 0 && q <= 100));
+  } catch { return {}; }
+}
+/** The cart is kept in the browser so it survives signing in from the homepage. */
+function saveCart() { localStorage.setItem('cart', JSON.stringify(state.cart)); }
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -155,32 +163,43 @@ function signOut() {
   if (state.token) api('/auth/logout', { method: 'POST' }).catch(() => {});
   Object.assign(state, { token: null, user: null, orders: [], notifications: [], seenNotices: null, lastSig: '', cart: {} });
   localStorage.removeItem('token');
+  saveCart();
   clearTimeout(schedulePoll.t);
   unmountAllPrep();
-  renderLogin();
+  startGuest();
 }
 
 async function boot() {
   $('#logout').onclick = signOut;
   $('#bell').onclick = toggleNotifications;
-  $('.brand').onclick = (e) => { e.preventDefault(); if (state.user) show(state.user.role === 'SHOPKEEPER' ? 'dashboard' : 'shop'); };
+  $('.brand').onclick = (e) => { e.preventDefault(); show(state.user?.role === 'SHOPKEEPER' ? 'dashboard' : 'home'); };
   document.addEventListener('click', (e) => {
     const drawer = $('#notifications');
     if (!drawer.hidden && !drawer.contains(e.target) && !$('#bell').contains(e.target)) closeNotifications();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNotifications(); });
   setInterval(tickCountdowns, 1000);
-  if (!state.token) return renderLogin();
+  if (!state.token) return startGuest();
   try {
     state.user = (await api('/auth/me')).user;
     startApp();
   } catch {
-    renderLogin();
+    startGuest();
   }
 }
 
+/** Signed-out visitors browse the homepage; signing in is needed only to check out. */
+function startGuest() {
+  $('#session').hidden = true;
+  const nav = $('#nav');
+  nav.hidden = false;
+  nav.innerHTML = `<button type="button" data-view="home">${icon('home')}<span>Home</span></button>
+    <button type="button" data-view="login">${icon('user')}<span>Sign in</span></button>`;
+  $$('button', nav).forEach((b) => { b.onclick = () => show(b.dataset.view); });
+  show('home');
+}
+
 function renderLogin(error) {
-  $('#nav').hidden = true;
   $('#session').hidden = true;
   $('#notifications').hidden = true;
   document.body.classList.remove('has-cart');
@@ -188,7 +207,7 @@ function renderLogin(error) {
     <section class="login">
       <img class="logo" src="/img/logo.svg" alt="">
       <h1>Malabar Hot Chips</h1>
-      <p class="muted">Fresh banana and jackfruit chips, fried when you order.</p>
+      <p class="muted">${state.loginReason ? esc(state.loginReason) : 'Sign in to order and track your snacks.'}</p>
       <div class="card">
         <form id="login-form" data-busy-scope>
           <label class="field">Email <input name="email" type="email" required autocomplete="username"></label>
@@ -202,7 +221,9 @@ function renderLogin(error) {
           <button type="button" data-demo="shop@example.com"><span class="avatar shop">S</span><span>Shopkeeper<small>shop@example.com</small></span></button>
         </div>
       </div>
+      <button type="button" class="btn btn-ghost" data-back style="margin-top:1rem">${icon('home')} Back to the homepage</button>
     </section>`;
+  $('[data-back]').onclick = () => show('home');
   const form = $('#login-form');
   $$('[data-demo]').forEach((b) => {
     b.onclick = () => { form.email.value = b.dataset.demo; form.password.focus(); };
@@ -231,15 +252,26 @@ function startApp() {
   $('#who').innerHTML = `<span class="avatar ${shop ? 'shop' : ''}">${esc(initials)}</span><span class="name">${esc(state.user.name)}</span>`;
   const views = shop
     ? [['dashboard', 'Dashboard', 'dashboard']]
-    : [['shop', 'Order chips', 'store'], ['orders', 'My orders', 'receipt']];
+    : [['home', 'Home', 'home'], ['shop', 'Order chips', 'store'], ['orders', 'My orders', 'receipt']];
   const nav = $('#nav');
   nav.hidden = false;
   nav.innerHTML = views.map(([id, label, ic]) => `<button type="button" data-view="${id}">${icon(ic)}<span>${esc(label)}</span><span class="pill" data-pill="${id}" hidden></span></button>`).join('');
   $$('button', nav).forEach((b) => { b.onclick = () => show(b.dataset.view); });
-  show(views[0][0]);
+  const next = state.afterLogin;
+  state.afterLogin = null;
+  state.loginReason = null;
+  show(shop ? 'dashboard' : next || 'home');
 }
 
 function show(view, { focusOrder } = {}) {
+  if (!state.user && !['home', 'login'].includes(view)) {
+    state.afterLogin = view;
+    view = 'login';
+  }
+  if (state.view === 'home' && view !== 'home') unmountHome();
+  document.body.classList.toggle('home-view', view === 'home');
+  closeNotifications();
+  window.scrollTo(0, 0);
   state.view = view;
   state.lastSig = '';
   state.focusOrder = focusOrder;
@@ -247,6 +279,8 @@ function show(view, { focusOrder } = {}) {
   $('#main').classList.remove('settled');
   $('#main').innerHTML = '<div class="skeleton" aria-label="Loading"><div></div><div></div></div>';
   document.body.classList.toggle('has-cart', false);
+  if (view === 'login') return renderLogin();
+  if (view === 'home') return refreshHome();
   refresh();
 }
 
@@ -254,14 +288,15 @@ function show(view, { focusOrder } = {}) {
 function schedulePoll() {
   clearTimeout(schedulePoll.t);
   const busy = state.orders.some((o) => o.items.some((i) => [...ACTIVE_KITCHEN, 'AWAITING_CUSTOMER_APPROVAL', 'PENDING_SHOP_CONFIRMATION'].includes(i.preparationStatus)));
-  const delay = document.hidden ? 30_000 : busy ? 4_000 : 12_000;
+  const delay = document.hidden ? 30_000 : state.view === 'home' ? 60_000 : busy ? 4_000 : 12_000;
   schedulePoll.t = setTimeout(() => refresh({ quiet: true }), delay);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user) refresh({ quiet: true }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user && state.view !== 'home') refresh({ quiet: true }); });
 
 /** Reloads data. Background refreshes never wipe a form someone is filling in, and skip unchanged data. */
 async function refresh({ quiet = false } = {}) {
-  if (!state.user) return;
+  if (state.view === 'home') return refreshHome({ quiet });
+  if (!state.user || state.view === 'login') return;
   try {
     const needProducts = state.view === 'shop' && (!quiet || !state.products.length);
     const [orders, notes] = await Promise.all([
@@ -396,19 +431,21 @@ async function toggleNotifications() {
 const prepHosts = new Map(); // item id -> host element (kept across re-renders so animations keep running)
 let prepLoading = null;
 
-function loadPrep() {
-  if (window.PrepExperience) return Promise.resolve(window.PrepExperience);
+/** Loads the React islands bundle (homepage + preparation view) once. */
+function loadUI() {
+  if (window.MHC) return Promise.resolve(window.MHC);
   if (!prepLoading) {
     prepLoading = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = '/js/prep.js';
-      s.onload = () => (window.PrepExperience ? resolve(window.PrepExperience) : reject(new Error('prep island missing')));
-      s.onerror = () => { prepLoading = null; reject(new Error('Could not load the preparation view')); };
+      s.src = '/js/ui.js';
+      s.onload = () => (window.MHC ? resolve(window.MHC) : reject(new Error('UI bundle missing')));
+      s.onerror = () => { prepLoading = null; reject(new Error('Could not load the page. Check your connection.')); };
       document.head.append(s);
     });
   }
   return prepLoading;
 }
+const loadPrep = () => loadUI().then((ui) => ui.PrepExperience);
 
 /** Fresh items show the live preparation panel, except while an offer is waiting for the customer. */
 function wantsPrep(o, i) {
@@ -424,7 +461,7 @@ function mountPrepSlots() {
   const live = new Set(slots.map((s) => s.dataset.prepItem));
   for (const [id, host] of prepHosts) {
     if (!live.has(id)) {
-      window.PrepExperience?.unmount(host);
+      window.MHC?.PrepExperience.unmount(host);
       prepHosts.delete(id);
     }
   }
@@ -450,7 +487,7 @@ function mountPrepSlots() {
 }
 
 function unmountAllPrep() {
-  for (const host of prepHosts.values()) window.PrepExperience?.unmount(host);
+  for (const host of prepHosts.values()) window.MHC?.PrepExperience.unmount(host);
   prepHosts.clear();
 }
 
@@ -530,6 +567,79 @@ function tracker(i) {
   }).join('')}</ol>`;
 }
 
+// ---------- homepage (React island) ----------
+let homeHost = null;
+
+async function refreshHome({ quiet = false } = {}) {
+  if (!quiet) renderHome();
+  try {
+    const [products, notes] = await Promise.all([
+      api('/products'),
+      state.user ? api('/notifications') : null,
+    ]);
+    state.products = products.products;
+    state.productsError = false;
+    if (notes) {
+      state.notifications = notes.notifications;
+      announceNew();
+      renderBell();
+    }
+  } catch {
+    if (!state.products.length) state.productsError = true;
+  } finally {
+    if (state.view === 'home') { renderHome(); schedulePoll(); }
+  }
+}
+
+function renderHome() {
+  const main = $('#main');
+  if (!homeHost || !main.contains(homeHost)) {
+    homeHost = document.createElement('div');
+    homeHost.className = 'home-host';
+    main.replaceChildren(homeHost);
+  }
+  const host = homeHost;
+  loadUI().then((ui) => {
+    if (state.view !== 'home' || host !== homeHost) return;
+    ui.Home.render(host, {
+      products: state.products.length ? state.products : state.productsError ? [] : null,
+      productsError: !!state.productsError,
+      cart: state.cart,
+      user: state.user ? { name: state.user.name, role: state.user.role } : null,
+      onAdd: addToCartFromHome,
+      onCheckout: checkoutFromHome,
+      onSignIn: () => show('login'),
+      onOrders: () => show('orders'),
+      onRetry: () => { state.productsError = false; refreshHome(); },
+    });
+  }).catch((err) => {
+    main.innerHTML = `<p class="error">${icon('alert')}${esc(err.message)}</p>`;
+  });
+}
+
+function unmountHome() {
+  if (homeHost) window.MHC?.Home.unmount(homeHost);
+  homeHost = null;
+}
+
+function addToCartFromHome(product) {
+  if (state.user?.role === 'SHOPKEEPER') { toast('Sign in with a customer account to order.', 'err'); return; }
+  const id = String(product.id);
+  state.cart[id] = Math.min(100, (state.cart[id] || 0) + 1);
+  saveCart();
+  renderHome();
+  toast(`Added ${product.name} (${product.unitLabel}) to your cart. Tap to check out.`, 'ok', checkoutFromHome);
+}
+
+function checkoutFromHome() {
+  if (!state.user) {
+    state.loginReason = Object.keys(state.cart).length ? 'Sign in to check out. Your cart is saved.' : null;
+    show('shop'); // redirects to sign-in, then continues to the cart
+    return;
+  }
+  show(state.user.role === 'SHOPKEEPER' ? 'dashboard' : 'shop');
+}
+
 // ---------- customer: storefront ----------
 function renderShop() {
   const main = $('#main');
@@ -588,6 +698,7 @@ function productCard(p) {
 function setQty(id, qty) {
   const q = Math.max(0, Math.min(100, qty));
   if (q) state.cart[id] = q; else delete state.cart[id];
+  saveCart();
   const p = state.products.find((x) => String(x.id) === String(id));
   const card = $(`.product[data-product="${id}"]`);
   const fresh = productCard(p);
@@ -632,6 +743,7 @@ async function placeOrder(button, lines) {
   try {
     const out = await withBusy(button, () => mutate(`checkout:${JSON.stringify(items)}:${state.paymentMethod}`, '/orders', { paymentMethod: state.paymentMethod, items }));
     state.cart = {};
+    saveCart();
     toast(`Order ${out.order.orderCode} placed. The shop will confirm shortly.`);
     show('orders', { focusOrder: out.order.id });
   } catch (err) {

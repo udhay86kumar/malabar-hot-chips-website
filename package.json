@@ -4,7 +4,7 @@
   "description": "Malabar Hot Chips storefront with fresh-chips partial-acceptance workflow",
   "main": "src/server.js",
   "scripts": {
-    "build:ui": "esbuild src/ui/prep/index.jsx --bundle --minify --format=iife --global-name=PrepExperience --jsx=automatic --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=public/js/prep.js",
+    "build:ui": "esbuild src/ui/index.jsx --bundle --minify --format=iife --global-name=MHC --jsx=automatic --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=public/js/ui.js",
     "prestart": "npm run build:ui",
     "start": "node src/server.js",
     "db:setup": "node src/db/setup.js",

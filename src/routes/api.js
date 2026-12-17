@@ -30,6 +30,17 @@ function createApiRouter({ db, sweep, orders, notifications, runIdempotent }) {
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, shopId: user.shop_id } });
   });
 
+  // ----- catalogue (public: the homepage shows it to signed-out visitors) -----
+  router.get('/products', async (_req, res) => {
+    const rows = await db.query('SELECT * FROM products WHERE active ORDER BY id');
+    res.json({
+      products: rows.map((p) => ({
+        id: p.id, sku: p.sku, name: p.name, unitLabel: p.unit_label, price: p.price_paise,
+        preparationType: p.preparation_type, availableQuantity: p.available_quantity, imageUrl: p.image_url,
+      })),
+    });
+  });
+
   router.use(authenticate(db));
 
   router.get('/auth/me', (req, res) => {
@@ -39,17 +50,6 @@ function createApiRouter({ db, sweep, orders, notifications, runIdempotent }) {
   router.post('/auth/logout', async (req, res) => {
     await db.query('DELETE FROM auth_tokens WHERE token = $1', [req.token]);
     res.status(204).end();
-  });
-
-  // ----- catalogue -----
-  router.get('/products', async (_req, res) => {
-    const rows = await db.query('SELECT * FROM products WHERE active ORDER BY id');
-    res.json({
-      products: rows.map((p) => ({
-        id: p.id, sku: p.sku, name: p.name, unitLabel: p.unit_label, price: p.price_paise,
-        preparationType: p.preparation_type, availableQuantity: p.available_quantity, imageUrl: p.image_url,
-      })),
-    });
   });
 
   // ----- orders (customer + shopkeeper, scoped to the caller) -----
