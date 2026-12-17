@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LazyMotion, domMax, m, MotionConfig, useReducedMotion } from 'framer-motion';
 import { createSfx } from './sound';
+import MadeSection from './MadeSection';
 
 /*
  * Scroll-story site for Malabar Hot Chips, built one section at a time.
@@ -307,13 +308,9 @@ export default function StoryPage() {
         <Nav />
         <main>
           <Hero />
-          <section id="made" className="st-next">
-            <p className="st-eyebrow">Coming next</p>
-            <h2>How the chips are made</h2>
-            <p>Slicing, frying in coconut oil, lifting and packing, tied to your scroll. This is the next section we'll design together.</p>
-          </section>
+          <MadeSection />
           <section id="flavours" className="st-next alt">
-            <p className="st-eyebrow">Later</p>
+            <p className="st-eyebrow">Coming next</p>
             <h2>Pick your crunch</h2>
             <p>The four flavour packs, floating above their cards.</p>
           </section>

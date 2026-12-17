@@ -77,3 +77,53 @@ a { color: inherit; }
   .st-nav nav a:not(.st-shop) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---------- section 2 · how the chips are made ---------- */
+.mk { background: #F8EBCB; }
+.mk-intro { text-align: center; padding: 96px 24px 40px; }
+.mk-intro h2 { font: 700 clamp(34px, 5vw, 56px)/1.05 var(--serif); margin: 10px 0 12px; }
+.mk-intro p:last-child { margin: 0 auto; max-width: 520px; line-height: 1.6; opacity: .8; }
+.mk-track { height: 520vh; position: relative; }
+.mk-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.mk-view { position: absolute; inset: 0; overflow: hidden; }
+.mk-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.mk-stage svg { display: block; overflow: visible; }
+
+.mk-steps { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 3; margin: 0; padding: 6px; list-style: none;
+  display: flex; gap: 4px; border-radius: 999px; background: rgba(251, 247, 236, .9); box-shadow: 0 6px 20px rgba(42, 36, 28, .14); overflow: hidden; }
+.mk-steps li { position: relative; z-index: 1; padding: 8px 16px; border-radius: 999px; font: 700 14px var(--sans); color: rgba(42, 36, 28, .55); white-space: nowrap; }
+.mk-steps li span { font-size: 11px; letter-spacing: .1em; margin-right: 6px; opacity: .7; }
+.mk-steps li.past { color: var(--green); }
+.mk-steps li.on { background: var(--green); color: var(--cream); }
+.mk-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--gold); }
+
+.mk-caption { position: absolute; z-index: 3; left: clamp(18px, 5vw, 80px); bottom: clamp(24px, 8vh, 90px); width: min(400px, calc(100% - 36px));
+  padding: 22px 26px; border-radius: 22px; background: rgba(251, 247, 236, .94); box-shadow: 0 12px 36px rgba(42, 36, 28, .18); }
+.mk-caption .mk-n { margin: 0; font: 800 13px var(--sans); letter-spacing: .2em; color: var(--maroon); }
+.mk-caption h3 { margin: 4px 0 6px; font: 700 34px var(--serif); color: var(--green); }
+.mk-caption p:last-child { margin: 0; font-size: 17px; line-height: 1.5; }
+
+.mk-steam { animation: mk-rise 3.2s ease-in-out infinite; }
+@keyframes mk-rise { 0% { transform: translateY(20px); opacity: 0; } 30% { opacity: .55; } 100% { transform: translateY(-60px); opacity: 0; } }
+.mk-bubble { transform-box: fill-box; transform-origin: center; animation: mk-bub 2s ease-in infinite; }
+@keyframes mk-bub { 0% { transform: scale(.2); opacity: 0; } 50% { opacity: .8; } 100% { transform: scale(1.4) translateY(-6px); opacity: 0; } }
+.mk-flame { animation: mk-flicker 1.4s ease-in-out infinite alternate; }
+@keyframes mk-flicker { from { opacity: .7; } to { opacity: 1; } }
+
+.mk-stills { display: grid; gap: 28px; max-width: 1100px; margin: 0 auto; padding: 0 20px 80px; }
+.mk-still { margin: 0; background: var(--cream); border-radius: 22px; overflow: hidden; box-shadow: 0 8px 26px rgba(42, 36, 28, .12); }
+.mk-still-art svg { display: block; width: 100%; height: auto; }
+.mk-still figcaption { padding: 18px 22px; font-size: 17px; line-height: 1.5; }
+.mk-still .mk-n { color: var(--maroon); font-weight: 800; margin-right: 10px; letter-spacing: .1em; }
+
+@media (max-width: 700px) {
+  .mk-steps { top: 78px; }
+  .mk-steps li { padding: 7px 10px; font-size: 13px; }
+  .mk-steps li span { display: none; }
+  .mk-caption { padding: 16px 18px; }
+  .mk-caption h3 { font-size: 26px; }
+  .mk-caption p:last-child { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .mk-steam, .mk-bubble, .mk-flame { animation: none; } }
+/* on wide screens the caption sits on the empty wall, clear of the action */
+.mk-sticky.wide .mk-caption { top: 150px; bottom: auto; }
