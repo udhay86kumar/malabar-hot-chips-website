@@ -127,10 +127,10 @@ function kunju(o = {}) {
   return `<g>` +
     `<ellipse cx="${t * 8}" cy="174" rx="92" ry="14" fill="url(#shad)"/><ellipse cx="${t * 8}" cy="172" rx="52" ry="6" fill="#1A1208" opacity=".2" filter="url(#bl2)"/>` +
     (o.prop && o.prop.behind ? o.prop.behind : '') +
-    (hideFarArm ? '' : '') + feet + stem + towelBack +
+    (hideFarArm ? '' : '') + feet + stem +
     `<clipPath id="kbody"><path d="${body}"/></clipPath><path d="${body}" fill="url(#peel)"/><path d="${body}" fill="url(#peelV)"/>` + rim + `<g clip-path="url(#kbody)">${ridges}${shine}${spots}</g>` +
     `<ellipse cx="0" cy="42" rx="${w * 0.95}" ry="14" fill="#0D2608" opacity=".5" filter="url(#bl5)"/><path d="${body}" fill="none" stroke="#3C761C" stroke-width="1.6" stroke-linejoin="round" opacity=".6"/>` +
-    (o.back ? '' : face(t, o.e)) + mundu + towel +
+    (o.back ? '' : face(t, o.e)) + mundu +
     (hideFarArm ? nearArm : armL + armR) +
     (o.prop && o.prop.front ? o.prop.front : '') + `</g>`;
 }
@@ -210,13 +210,13 @@ const sect = (t) => `<div style="font:700 13px system-ui;letter-spacing:.18em;co
 const html = `<html><body style="margin:0;background:#EFE7D6;color:${C.ink};font-family:Georgia,serif"><div style="padding:34px 44px">
 <div style="font:700 13px system-ui;letter-spacing:.2em;color:${C.maroon}">MALABAR HOT CHIPS · MASCOT CHARACTER SHEET</div>
 <div style="font-size:34px;font-weight:700;margin-top:6px">Meet Kunju <span style="font-size:17px;font-weight:400;opacity:.7">(working name, Malayalam for "little one")</span></div>
-<div style="font:15px/1.5 system-ui;max-width:900px;margin-top:6px;opacity:.85">A raw green Nendran banana in a kasavu mundu with gold border, a thorthu over his shoulder, a proud twirled Kerala moustache and leather sandals. Warm, cheeky, a little bit proud of his crunch.</div>
+<div style="font:15px/1.5 system-ui;max-width:900px;margin-top:6px;opacity:.85">A raw green Nendran banana in a kasavu mundu with gold border, a proud twirled Kerala moustache and leather sandals. Warm, cheeky, a little bit proud of his crunch.</div>
 <div style="display:grid;grid-template-columns:2.2fr 1fr;gap:22px;margin-top:18px">
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001">${sect('TURNAROUND')}<div style="display:flex;justify-content:space-around">
 ${cell('Front', svg(VB, views.front), 330)}${cell('Three-quarter', svg(VB, views.threeq), 330)}${cell('Side', svg(VB, views.side), 330)}${cell('Back', svg(VB, views.back), 330)}</div></div>
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001">${sect('COLOURS')}<div style="display:grid;gap:9px">
 ${sw('#B2DC62', 'Peel highlight')}${sw('#6AAA30', 'Peel')}${sw(C.line, 'Outline')}${sw(C.cloth, 'Mundu')}${sw(C.gold, 'Kasavu zari')}${sw(C.maroon, 'Temple maroon')}${sw(C.sandal, 'Sandal')}${sw(C.ink, 'Ink')}</div>
-${sect('RULES')}<div style="font:13px/1.55 system-ui">• Always wears the mundu, gold border at the hem<br>• Moustache + cheeks every time he faces us<br>• Thorthu always over his left shoulder<br>• Stem tilts to his left<br>• Soft leaf-green edges, never black</div></div></div>
+${sect('RULES')}<div style="font:13px/1.55 system-ui">• Always wears the mundu, gold border at the hem<br>• Moustache + cheeks every time he faces us<br>• Stem tilts to his left<br>• Soft leaf-green edges, never black</div></div></div>
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001;margin-top:22px">${sect('EXPRESSIONS')}<div style="display:flex;justify-content:space-around">
 ${Object.entries(expressions).map(([k, e]) => cell(k, svg('-70 -150 160 150', kunju({ e })), 150)).join('')}</div></div>
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001;margin-top:22px">${sect('KEY POSES · FOR THE SITE SCENES')}<div style="display:flex;justify-content:space-around">
