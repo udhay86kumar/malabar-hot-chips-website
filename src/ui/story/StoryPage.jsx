@@ -3,6 +3,7 @@ import { LazyMotion, domMax, m, MotionConfig, useReducedMotion } from 'framer-mo
 import { SoundProvider, useSound, SoundIcon } from './soundContext';
 import MadeSection from './MadeSection';
 import FlavoursSection from './FlavoursSection';
+import SweetsSection from './SweetsSection';
 import MascotSection from './MascotSection';
 import FooterSection from './FooterSection';
 
@@ -289,7 +290,7 @@ function Nav() {
       <a href="/story/" className="st-logo" aria-label="Malabar Hot Chips"><img src="/story/logo-horizontal.svg" alt="Malabar Hot Chips" height="44" /></a>
       <nav>
         <button type="button" className="st-navsound" aria-pressed={snd.on} aria-label={snd.on ? 'Turn sound off' : 'Turn sound on'} onClick={() => snd.toggle()}><SoundIcon on={snd.on} /></button>
-        <a href="#made">How it's made</a><a href="#flavours">Flavours</a><a className="st-shop" href="/">Shop</a>
+        <a href="#made">How it's made</a><a href="#flavours">Flavours</a><a href="#sweets">Sweets</a><a className="st-shop" href="/">Shop</a>
       </nav>
     </header>
   );
@@ -305,6 +306,7 @@ export default function StoryPage() {
           <Hero />
           <MadeSection />
           <FlavoursSection />
+          <SweetsSection />
           <MascotSection />
         </main>
         <FooterSection />

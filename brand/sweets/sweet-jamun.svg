@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 96 400 200" role="img" aria-label="Gulab Jamun in syrup in a brass bowl"><defs>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5E14"/><stop offset=".28" stop-color="#E9C46A"/><stop offset=".45" stop-color="#FFF0B8"/><stop offset=".62" stop-color="#D3A23E"/><stop offset="1" stop-color="#7A5210"/></linearGradient>
+<radialGradient id="dish" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#F7DE94"/><stop offset=".6" stop-color="#D9A947"/><stop offset="1" stop-color="#A8771E"/></radialGradient>
+<radialGradient id="shad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2A1A0A" stop-opacity=".35"/><stop offset="1" stop-color="#2A1A0A" stop-opacity="0"/></radialGradient>
+<radialGradient id="kova" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#F6DDB0"/><stop offset=".55" stop-color="#DDB27A"/><stop offset="1" stop-color="#B9844A"/></radialGradient>
+<radialGradient id="badu" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#F6C46A"/><stop offset=".55" stop-color="#D98E2E"/><stop offset="1" stop-color="#A55E18"/></radialGradient>
+<radialGradient id="jamun" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#B5562A"/><stop offset=".5" stop-color="#7A3014"/><stop offset="1" stop-color="#3E1607"/></radialGradient>
+<linearGradient id="syrup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7A445" stop-opacity=".85"/><stop offset="1" stop-color="#B86A1E" stop-opacity=".95"/></linearGradient>
+<linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FA24A"/><stop offset="1" stop-color="#2F6B2C"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+</defs><ellipse cx="200" cy="239" rx="176.4" ry="35" fill="url(#shad)"/>
+<ellipse cx="200" cy="220" rx="168" ry="50" fill="url(#brass)"/>
+<ellipse cx="200" cy="214" rx="168" ry="50" fill="url(#brass)"/>
+<ellipse cx="200" cy="216" rx="144.48" ry="40" fill="url(#dish)"/>
+<ellipse cx="200" cy="214" rx="168" ry="50" fill="none" stroke="#7A5210" stroke-width="1.5" opacity=".6"/>
+<path d="M82.4 186.5 Q166.4 166.5 258.8 173" fill="none" stroke="#FFF6D0" stroke-width="3" stroke-linecap="round" opacity=".7"/><ellipse cx="200" cy="220" rx="120" ry="20" fill="url(#shad)"/>
+<path d="M84 176 C92 240 308 240 316 176 Z" fill="url(#brass)"/>
+<ellipse cx="200" cy="176" rx="116" ry="30" fill="#8A5E14"/>
+<ellipse cx="200" cy="178" rx="108" ry="25" fill="url(#syrup)"/><path d="M96 182 Q200 202 304 182" fill="none" stroke="#F2B455" stroke-width="2" opacity=".6"/><circle cx="148" cy="176" r="26" fill="url(#jamun)"/><ellipse cx="138.9" cy="165.6" rx="8.32" ry="5.2" fill="#F0A070" opacity=".55"/><circle cx="137.08" cy="164.04" r="2.6" fill="#FFF2DC"/><circle cx="200" cy="182" r="28" fill="url(#jamun)"/><ellipse cx="190.2" cy="170.8" rx="8.96" ry="5.6000000000000005" fill="#F0A070" opacity=".55"/><circle cx="188.24" cy="169.12" r="2.8000000000000003" fill="#FFF2DC"/><circle cx="252" cy="176" r="26" fill="url(#jamun)"/><ellipse cx="242.9" cy="165.6" rx="8.32" ry="5.2" fill="#F0A070" opacity=".55"/><circle cx="241.08" cy="164.04" r="2.6" fill="#FFF2DC"/><circle cx="174" cy="160" r="24" fill="url(#jamun)"/><ellipse cx="165.6" cy="150.4" rx="7.68" ry="4.800000000000001" fill="#F0A070" opacity=".55"/><circle cx="163.92" cy="148.96" r="2.4000000000000004" fill="#FFF2DC"/><circle cx="228" cy="160" r="24" fill="url(#jamun)"/><ellipse cx="219.6" cy="150.4" rx="7.68" ry="4.800000000000001" fill="#F0A070" opacity=".55"/><circle cx="217.92" cy="148.96" r="2.4000000000000004" fill="#FFF2DC"/><path d="M84 176 A116 30 0 0 0 316 176" fill="none" stroke="#FFF0B8" stroke-width="2.5" opacity=".7"/>
+<path d="M104 194 Q120 222 160 228" fill="none" stroke="#FFF6D0" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>
