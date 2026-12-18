@@ -165,15 +165,15 @@ function Hero({ reduce }) {
           <m.div className="hm-blob" style={{ y: yBack }} initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: EASE }} />
           <m.figure className="hm-photo hm-photo-main" style={{ y: yMain }}
             initial={{ opacity: 0, y: 40, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -2 }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }}>
-            <img src="/img/home/banana-chips.svg" alt="" width="400" height="300" fetchpriority="high" />
+            <img src="/img/home/banana-chips.webp" alt="" width="400" height="300" fetchpriority="high" />
           </m.figure>
           <m.figure className="hm-photo hm-photo-a" style={{ y: yBack }}
             initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0, rotate: 5 }} transition={{ duration: 0.8, delay: 0.5, ease: EASE }}>
-            <img src="/img/home/mixture.svg" alt="" width="400" height="300" />
+            <img src="/img/home/mixture.webp" alt="" width="400" height="300" />
           </m.figure>
           <m.figure className="hm-photo hm-photo-b" style={{ y: yMain }}
             initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0, rotate: -6 }} transition={{ duration: 0.8, delay: 0.7, ease: EASE }}>
-            <img src="/img/home/traditional-sweets.svg" alt="" width="400" height="300" />
+            <img src="/img/home/traditional-sweets.webp" alt="" width="400" height="300" />
           </m.figure>
           <m.div className="hm-floaters" style={{ y: yFloat }}>
             {FLOATERS.map(({ C, cls, d, size }) => (
@@ -526,7 +526,7 @@ function FinalCta({ reduce }) {
           <button type="button" className="hm-btn hm-btn-light hm-btn-lg" onClick={() => scrollToId('snacks', reduce)}>Shop Now <Icon name="chevron" /></button>
         </div>
         <m.div className="hm-final-art" style={{ y }} aria-hidden="true">
-          <img src="/img/home/snack-combo.svg" alt="" width="400" height="300" loading="lazy" />
+          <img src="/img/home/snack-combo.webp" alt="" width="400" height="300" loading="lazy" />
         </m.div>
       </m.div>
     </section>
