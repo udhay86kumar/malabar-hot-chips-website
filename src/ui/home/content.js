@@ -41,27 +41,27 @@ export const FEATURED = [
   },
   {
     key: 'potato', sku: null, category: 'chips', label: 'Chips',
-    name: 'Potato Chips', image: '/img/home/potato-chips.svg',
+    name: 'Potato Chips', image: '/img/home/potato-chips.webp',
     blurb: 'Thin, crisp potato slices with a light chilli dusting.',
   },
   {
     key: 'tapioca', sku: null, category: 'chips', label: 'Chips',
-    name: 'Tapioca Chips', image: '/img/home/tapioca-chips.svg',
+    name: 'Tapioca Chips', image: '/img/home/tapioca-chips.webp',
     blurb: 'Crunchy kappa chips tossed in red masala.',
   },
   {
     key: 'mixture', sku: null, category: 'mixture', label: 'Mixture',
-    name: 'Mixture', image: '/img/home/mixture.svg',
+    name: 'Mixture', image: '/img/home/mixture.webp',
     blurb: 'Sev, boondi, peanuts and curry leaves, seasoned the South Indian way.',
   },
   {
     key: 'sweets', sku: null, category: 'sweets', label: 'Sweets',
-    name: 'Traditional Sweets', image: '/img/home/traditional-sweets.svg',
+    name: 'Traditional Sweets', image: '/img/home/traditional-sweets.webp',
     blurb: 'Festive favourites like laddoo and mysore pak.',
   },
   {
     key: 'combo', sku: null, category: 'combos', label: 'Combo box',
-    name: 'Snack Combo Boxes', image: '/img/home/snack-combo.svg',
+    name: 'Snack Combo Boxes', image: '/img/home/snack-combo.webp',
     blurb: 'An assortment of our snacks, packed for gifting and sharing.',
   },
 ];
