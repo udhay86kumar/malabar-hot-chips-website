@@ -3,15 +3,15 @@ import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useSound } from './soundContext';
 
 /*
- * Section 4, "Pick your crunch": the four flavour packs float above their cards. On desktop the
+ * Section 4, "Pick your crunch": the seven packs (four banana flavours, then potato, onion and butter curd) float above their cards. On desktop the
  * first two cards slide in from the left and the last two from the right; on phones (two columns)
  * the left column comes from the left and the right column from the right. Each pack drops onto its
  * card, then bobs gently. Hover or tap a pack: it lifts and a few chips pop out (with a crunch when
  * sound is on).
  *
  * Only Classic Salted is a confirmed product: it shows the catalogue price for Fresh Banana Chips
- * 100 g (₹50 until the catalogue answers) and links to the shop. The other three are suggested
- * flavours and say "Coming soon", with no price and no order button.
+ * 100 g (₹50 until the catalogue answers) and links to the shop. The rest say "Coming soon", with no
+ * price and no order button, until they are in the shop.
  */
 
 const FLAVOURS = [
@@ -19,6 +19,10 @@ const FLAVOURS = [
   { key: 'pepper', name: 'Kerala Pepper', note: 'Cracked black pepper', text: 'A warm, slow heat from cracked black pepper.', heat: 2, colour: '#2A241C' },
   { key: 'chilli', name: 'Chilli Masala', note: 'Kashmiri chilli, curry leaf', text: 'Red chilli masala and curry leaf for a bold crunch.', heat: 3, colour: '#A3301F' },
   { key: 'jaggery', name: 'Sharkara Varatti', note: 'Jaggery-coated, ginger', text: 'Thick-cut pieces glazed in jaggery with a hint of ginger.', heat: 0, sweet: true, colour: '#6B3F1A' },
+  // beyond banana: pack size and price to come from the shop, so no size tag yet
+  { key: 'potato', name: 'Potato Chips', note: 'Thin-sliced, extra crisp', text: 'Thin potato slices, fried golden and crisp.', heat: 0, colour: '#B8651B', size: null, chip: '#F6DA7E' },
+  { key: 'onion', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57', size: null },
+  { key: 'buttercurd', name: 'Butter Curd Chips', note: 'Creamy curd seasoning', text: 'A cool, creamy butter-curd seasoning on every chip.', heat: 0, colour: '#2F6680', size: null, chip: '#F5E2A6' },
 ];
 const SKU = 'FRESH-BANANA-100';
 const rupees = (paise) => `₹${Number.isInteger(paise / 100) ? paise / 100 : (paise / 100).toFixed(2)}`;
@@ -111,7 +115,7 @@ function FlavourCard({ f, i, from, d, price }) {
                   animate={{ x, y: [0, y, y + 40], opacity: [0, 1, 0], rotate: r, scale: 1 }}
                   transition={{ duration: 0.8, ease: 'easeOut', delay: k * 0.04 }}
                 >
-                  <MiniChip fill={f.key === 'jaggery' ? '#B8742A' : f.key === 'chilli' ? '#E7A934' : '#F2C14E'} />
+                  <MiniChip fill={f.chip || (f.key === 'jaggery' ? '#B8742A' : f.key === 'chilli' ? '#E7A934' : '#F2C14E')} />
                 </m.span>
               ))}
             </AnimatePresence>
@@ -123,7 +127,7 @@ function FlavourCard({ f, i, from, d, price }) {
         <p className="fl-note">{f.note}</p>
         <h3>{f.name}</h3>
         <p className="fl-text">{f.text}</p>
-        <div className="fl-meta"><Heat f={f} /><span className="fl-tag">100 g</span></div>
+        <div className="fl-meta"><Heat f={f} />{f.size !== null && <span className="fl-tag">100 g</span>}</div>
         {f.ready ? (
           <div className="fl-buy">
             <span className="fl-price">{price}</span>
@@ -144,14 +148,15 @@ export default function FlavoursSection() {
   return (
     <section id="flavours" className="fl" aria-labelledby="fl-title">
       <div className="fl-head">
-        <p className="st-eyebrow">Four ways to crunch</p>
+        <p className="st-eyebrow">Seven ways to crunch</p>
         <h2 id="fl-title">Pick your crunch</h2>
-        <p>Classic Salted is ready to order today. Three more flavours are on the way.</p>
+        <p>Classic Salted banana chips are ready to order today. More banana flavours, plus potato, onion and butter curd chips, are on the way.</p>
       </div>
       <ul className="fl-grid">
         {FLAVOURS.map((f, i) => {
-          const from = narrow ? (i % 2 ? 1 : -1) : (i < 2 ? -1 : 1);
-          const d = (narrow ? i % 2 : from < 0 ? i : 3 - i) * 0.12;
+          const cols = narrow ? 2 : 4, col = i % cols; // left half slides in from the left, right half from the right
+          const from = col < cols / 2 ? -1 : 1;
+          const d = (from < 0 ? col : cols - 1 - col) * 0.12;
           return <FlavourCard key={f.key} f={f} i={i} from={from} d={d} price={price} />;
         })}
       </ul>

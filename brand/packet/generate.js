@@ -20,6 +20,13 @@ const FLAVOURS = {
   pepper: { name: 'Kerala Pepper', field: '#2A241C', fieldDark: '#17130E', speck: '#2A241C', note: 'Cracked black pepper' },
   chilli: { name: 'Chilli Masala', field: '#A3301F', fieldDark: '#7E2216', speck: '#B8321F', note: 'Kashmiri chilli, curry leaf' },
   jaggery: { name: 'Sharkara Varatti', field: '#6B3F1A', fieldDark: '#4E2C10', speck: null, glaze: true, note: 'Jaggery-coated, ginger' },
+  // more than banana: each names its own product and Tamil name, and draws its own chips in the window
+  potato: { name: 'Potato', title: 'Potato Chips', tamil: 'உருளைக்கிழங்கு சிப்ஸ்', field: '#B8651B', fieldDark: '#8A4A12', speck: null, ridges: true, note: 'Thin-sliced, extra crisp', note2: '',
+    tones: ['#F8E08C', '#F3D372', '#EBC257'], winBg: '#E9C764' },
+  onion: { name: 'Onion', title: 'Onion Chips', tamil: 'வெங்காய சிப்ஸ்', field: '#6E2A57', fieldDark: '#4E1C3D', speck: ['#7A2F63', '#4F8A2E'], note: 'Savoury onion seasoning', note2: '',
+    tones: ['#F4D46E', '#EEC458', '#E3AE3E'], winBg: '#D9A23A' },
+  buttercurd: { name: 'Butter Curd', title: 'Butter Curd Chips', tamil: 'வெண்ணெய் தயிர் சிப்ஸ்', field: '#2F6680', fieldDark: '#1F4A5E', speck: ['#FFFFFF', '#5E9A3A'], note: 'Creamy curd seasoning', note2: '',
+    tones: ['#FAEDC0', '#F5E2A6', '#EFD48C'], winBg: '#EBD79A' },
 };
 
 const zigTop = () => { let d = ''; for (let x = 36; x < 364; x += 12) d += ` L${x + 6} 19 L${x + 12} 26`; return d; };
@@ -65,9 +72,12 @@ function windowChips(f) {
   for (let i = 0; i < 70; i++) chips.push([40 + rnd() * 262, 306 + rnd() * 164, 15 + rnd() * 10, rnd() * 180, 0.5 + rnd() * 0.5, rnd()]);
   chips.sort((p, q) => p[1] - q[1]);
   return chips.map(([x, y, r, rot, sq, tone], i) => {
-    const fill = f.glaze ? (tone > .5 ? '#9A5E26' : '#B87634') : (tone > .66 ? '#F4D46E' : tone > .33 ? '#EEC458' : '#E3AE3E');
+    const T = f.tones || ['#F4D46E', '#EEC458', '#E3AE3E'];
+    const fill = f.glaze ? (tone > .5 ? '#9A5E26' : '#B87634') : (tone > .66 ? T[0] : tone > .33 ? T[1] : T[2]);
     let specks = '';
-    if (f.speck) for (let k = 0; k < 4; k++) specks += `<circle cx="${((k - 1.5) * r * 0.32).toFixed(1)}" cy="${(((k * 37 + i) % 7) - 3) * r * 0.08}" r="1.4" fill="${f.speck}" opacity=".85"/>`;
+    const sp = [].concat(f.speck || []);
+    if (sp.length) for (let k = 0; k < 4; k++) specks += `<circle cx="${((k - 1.5) * r * 0.32).toFixed(1)}" cy="${(((k * 37 + i) % 7) - 3) * r * 0.08}" r="1.4" fill="${sp[(k + i) % sp.length]}" opacity=".85"/>`;
+    if (f.ridges) for (let k = -2; k <= 2; k++) specks += `<path d="M${(k * r * 0.3 - r * 0.15).toFixed(1)} ${(-r * 0.75).toFixed(1)} q${(r * 0.15).toFixed(1)} ${(r * 0.75).toFixed(1)} 0 ${(r * 1.5).toFixed(1)}" fill="none" stroke="#C99A3A" stroke-opacity=".55" stroke-width="1.2"/>`;
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(1 ${sq.toFixed(2)})"><ellipse rx="${r.toFixed(1)}" ry="${(r * 0.9).toFixed(1)}" fill="${fill}" stroke="${f.glaze ? '#5E3512' : '#B07E22'}" stroke-width="1.6"/><ellipse rx="${(r * 0.55).toFixed(1)}" ry="${(r * 0.48).toFixed(1)}" fill="none" stroke="#9A6A16" stroke-opacity=".3" stroke-width="1.3"/><path d="M${(-r * 0.6).toFixed(1)} ${(-r * 0.35).toFixed(1)} q${(r * 0.4).toFixed(1)} ${(-r * 0.3).toFixed(1)} ${(r * 0.9).toFixed(1)} 0" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>${specks}</g>`;
   }).join('');
 }
@@ -75,7 +85,7 @@ function windowChips(f) {
 function front(key) {
   const f = FLAVOURS[key];
   const wave = 'M0 242 C90 220 150 262 210 244 C270 226 330 256 400 236';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" role="img" aria-label="Malabar Hot Chips ${f.name} banana chips packet, front">${defs(f)}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" role="img" aria-label="Malabar Hot Chips ${f.title || `${f.name} banana chips`} packet, front">${defs(f)}
 <defs><clipPath id="win"><path d="${WIN}"/></clipPath>
 <radialGradient id="winShade" cx="50%" cy="45%" r="60%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
 <linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
@@ -90,12 +100,12 @@ function front(key) {
 ${embed('logos/kasavu-seal/primary.svg', 158, 70, 84, 84)}
 <text x="200" y="196" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="50" fill="${C.cream}">Malabar</text>
 <text x="203" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="17" letter-spacing="10" fill="${C.yellow}">HOT CHIPS</text>
-<text x="44" y="284" font-family="Georgia, serif" font-weight="700" font-size="27" fill="${f.field}">Banana Chips</text>
-<text x="45" y="304" font-size="12.5" fill="${C.maroon}"><tspan font-family="'Noto Serif Tamil', serif" font-weight="700" font-size="13">நேந்திரம் சிப்ஸ்</tspan></text>
+<text x="44" y="284" font-family="Georgia, serif" font-weight="700" font-size="${(f.title || 'Banana Chips').length > 13 ? 23 : 27}" fill="${f.field}">${f.title || 'Banana Chips'}</text>
+<text x="45" y="304" font-size="12.5" fill="${C.maroon}"><tspan font-family="'Noto Serif Tamil', serif" font-weight="700" font-size="${f.tamil && f.tamil.length > 16 ? 11.5 : 13}">${f.tamil || 'நேந்திரம் சிப்ஸ்'}</tspan></text>
 <rect x="250" y="266" width="126" height="28" rx="14" fill="${f.field}"/><text x="313" y="285" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="12.5" fill="${C.cream}">${f.name}</text>
 <text x="313" y="309" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="${C.ink}" opacity=".8">${f.note}</text>
-<text x="313" y="323" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="${C.ink}" opacity=".8">fried in coconut oil</text>
-<g clip-path="url(#win)"><rect x="30" y="300" width="280" height="176" fill="${f.glaze ? '#6B3F1A' : '#D9A23A'}"/>${windowChips(f)}<rect x="30" y="300" width="280" height="176" fill="url(#winShade)"/>
+${f.note2 === '' ? '' : `<text x="313" y="323" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="${C.ink}" opacity=".8">fried in coconut oil</text>`}
+<g clip-path="url(#win)"><rect x="30" y="300" width="280" height="176" fill="${f.glaze ? '#6B3F1A' : f.winBg || '#D9A23A'}"/>${windowChips(f)}<rect x="30" y="300" width="280" height="176" fill="url(#winShade)"/>
   <path d="M60 330 L150 316 L96 470 L40 470 Z" fill="url(#glare)" opacity=".7"/><path d="M168 314 L190 312 L130 470 L118 470 Z" fill="#fff" opacity=".18"/></g>
 <path d="${WIN}" fill="none" stroke="${C.cream}" stroke-width="7"/><path d="${WIN}" fill="none" stroke="${C.gold}" stroke-width="2.5"/>
 <path d="M44 392 C120 386 220 380 296 378" fill="none" stroke="${C.gold}" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
@@ -174,7 +184,7 @@ ${card(lab('WHAT CHANGED') + `<div style="font:14.5px/1.6 system-ui">
 <p style="color:${C.maroon}"><b>Back placeholders</b> (nutrition, FSSAI, address, barcode, ingredients) still need your real details before printing.</p></div>`)}
 </div>
 <div style="margin-top:22px">${card(lab('FLAVOUR RANGE · SUGGESTED, FOR "PICK YOUR CRUNCH"') + `<div style="display:flex;justify-content:space-around;align-items:end">
-${['classic', 'pepper', 'chilli', 'jaggery'].map((k) => `<div style="text-align:center;width:23%"><img src="${u(`front-${k}.svg`)}" style="width:100%;filter:drop-shadow(0 14px 14px #0003)"><div style="font:700 15px system-ui;margin-top:8px">${FLAVOURS[k].name}</div></div>`).join('')}
+${Object.keys(FLAVOURS).map((k) => `<div style="text-align:center;width:13.5%"><img src="${u(`front-${k}.svg`)}" style="width:100%;filter:drop-shadow(0 14px 14px #0003)"><div style="font:700 15px system-ui;margin-top:8px">${FLAVOURS[k].title || FLAVOURS[k].name}</div></div>`).join('')}
 </div>`)}</div></div></body></html>`;
   const { chromium } = require('playwright');
   (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: +(process.argv[3] || 2) });

@@ -139,7 +139,8 @@ a { color: inherit; }
 .fl-head { text-align: center; max-width: 620px; margin: 0 auto clamp(28px, 5vw, 56px); }
 .fl-head h2 { font: 700 clamp(32px, 5vw, 52px) var(--serif); margin: 6px 0 10px; color: var(--green); }
 .fl-head p:not(.st-eyebrow) { margin: 0; font-size: 17px; line-height: 1.6; opacity: .8; }
-.fl-grid { list-style: none; margin: 0 auto; padding: 0; max-width: 1180px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); }
+.fl-grid { --gap: clamp(14px, 2vw, 26px); --cols: 4; list-style: none; margin: 0 auto; padding: 0; max-width: 1180px; display: flex; flex-wrap: wrap; justify-content: center; gap: 46px var(--gap); }
+.fl-grid > .fl-item { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
 .fl-item, .fl-inner { display: flex; flex-direction: column; }
 .fl-inner { flex: 1; }
 .fl-packzone { position: relative; height: clamp(210px, 22vw, 280px); display: grid; place-items: end center; margin-bottom: -46px; z-index: 2; }
@@ -170,7 +171,7 @@ a { color: inherit; }
 .fl-order:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .fl-soon { font: 700 13px var(--sans); color: var(--maroon); letter-spacing: .04em; }
 @media (max-width: 760px) {
-  .fl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; column-gap: 12px; }
+  .fl-grid { --cols: 2; --gap: 12px; row-gap: 34px; }
   .fl-packzone { height: 170px; margin-bottom: -38px; }
   .fl-pack { width: 112px; }
   .fl-card { padding: 48px 14px 14px; border-radius: 18px; }
