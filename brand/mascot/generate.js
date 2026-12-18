@@ -202,6 +202,23 @@ fs.writeFileSync(OUT + 'cup/shrug-0.svg', svg('-150 -230 300 420', kunju({ e: { 
 fs.writeFileSync(OUT + 'pose-look-up.svg', svg('-150 -230 300 420', kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [78, -150, 30] } })));
 Object.entries(expressions).forEach(([k, e], i) => fs.writeFileSync(OUT + `expr-${i + 1}.svg`, svg('-70 -150 160 150', kunju({ e }))));
 
+// fresh-prep kitchen scenes: Kunju cooking on the counter (frames -a/-b alternate for chopping, stirring, shaking)
+const COOK = '/home/user/malabar-hot-chips-website/public/img/kunju/';
+fs.mkdirSync(COOK, { recursive: true });
+const focus = { mouth: 'smile', brows: 'determined' };
+const cookPoses = {
+  'slice-a': kunju({ e: focus, arms: { R: [108, 4, 22, 'fist'], L: [-86, 30, -14] } }),
+  'slice-b': kunju({ e: focus, arms: { R: [114, 40, 18, 'fist'], L: [-86, 30, -14] } }),
+  'plate': kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [108, -56, 26, 'fist'], L: [-86, 30, -14] } }),
+  'stir-a': kunju({ e: focus, arms: { R: [102, -40, 26, 'fist'], L: [-86, 30, -14] } }),
+  'stir-b': kunju({ e: { mouth: 'grin', brows: 'determined' }, arms: { R: [118, -22, 24, 'fist'], L: [-86, 30, -14] } }),
+  'salt-a': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { L: [-112, -70, -30, 'fist'], R: [90, 40, 14] } }),
+  'salt-b': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { L: [-126, -50, -28, 'fist'], R: [90, 40, 14] } }),
+  'pack-watch': kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [58, -40, 30, 'fist'], L: [-58, -40, -30, 'fist'] } }),
+  'pack-done': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { R: [92, -40, 26, 'thumb'], L: [-86, 30, -14] } }),
+};
+for (const [k, v] of Object.entries(cookPoses)) fs.writeFileSync(COOK + `cook-${k}.svg`, svg('-200 -210 600 420', v));
+
 // board
 const u = (s) => `data:image/svg+xml;base64,${Buffer.from(s).toString('base64')}`;
 const cell = (label, s, h) => `<div style="text-align:center"><img src="${u(s)}" style="height:${h}px"><div style="font:600 14px system-ui;color:#5a4a36;margin-top:6px">${label}</div></div>`;

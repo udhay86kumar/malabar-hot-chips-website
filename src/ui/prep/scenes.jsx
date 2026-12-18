@@ -9,7 +9,6 @@ import { m } from 'framer-motion';
 
 const PALE = '#F8EDB0';
 const GOLD = '#F2BE3A';
-const DEEP = '#D08B1C';
 
 export function Defs() {
   return (
@@ -30,6 +29,22 @@ export function Defs() {
         <stop offset="0" stopColor="#E5E7EB" /><stop offset="1" stopColor="#9CA3AF" />
       </linearGradient>
       <clipPath id="pe-window"><circle cx="0" cy="8" r="27" /></clipPath>
+      {/* kitchen */}
+      <linearGradient id="pe-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FCF5E3" /><stop offset="1" stopColor="#F3E3BF" /></linearGradient>
+      <linearGradient id="pe-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#BFE3F0" /><stop offset=".75" stopColor="#F3EFD6" /><stop offset="1" stopColor="#FBE3A8" /></linearGradient>
+      <linearGradient id="pe-counter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B9774A" /><stop offset=".25" stopColor="#D59C66" /><stop offset="1" stopColor="#C4834F" /></linearGradient>
+      <linearGradient id="pe-counterFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8E4E27" /><stop offset="1" stopColor="#6A361A" /></linearGradient>
+      <radialGradient id="pe-light" cx="15%" cy="10%" r="80%"><stop offset="0" stopColor="#FFF9E6" stopOpacity=".55" /><stop offset="1" stopColor="#FFF9E6" stopOpacity="0" /></radialGradient>
+      <linearGradient id="pe-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9B57A" /><stop offset=".55" stopColor="#D69A5C" /><stop offset="1" stopColor="#B97A40" /></linearGradient>
+      <linearGradient id="pe-woodSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9672F" /><stop offset="1" stopColor="#7E4A1F" /></linearGradient>
+      <linearGradient id="pe-steel2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FAFBFC" /><stop offset=".45" stopColor="#D5DAE0" /><stop offset=".55" stopColor="#EEF1F4" /><stop offset="1" stopColor="#A9B1BB" /></linearGradient>
+      <radialGradient id="pe-iron" cx="45%" cy="20%" r="85%"><stop offset="0" stopColor="#5A4E47" /><stop offset=".6" stopColor="#2F2724" /><stop offset="1" stopColor="#171210" /></radialGradient>
+      <radialGradient id="pe-oil2" cx="42%" cy="35%" r="70%"><stop offset="0" stopColor="#FCE6A0" /><stop offset=".6" stopColor="#EDB850" /><stop offset="1" stopColor="#C98A26" /></radialGradient>
+      <radialGradient id="pe-terra" cx="35%" cy="25%" r="85%"><stop offset="0" stopColor="#D9844F" /><stop offset=".55" stopColor="#B05A2C" /><stop offset="1" stopColor="#7A3516" /></radialGradient>
+      <linearGradient id="pe-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7DBA3E" /><stop offset=".5" stopColor="#3F8A2A" /><stop offset="1" stopColor="#2A6418" /></linearGradient>
+      <radialGradient id="pe-brass" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#FBE29A" /><stop offset=".55" stopColor="#D6A23A" /><stop offset="1" stopColor="#8E6418" /></radialGradient>
+      <radialGradient id="pe-flesh" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#FFFBEA" /><stop offset="1" stopColor="#EADFB0" /></radialGradient>
+      <filter id="pe-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3" /></filter>
     </defs>
   );
 }
@@ -118,43 +133,146 @@ export function ConfirmedScene({ weight, price, reduce }) {
   );
 }
 
+/* ---------- Kerala kitchen + Kunju, shared by the cooking scenes ---------- */
+/* Kunju poses are images from brand/mascot/generate.js (viewBox -200 -210 600 420) drawn at 0.32 scale,
+ * standing on the counter with his sandals at y≈186. Hand position in the scene: (cx + .32·kx, 131.2 + .32·ky). */
+const KUNJU = (pose) => `/img/kunju/cook-${pose}.svg`;
+export const KUNJU_POSES = ['slice-a', 'slice-b', 'plate', 'stir-a', 'stir-b', 'salt-a', 'salt-b', 'pack-watch', 'pack-done'];
+/** Warm the browser cache so pose swaps never flash. */
+export function usePreloadKunju() {
+  React.useEffect(() => { KUNJU_POSES.forEach((p) => { const i = new Image(); i.src = KUNJU(p); }); }, []);
+}
+function Kunju({ pose, cx, className }) {
+  return <image className={className} href={KUNJU(pose)} x={cx - 64} y="64" width="192" height="134.4" />;
+}
+/** Two poses that alternate (chop, stir, shake), in step with the tool frames drawn in the scene. */
+function KunjuFlip({ a, b, cx }) {
+  return (
+    <g className="pe-bob">
+      <Kunju pose={a} cx={cx} className="pe-flip-a" />
+      <Kunju pose={b} cx={cx} className="pe-flip-b" />
+    </g>
+  );
+}
+
+function Kitchen() {
+  return (
+    <>
+      <rect width="360" height="152" fill="url(#pe-wall)" />
+      {/* tiled dado with a temple-maroon band */}
+      <rect y="104" width="360" height="48" fill="#F4E4BF" />
+      <g stroke="#E2CB98" strokeWidth=".8">
+        {Array.from({ length: 22 }, (_, i) => <path key={i} d={`M${i * 17} 106V152`} />)}
+        <path d="M0 122H360M0 138H360" />
+      </g>
+      <rect y="101" width="360" height="3.5" fill="#7A1F2B" /><rect y="104.5" width="360" height="1.2" fill="#C9972B" />
+      {/* window with coconut palms */}
+      <rect x="18" y="10" width="84" height="80" rx="4" fill="#7A4A22" />
+      <rect x="23" y="15" width="74" height="70" fill="url(#pe-sky)" />
+      <path d="M23 70c14-8 30-10 44-6s22 2 30-4v25H23z" fill="#9CC77A" opacity=".8" />
+      <path d="M36 85c2-18 6-36 16-50" stroke="#7A5634" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+      <g className="pe-sway" style={{ transformOrigin: '52px 35px' }}>
+        {['M52 35c-8-8-20-8-26-2', 'M52 35c-4-10-2-18 4-22', 'M52 35c8-6 20-6 26 2', 'M52 35c10 2 16 8 18 16', 'M52 35c-10 2-16 8-18 16'].map((d) => (
+          <path key={d} d={d} stroke="#3F7E1E" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+        ))}
+      </g>
+      <path d="M84 85c-1-12-2-22-6-32" stroke="#7A5634" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <g className="pe-sway" style={{ transformOrigin: '78px 53px', animationDelay: '.7s' }}>
+        {['M78 53c-6-6-14-6-18 0', 'M78 53c6-5 14-4 18 2', 'M78 53c0-7 3-12 8-14', 'M78 53c-7 2-11 7-12 12'].map((d) => (
+          <path key={d} d={d} stroke="#4E8A26" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+        ))}
+      </g>
+      <rect x="58.5" y="15" width="3" height="70" fill="#7A4A22" /><rect x="23" y="48.5" width="74" height="3" fill="#7A4A22" />
+      <path d="M26 18l20 0-10 30z" fill="#fff" opacity=".18" />
+      <rect x="14" y="89" width="92" height="5" rx="2" fill="#8E5A2E" />
+      {/* shelf with a brass kindi, a jar of chips and a clay pot */}
+      <path d="M268 74l6 10M342 74l-6 10" stroke="#7E4A1F" strokeWidth="3" strokeLinecap="round" />
+      <rect x="258" y="68" width="94" height="6" rx="2" fill="url(#pe-wood)" />
+      <ellipse cx="305" cy="80" rx="46" ry="3" fill="#7A4A22" opacity=".12" />
+      <path d="M272 67c-9 0-11-6-9-11 2-6 7-8 9-8s7 2 9 8c2 5 0 11-9 11z" fill="url(#pe-brass)" />
+      <path d="M268 48h8l-1-5h-6z" fill="#C9972B" /><path d="M281 55l7-6" stroke="#C9972B" strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="295" y="45" width="22" height="23" rx="4" fill="#FFFDF4" opacity=".55" stroke="#D9C9A0" />
+      {[[301, 61], [310, 60], [305, 54], [312, 52], [300, 52]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="3.6" fill="#F0CA5C" stroke="#B07A1E" strokeWidth=".6" />)}
+      <rect x="294" y="41" width="24" height="5" rx="2" fill="#1F4D3A" />
+      <path d="M334 68c-8 0-10-5-9-10 1-4 4-6 9-6s8 2 9 6c1 5-1 10-9 10z" fill="url(#pe-terra)" /><rect x="329" y="49" width="10" height="4" rx="1.5" fill="#8E3B1C" />
+      {/* warm window light */}
+      <rect width="360" height="220" fill="url(#pe-light)" />
+    </>
+  );
+}
+
+function Counter() {
+  return (
+    <>
+      <rect y="147" width="360" height="6" fill="#3A2412" opacity=".08" />
+      <rect y="150" width="360" height="44" fill="url(#pe-counter)" />
+      <g stroke="#8E5428" strokeOpacity=".16" fill="none">
+        <path d="M0 160c80-3 150 3 240-1s90 2 120 0" /><path d="M0 176c70 2 160-4 250 0s80-2 110 0" /><path d="M30 187c60-2 120 2 200 0" />
+      </g>
+      <rect y="194" width="360" height="26" fill="url(#pe-counterFront)" />
+      <rect y="194" width="360" height="1.4" fill="#F3D3A2" opacity=".6" />
+    </>
+  );
+}
+
+/** A chip lying flat, seen from above at an angle. */
+function FlatChip({ r = 11, k = 0.6 }) {
+  return <g transform={`scale(1 ${k})`}><Chip r={r} /></g>;
+}
+function Shadow({ cx, cy, rx, ry = 5, o = 0.22 }) {
+  return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#3A1E0A" opacity={o} filter="url(#pe-soft)" />;
+}
+
 /* ---------- 2. Slicing ---------- */
-const TRAY_SLOTS = [[250, 160], [276, 160], [302, 160], [328, 160], [263, 180], [289, 180], [315, 180], [276, 142]];
+const TRAY_SLOTS = [[278, 170], [298, 168], [318, 170], [336, 172], [288, 180], [308, 180], [328, 181], [298, 172]];
+const KNIFE = 'M4 -4.5L37 -4.5Q44 -3 42 3L4 5Z';
+function Knife({ x, y, angle }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <path d={KNIFE} fill="url(#pe-steel2)" stroke="#7B8590" strokeWidth=".9" />
+      <path d="M6 -3.5H36" stroke="#fff" strokeWidth="1" opacity=".8" />
+      <rect x="-13" y="-3.6" width="18" height="7.2" rx="3" fill="#6B3A17" />
+      <circle cx="-8" cy="0" r="1" fill="#E8C77A" /><circle cx="-2" cy="0" r="1" fill="#E8C77A" />
+    </g>
+  );
+}
 
 export function SlicingScene({ reduce }) {
   return (
     <>
-      <ellipse cx="180" cy="200" rx="160" ry="10" fill="#7C2D12" opacity=".08" />
-      {/* cutting board */}
-      <rect x="22" y="128" width="200" height="50" rx="14" fill="#C98B4B" />
-      <rect x="22" y="128" width="200" height="44" rx="14" fill="#DDA463" />
-      <circle cx="40" cy="150" r="5" fill="#B87736" />
-      {/* banana fruit with opening peel */}
-      <path d="M52 144c26-22 78-24 108-6-28-6-76-2-104 16z" fill="#F7F1D4" stroke="#D8CF98" strokeWidth="2" />
-      <m.path d="M52 144c22-26 72-32 104-14-28-4-74 0-102 18z" fill="#6AAA30" stroke="#3F7E1E" strokeWidth="2"
-        style={{ transformBox: 'fill-box', transformOrigin: '0% 100%' }}
-        initial={reduce ? false : { rotate: 0 }} animate={{ rotate: -24 }} transition={{ duration: 0.9, ease: 'easeOut' }} />
-      <m.path d="M54 150c24 10 66 10 98-6-26 16-70 22-100 12z" fill="#5C9C2A" stroke="#386E1A" strokeWidth="2"
-        style={{ transformBox: 'fill-box', transformOrigin: '0% 0%' }}
-        initial={reduce ? false : { rotate: 0 }} animate={{ rotate: 18 }} transition={{ duration: 0.9, ease: 'easeOut', delay: 0.1 }} />
-      <path d="M46 146l-10 4" stroke="#3E5A18" strokeWidth="5" strokeLinecap="round" />
-      {/* knife */}
-      <m.g animate={reduce ? undefined : { y: [0, 18, 0] }} transition={{ duration: 0.75, repeat: Infinity, ease: 'easeInOut' }}>
-        <path d="M168 84l24 0 0 46c-10 4-20 2-24-4z" fill="url(#pe-blade)" stroke="#6B7280" strokeWidth="1.2" />
-        <rect x="170" y="56" width="20" height="30" rx="6" fill="#7C2D12" />
-        <circle cx="180" cy="66" r="2.2" fill="#FDE68A" /><circle cx="180" cy="77" r="2.2" fill="#FDE68A" />
-      </m.g>
-      {/* prep tray */}
-      <rect x="232" y="134" width="114" height="62" rx="10" fill="url(#pe-steel)" stroke="#AEB6C0" strokeWidth="2" />
-      {/* slices travel from the knife into the tray, one after another */}
+      <Kitchen />
+      <Counter />
+      <Shadow cx={62} cy={188} rx={30} />
+      <KunjuFlip a="slice-a" b="slice-b" cx={62} />
+      {/* chopping board */}
+      <Shadow cx={176} cy={188} rx={78} />
+      <rect x="100" y="164" width="152" height="22" rx="10" fill="url(#pe-woodSide)" />
+      <rect x="100" y="158" width="152" height="22" rx="10" fill="url(#pe-wood)" />
+      <path d="M112 166c40-2 90 2 128-1M116 173c36 1 80-2 120 1" stroke="#9A5E2A" strokeOpacity=".22" fill="none" />
+      <rect x="104" y="159.5" width="144" height="2" rx="1" fill="#FFE7BF" opacity=".55" />
+      {/* a peeled raw Nendran: green peel opened under pale flesh */}
+      <path d="M124 170c26 10 70 10 94-2l14 6c-6 4-18 6-26 4 10 4 4 6-6 4-30 2-60 0-76-12z" fill="#5C9C2A" stroke="#386E1A" strokeWidth="1.2" />
+      <path d="M126 168c20-12 66-14 92-4-24 8-64 12-92 4z" fill="url(#pe-flesh)" stroke="#D8CF98" strokeWidth="1.2" />
+      <path d="M140 163c20-5 46-6 66-2" stroke="#fff" strokeWidth="2" opacity=".6" fill="none" strokeLinecap="round" />
+      <ellipse cx="126" cy="167" rx="2.6" ry="4.4" fill="#FBF6E0" stroke="#D8CF98" strokeWidth=".9" />
+      <path d="M218 164l10-3" stroke="#3E5A18" strokeWidth="4" strokeLinecap="round" />
+      {/* knife: raised, then down through the banana */}
+      <g className="pe-flip-a"><Knife x={96.6} y={132.5} angle={14} /></g>
+      <g className="pe-flip-b"><Knife x={98.5} y={144} angle={34} /></g>
+      {/* steel tray */}
+      <Shadow cx={306} cy={188} rx={46} />
+      <rect x="262" y="162" width="88" height="25" rx="7" fill="#A9B1BB" />
+      <rect x="262" y="158" width="88" height="25" rx="7" fill="url(#pe-steel2)" stroke="#AEB6C0" />
+      <rect x="267" y="162" width="78" height="17" rx="5" fill="#E3E7EB" />
+      {/* slices spin off the knife into the tray */}
       {TRAY_SLOTS.map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y})`}>
           <m.g
-            initial={reduce ? false : { x: 180 - x, y: 136 - y, opacity: 0, scale: 0.4 }}
-            animate={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            transition={{ ...spring, delay: reduce ? 0 : 0.9 + i * 0.32 }}
+            initial={reduce ? false : { x: 128 - x, y: 164 - y, opacity: 0, scale: 0.4, rotate: -90 }}
+            animate={reduce ? { opacity: 1 } : { x: [128 - x, (128 - x) / 2, 0], y: [164 - y, -60 + (i % 3) * 8, 0], opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.8, delay: reduce ? 0 : 0.5 + i * 0.42, ease: 'easeOut' }}
           >
-            <Slice r={11} />
+            <g transform="scale(1 .62)"><Slice r={10} /></g>
           </m.g>
         </g>
       ))}
@@ -163,147 +281,224 @@ export function SlicingScene({ reduce }) {
 }
 
 /* ---------- 3. Frying ---------- */
-const PAN_SLOTS = [[130, 128], [160, 120], [192, 124], [222, 130], [146, 146], [178, 142], [210, 148], [240, 144], [118, 144]];
-const BUBBLES = [[124, 136], [150, 132], [176, 130], [204, 136], [232, 138], [140, 152], [196, 154], [222, 152], [168, 156], [252, 140], [110, 140]];
+const PAN_X = 222; const PAN_Y = 150;
+const PAN_SLOTS = [[180, 147], [206, 143], [234, 144], [260, 148], [192, 156], [220, 155], [248, 157], [276, 154], [166, 154]];
+const BUBBLES = [[170, 150], [196, 148], [224, 150], [252, 152], [280, 150], [184, 160], [212, 162], [240, 162], [266, 160], [160, 146], [290, 146]];
+const RIPPLES = [[186, 151], [236, 147], [262, 158], [206, 159], [280, 151]];
+const PLATE_EDGE = [142, 120];
+function Jhara({ hx, hy, tx, ty }) {
+  return (
+    <g>
+      <path d={`M${hx - 6} ${hy - 4} L${tx} ${ty}`} stroke="#8A939C" strokeWidth="3" strokeLinecap="round" />
+      <path d={`M${hx - 6} ${hy - 4} L${tx} ${ty}`} stroke="#E6EAEE" strokeWidth="1" strokeLinecap="round" />
+      <ellipse cx={tx + 8} cy={ty + 1} rx="13" ry="5" fill="url(#pe-steel2)" stroke="#7B8590" strokeWidth=".9" />
+      {[-6, -2, 2, 6, 10].map((d) => <circle key={d} cx={tx + 8 + d} cy={ty + 1 + (d % 4 === 0 ? -1 : 1)} r=".9" fill="#7B8590" />)}
+    </g>
+  );
+}
 
-export function FryingScene({ reduce }) {
+export function FryingScene({ reduce, phase = 'golden' }) {
+  const pouring = phase === 'pan';
   return (
     <>
-      {/* flames */}
+      <Kitchen />
+      <Counter />
+      {/* gas stove */}
+      <Shadow cx={PAN_X} cy={196} rx={96} />
+      <rect x="132" y="180" width="180" height="16" rx="5" fill="#2E3236" />
+      <rect x="132" y="180" width="180" height="3" rx="1.5" fill="#5A6068" />
+      {[150, 294].map((x) => <circle key={x} cx={x} cy="189" r="3.6" fill="#C9CED4" stroke="#7B8590" />)}
       <g className="pe-flames">
-        {[150, 180, 210].map((x, i) => (
-          <path key={x} className="pe-flame" style={{ animationDelay: `${i * 0.2}s` }} d={`M${x} 206c-8-6-8-16 0-26 8 10 8 20 0 26z`} fill="#F97316" />
+        {[196, 222, 248].map((x, i) => (
+          <path key={x} className="pe-flame" style={{ animationDelay: `${i * 0.2}s` }} d={`M${x} 184c-6-4-6-12 0-19 6 7 6 15 0 19z`} fill={i === 1 ? '#3B82F6' : '#F97316'} />
         ))}
       </g>
-      {/* steam */}
-      <g fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round">
-        {[140, 180, 220].map((x, i) => (
-          <path key={x} className="pe-steam" style={{ animationDelay: `${i * 0.6}s` }} d={`M${x} 92c-10-10 10-18 0-30`} />
-        ))}
-      </g>
-      {/* pan */}
-      <rect x="286" y="132" width="70" height="14" rx="7" fill="#3B2F2A" transform="rotate(-6 286 139)" />
-      <ellipse cx="180" cy="140" rx="122" ry="46" fill="#2F2A26" />
-      <ellipse cx="180" cy="136" rx="106" ry="34" fill="url(#pe-oil)" />
-      <ellipse cx="160" cy="126" rx="50" ry="8" fill="#fff" opacity=".18" />
-      {/* bubbles rising through the oil */}
-      {BUBBLES.map(([x, y], i) => (
-        <circle key={i} className="pe-bubble" style={{ animationDelay: `${(i * 0.37) % 1.8}s` }} cx={x} cy={y} r={2 + (i % 3)} fill="#FFF7D6" opacity=".8" />
+      {/* Kunju beside the stove */}
+      <Shadow cx={60} cy={188} rx={30} />
+      {pouring
+        ? <g className="pe-bob"><Kunju pose="plate" cx={60} /></g>
+        : <KunjuFlip a="stir-a" b="stir-b" cx={60} />}
+      {/* iron cheenachatti with loop handles */}
+      <path d="M128 150c-8 0-10 8-2 10M316 150c8 0 10 8 2 10" stroke="#231C19" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <path d={`M130 ${PAN_Y}C134 192 310 192 314 ${PAN_Y}Z`} fill="url(#pe-iron)" />
+      <ellipse cx={PAN_X} cy={PAN_Y} rx="92" ry="22" fill="#1E1815" />
+      <ellipse cx={PAN_X} cy={PAN_Y + 2} rx="82" ry="16" fill="url(#pe-oil2)" />
+      <ellipse cx={PAN_X - 26} cy={PAN_Y - 6} rx="34" ry="4" fill="#fff" opacity=".28" />
+      {/* sizzle: rings spread where the oil bubbles */}
+      {RIPPLES.map(([x, y], i) => (
+        <ellipse key={i} className="pe-ripple" style={{ animationDelay: `${i * 0.33}s` }} cx={x} cy={y} rx="9" ry="3" fill="none" stroke="#FFF4C8" strokeWidth="1.2" />
       ))}
-      {/* slices turn from pale to golden while frying */}
+      {BUBBLES.map(([x, y], i) => (
+        <circle key={i} className="pe-bubble" style={{ animationDelay: `${(i * 0.37) % 1.8}s` }} cx={x} cy={y} r={1.6 + (i % 3) * 0.8} fill="#FFF7D6" opacity=".85" />
+      ))}
+      {/* slices tumble off the plate, then turn from pale to golden */}
       {PAN_SLOTS.map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y})`}>
           <m.g
-            initial={reduce ? false : { y: -60, opacity: 0 }}
-            animate={reduce ? { opacity: 1 } : { y: [ -60, 0, -1.5, 0 ], opacity: 1 }}
-            transition={{ duration: 1.2, delay: reduce ? 0 : i * 0.15, times: [0, 0.55, 0.8, 1] }}
+            initial={reduce ? false : { x: PLATE_EDGE[0] - x, y: PLATE_EDGE[1] - y, opacity: 0, rotate: -120 }}
+            animate={reduce ? { opacity: 1 } : { x: [PLATE_EDGE[0] - x, (PLATE_EDGE[0] - x) * 0.4, 0], y: [PLATE_EDGE[1] - y, -26, 0], opacity: [0, 1, 1], rotate: 0 }}
+            transition={{ duration: 0.75, delay: reduce ? 0 : 0.2 + i * 0.17, ease: 'easeIn' }}
           >
-            <m.circle r="13" initial={reduce ? false : { fill: PALE }} animate={{ fill: [PALE, '#F5DA86', GOLD, DEEP] }}
-              transition={{ duration: reduce ? 0 : 9, delay: reduce ? 0 : 1 + i * 0.25, times: [0, 0.35, 0.75, 1] }} />
-            <circle r="8" fill="none" stroke="#9A5A0C" strokeOpacity=".18" strokeWidth="1.1" />
-            <SeedStar r={13} color="#7A4A0E" opacity=".4" />
+            <g transform="scale(1 .58)">
+              <m.ellipse rx="12" ry="11" stroke="#B07A1E" strokeOpacity=".35" strokeWidth="1" initial={reduce ? false : { fill: PALE }} animate={{ fill: [PALE, '#F5DA86', GOLD, '#E2A632'] }}
+                transition={{ duration: reduce ? 0 : 9, delay: reduce ? 0 : 1 + i * 0.25, times: [0, 0.35, 0.75, 1] }} />
+              <SeedStar r={12} color="#7A4A0E" opacity=".4" />
+            </g>
           </m.g>
         </g>
       ))}
+      {/* front lip of the pan */}
+      <path d={`M130 ${PAN_Y}C140 ${PAN_Y + 26} 304 ${PAN_Y + 26} 314 ${PAN_Y}`} fill="none" stroke="#4A403A" strokeWidth="2.4" />
+      <path d={`M150 ${PAN_Y + 14}C190 ${PAN_Y + 22} 250 ${PAN_Y + 22} 292 ${PAN_Y + 14}`} fill="none" stroke="#8A7A70" strokeWidth="1.2" opacity=".55" />
+      {/* steam */}
+      <g fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round">
+        {[188, 222, 256].map((x, i) => (
+          <path key={x} className="pe-steam" style={{ animationDelay: `${i * 0.6}s` }} d={`M${x} 118c-10-10 10-18 0-30`} />
+        ))}
+      </g>
+      {/* Kunju's tool: a steel plate of slices to tip in, then the long jhara to stir */}
+      {pouring ? (
+        <g style={{ transformBox: 'view-box' }}>
+          {!reduce && <animateTransform attributeName="transform" type="rotate" values="-4 95 114;10 95 114;-4 95 114" dur="2.4s" repeatCount="indefinite" />}
+          <ellipse cx="118" cy="115" rx="24" ry="5.5" fill="url(#pe-steel2)" stroke="#8A939C" transform="rotate(10 95 114)" style={{ transformBox: 'view-box' }} />
+        </g>
+      ) : (
+        <>
+          <g className="pe-flip-a"><Jhara hx={92.6} hy={118.4} tx={186} ty={148} /></g>
+          <g className="pe-flip-b"><Jhara hx={97.8} hy={124.2} tx={238} ty={147} /></g>
+        </>
+      )}
     </>
   );
 }
 
 /* ---------- 4. Draining & seasoning ---------- */
-const DRAIN_SLOTS = [[110, 112], [136, 108], [162, 110], [188, 108], [214, 112], [124, 124], [150, 122], [176, 124], [202, 122]];
+const DRAIN_SLOTS = [[118, 154], [140, 150], [162, 149], [184, 150], [206, 154], [128, 145], [152, 141], [176, 141], [198, 145], [164, 133], [142, 135], [186, 134]];
 const SPRINKLES = Array.from({ length: 22 }, (_, i) => ({
-  x: 238 + ((i * 7) % 18) - 9,
-  dx: -((i * 37) % 120) - 10,
+  x: 244 + ((i * 7) % 10) - 5,
+  dx: -((i * 37) % 70) - 6,
   color: ['#FFFFFF', '#F4EFE2', '#FFFFFF', '#E9E1CC'][i % 4],
   delay: (i * 0.13) % 1.6,
 }));
+function Shaker({ x, y, angle }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <rect x="-7.5" y="-15" width="15" height="25" rx="5" fill="#FFFFFF" stroke="#C9972B" strokeWidth="1.4" />
+      <rect x="-5" y="-12" width="3" height="18" rx="1.5" fill="#fff" opacity=".9" />
+      <rect x="-8.5" y="9" width="17" height="7" rx="2.5" fill="#1F4D3A" />
+      <text x="0" y="1" textAnchor="middle" fontSize="4.6" fontWeight="800" fill="#1F4D3A" fontFamily="system-ui, sans-serif" transform="rotate(-90)">SALT</text>
+    </g>
+  );
+}
 
 export function SeasoningScene({ reduce }) {
   return (
     <>
-      {/* draining tray on legs, with a drip pan below */}
-      <rect x="84" y="182" width="172" height="16" rx="8" fill="#D9DEE4" />
-      <path d="M96 140l-6 44M244 140l6 44" stroke="#9CA3AF" strokeWidth="4" strokeLinecap="round" />
-      <rect x="84" y="118" width="172" height="24" rx="10" fill="url(#pe-steel)" stroke="#AEB6C0" strokeWidth="2" />
-      <g stroke="#AEB6C0" strokeWidth="1.2">
-        {Array.from({ length: 15 }, (_, i) => <path key={i} d={`M${96 + i * 11} 122v16`} />)}
+      <Kitchen />
+      <Counter />
+      <Shadow cx={292} cy={188} rx={30} />
+      <KunjuFlip a="salt-a" b="salt-b" cx={292} />
+      {/* steel colander over a drip plate */}
+      <Shadow cx={162} cy={192} rx={84} />
+      <ellipse cx="162" cy="188" rx="74" ry="8" fill="url(#pe-steel2)" stroke="#AEB6C0" />
+      <path d="M80 156C84 196 240 196 244 156Z" fill="url(#pe-steel2)" stroke="#9AA3AD" />
+      <g fill="#8A939C" opacity=".7">
+        {Array.from({ length: 24 }, (_, i) => <circle key={i} cx={100 + (i % 12) * 11.5} cy={168 + Math.floor(i / 12) * 9 + ((i % 2) * 2)} r="1.3" />)}
       </g>
+      <ellipse cx="162" cy="156" rx="82" ry="16" fill="#C6CDD4" />
+      <ellipse cx="162" cy="157" rx="76" ry="13" fill="#9EA7B1" />
       {/* oil dripping away */}
-      {[110, 140, 168, 196, 226].map((x, i) => (
-        <path key={x} className="pe-drip" style={{ animationDelay: `${i * 0.45}s` }} d={`M${x} 146c-3 5-3 8 0 9 3-1 3-4 0-9z`} fill="#E0A23A" />
+      {[124, 150, 176, 202].map((x, i) => (
+        <path key={x} className="pe-drip-short" style={{ animationDelay: `${i * 0.45}s` }} d={`M${x} 184c-2 3-2 5 0 6 2-1 2-3 0-6z`} fill="#E0A23A" />
       ))}
-      {/* fried chips land on the tray */}
+      {/* fried chips bounce into the colander */}
       {DRAIN_SLOTS.map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y})`}>
           <m.g initial={reduce ? false : { y: -110, opacity: 0, rotate: -40 }} animate={{ y: 0, opacity: 1, rotate: 0 }}
-            transition={{ ...spring, delay: reduce ? 0 : i * 0.12 }}>
-            <Chip r={13} />
+            transition={{ type: 'spring', stiffness: 220, damping: 11, delay: reduce ? 0 : i * 0.1 }}>
+            <FlatChip r={12} k={0.7} />
           </m.g>
         </g>
       ))}
-      {/* seasoning shaker */}
-      <m.g style={{ transformBox: 'fill-box', transformOrigin: '50% 0%' }}
-        animate={reduce ? undefined : { rotate: [-10, 12, -10] }} initial={{ rotate: 0 }}
-        transition={{ duration: 0.6, repeat: Infinity, ease: 'easeInOut' }}>
-        <g transform="translate(250 30)">
-          <rect x="-14" y="0" width="28" height="40" rx="8" fill="#FFFFFF" stroke="#C9972B" strokeWidth="2" />
-          <rect x="-16" y="36" width="32" height="12" rx="4" fill="#1F4D3A" />
-          <circle cx="-6" cy="44" r="1.6" fill="#FDE68A" /><circle cx="0" cy="44" r="1.6" fill="#FDE68A" /><circle cx="6" cy="44" r="1.6" fill="#FDE68A" />
-          <text x="0" y="24" textAnchor="middle" fontSize="8" fontWeight="800" fill="#1F4D3A" fontFamily="system-ui, sans-serif">SALT</text>
-        </g>
-      </m.g>
-      {/* seasoning particles */}
+      <path d="M86 158C96 168 228 168 238 158" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.6" />
+      {/* Kunju shakes the salt over the chips */}
+      <g className="pe-flip-a"><Shaker x={256.2} y={108.8} angle={35} /></g>
+      <g className="pe-flip-b"><Shaker x={251.7} y={115.2} angle={58} /></g>
       {SPRINKLES.map((p, i) => (
-        <circle key={i} className="pe-sprinkle" cx={p.x} cy="74" r="1.9" fill={p.color} stroke="#C9B98A" strokeWidth=".5"
-          style={{ animationDelay: `${p.delay}s`, '--dx': `${p.dx}px` }} />
+        <circle key={i} className="pe-sprinkle" cx={p.x} cy="126" r="1.7" fill={p.color} stroke="#C9B98A" strokeWidth=".5"
+          style={{ animationDelay: `${p.delay}s`, '--dx': `${p.dx}px`, '--dy': '26px' }} />
       ))}
     </>
   );
 }
 
 /* ---------- 5. Packing ---------- */
-const PACK_X = 286; const PACK_Y = 122;
+const PACK_X = 292; const PACK_Y = 110;
 const PACK_DROPS = [-18, 6, -6, 16, -12, 10, 0, -2];
+const BOWL = [82, 150];
 
 export function PackingScene({ weight, price, reduce }) {
-  const chipsDone = reduce ? 0 : 0.4 + PACK_DROPS.length * 0.22;
+  const chipsDone = reduce ? 0 : 0.4 + PACK_DROPS.length * 0.22 + 0.6;
   return (
     <>
-      <ellipse cx="180" cy="204" rx="150" ry="8" fill="#7C2D12" opacity=".08" />
-      {/* banana leaf under the bowl */}
-      <path d="M18 186c40-26 120-30 176-6-50 14-128 18-176 6z" fill="#3F7E1E" />
-      <path d="M24 185c50-10 110-12 164-5" stroke="#8CC152" strokeWidth="1.4" fill="none" opacity=".7" />
-      {/* bowl of salted chips */}
-      <path d="M30 150c0 30 34 46 76 46s76-16 76-46z" fill="#A8502A" />
-      <path d="M40 158c10 22 36 32 66 32" stroke="#fff" strokeOpacity=".14" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <ellipse cx="106" cy="150" rx="76" ry="14" fill="#6B2A12" />
-      {[[72, 146], [96, 141], [122, 143], [146, 147], [84, 134], [110, 131], [134, 135], [100, 122]].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}><Chip r={12} /></g>
+      <Kitchen />
+      <Counter />
+      {/* banana leaf and a terracotta bowl of salted chips */}
+      <path d="M6 190c40-22 120-26 170-4-46 12-124 16-170 4z" fill="url(#pe-leaf)" />
+      <path d="M12 189c50-9 110-10 158-4" stroke="#B9E07A" strokeWidth="1.2" fill="none" opacity=".8" />
+      <Shadow cx={82} cy={190} rx={58} />
+      <path d="M22 160C24 198 140 198 142 160Z" fill="url(#pe-terra)" />
+      <path d="M32 170c8 16 30 22 50 22" stroke="#fff" strokeOpacity=".2" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <ellipse cx="82" cy="160" rx="60" ry="12" fill="#8E3B1C" />
+      <ellipse cx="82" cy="161" rx="54" ry="9" fill="#5E2410" />
+      {[[52, 158], [74, 155], [98, 156], [118, 159], [62, 150], [86, 147], [108, 150], [78, 140], [96, 142]].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}><FlatChip r={12} k={0.72} /></g>
       ))}
-      {/* chips arc from the bowl and drop in through the open top, behind the packet front */}
+      {/* Kunju watches, then gives a thumbs-up once it is sealed */}
+      <Shadow cx={176} cy={188} rx={28} />
+      <g className="pe-bob">
+        <m.g initial={reduce ? false : { opacity: 1 }} animate={{ opacity: reduce ? 0 : 0 }} transition={{ delay: chipsDone + 0.3, duration: 0.01 }}>
+          <Kunju pose="pack-watch" cx={176} />
+        </m.g>
+        <m.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : chipsDone + 0.3, duration: 0.01 }}>
+          <Kunju pose="pack-done" cx={176} />
+        </m.g>
+      </g>
+      {/* chips arc over Kunju and drop in through the open top, behind the packet front */}
       {PACK_DROPS.map((dx, i) => (
         <g key={i} transform={`translate(${PACK_X + dx} ${PACK_Y - 40})`}>
           <m.g
-            initial={reduce ? false : { x: 106 - PACK_X - dx, y: 130 - PACK_Y + 40, opacity: 0 }}
-            animate={reduce ? { opacity: 0 } : { x: [106 - PACK_X - dx, (106 - PACK_X - dx) / 2, 0], y: [130 - PACK_Y + 40, -78 - (i % 3) * 8, 26], opacity: [0, 1, 1] }}
-            transition={{ duration: 1, delay: reduce ? 0 : 0.3 + i * 0.22, ease: 'easeOut' }}
+            initial={reduce ? false : { x: BOWL[0] - PACK_X - dx, y: BOWL[1] - PACK_Y + 40, opacity: 0 }}
+            animate={reduce ? { opacity: 0 } : { x: [BOWL[0] - PACK_X - dx, (BOWL[0] - PACK_X - dx) / 2, 0], y: [BOWL[1] - PACK_Y + 40, -54 - (i % 3) * 6, 26], opacity: [0, 1, 1], rotate: [0, 200, 360] }}
+            transition={{ duration: 1.05, delay: reduce ? 0 : 0.3 + i * 0.22, ease: 'easeOut' }}
           >
-            <Chip r={11} />
+            <Chip r={10} />
           </m.g>
         </g>
       ))}
+      <Shadow cx={PACK_X} cy={190} rx={52} />
       <g transform={`translate(${PACK_X} ${PACK_Y})`}>
-        <BrandedPacket weight={weight} price={price} tag={false} />
-        {/* heat-seal flash along the top crimp */}
-        <m.rect x="-48" y="-79" width="96" height="14" rx="3" fill="#FFF3C4"
-          initial={reduce ? false : { opacity: 0, scaleX: 0 }} animate={reduce ? { opacity: 0 } : { opacity: [0, 0.9, 0], scaleX: [0, 1, 1] }}
-          style={{ transformBox: 'fill-box', transformOrigin: '0% 50%' }}
-          transition={{ duration: 0.9, delay: chipsDone, ease: 'easeInOut' }} />
+        <m.g style={{ transformOrigin: '50% 100%' }}
+          initial={false} animate={reduce ? undefined : { scaleY: [1, 1, 0.94, 1.04, 1], scaleX: [1, 1, 1.04, 0.98, 1] }}
+          transition={{ duration: 0.7, delay: chipsDone, times: [0, 0.01, 0.35, 0.7, 1] }}>
+          <BrandedPacket weight={weight} price={price} tag={false} />
+          {/* heat-seal flash along the top crimp */}
+          <m.rect x="-48" y="-79" width="96" height="14" rx="3" fill="#FFF3C4"
+            initial={reduce ? false : { opacity: 0, scaleX: 0 }} animate={reduce ? { opacity: 0 } : { opacity: [0, 0.95, 0], scaleX: [0, 1, 1] }}
+            style={{ transformBox: 'fill-box', transformOrigin: '0% 50%' }}
+            transition={{ duration: 0.9, delay: chipsDone - 0.5, ease: 'easeInOut' }} />
+        </m.g>
       </g>
+      {/* sparkle once sealed */}
+      <m.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: chipsDone + 0.2 }}>
+        {[[244, 34], [346, 46], [350, 120]].map(([x, y], i) => (
+          <path key={i} className="pe-twinkle" style={{ animationDelay: `${i * 0.3}s` }} d={`M${x} ${y - 7}q1.5 5.5 7 7q-5.5 1.5 -7 7q-1.5 -5.5 -7 -7q5.5 -1.5 7 -7z`} fill="#F2C14E" />
+        ))}
+      </m.g>
       {/* price tag pops in once sealed */}
-      <m.g initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: chipsDone + 0.7, duration: 0.4 }}>
-        <g transform={`translate(${PACK_X} 210)`}>
-          <rect x="-34" y="-8" width="68" height="16" rx="8" fill="#1F4D3A" />
+      <m.g initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: chipsDone + 0.6, duration: 0.4 }}>
+        <g transform={`translate(${PACK_X} 207)`}>
+          <rect x="-34" y="-8" width="68" height="16" rx="8" fill="#1F4D3A" stroke="#C9972B" />
           <text x="0" y="3.4" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FBF7EC" fontFamily="system-ui, sans-serif">{`${weight} · ${price}`}</text>
         </g>
       </m.g>

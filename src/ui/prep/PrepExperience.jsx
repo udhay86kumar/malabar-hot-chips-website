@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { LazyMotion, domAnimation, m, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import { deriveStage, STAGES } from './stage';
 import {
-  Defs, ConfirmedScene, SlicingScene, FryingScene, SeasoningScene, PackingScene, ReadyScene, WaitingScene, StoppedScene,
+  usePreloadKunju, Defs, ConfirmedScene, SlicingScene, FryingScene, SeasoningScene, PackingScene, ReadyScene, WaitingScene, StoppedScene,
 } from './scenes';
 
 const COPY = {
@@ -52,6 +52,7 @@ function Timeline({ index, mode }) {
  * the backend reports a change; the stage is derived from those props only.
  */
 export default function PrepExperience({ item, orderCode }) {
+  usePreloadKunju();
   const reduce = useReducedMotion();
   const [now, setNow] = useState(() => Date.now());
   const rootRef = useRef(null);

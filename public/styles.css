@@ -374,6 +374,13 @@ details[open] summary .chev { transform: rotate(90deg); }
 .pe-twinkle { transform-origin: 50% 50%; animation: pe-twinkle 1.6s ease-in-out infinite; }
 .pe-glow { transform-origin: 50% 50%; animation: pe-glow 2.6s ease-in-out infinite; }
 .pe-scene svg .pe-hourglass { animation: pe-hourglass 3s ease-in-out infinite; transform-origin: 0 0; transform-box: view-box; }
+/* kitchen scenes: Kunju and his tool swap between two frames, all in step */
+.pe-flip-a { animation: pe-flip-a .8s steps(1, end) infinite; }
+.pe-flip-b { opacity: 0; animation: pe-flip-b .8s steps(1, end) infinite; }
+.pe-bob { animation: pe-bob 2.4s ease-in-out infinite; }
+.pe-sway { animation: pe-sway 4s ease-in-out infinite; transform-box: view-box !important; }
+.pe-ripple { transform-origin: 50% 50%; opacity: 0; animation: pe-ripple 1.6s ease-out infinite; }
+.pe-drip-short { opacity: 0; animation: pe-drip-short 1.4s ease-in infinite; }
 .pe[data-visible="false"] * { animation-play-state: paused !important; }
 
 @keyframes pe-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(234, 88, 12, .18); } 50% { box-shadow: 0 0 0 9px rgba(234, 88, 12, .04); } }
@@ -381,7 +388,13 @@ details[open] summary .chev { transform: rotate(90deg); }
 @keyframes pe-steam { 0% { opacity: 0; transform: translateY(10px) scaleX(.8); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26px) scaleX(1.25); } }
 @keyframes pe-bubble { 0% { transform: translateY(0) scale(.6); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(-14px) scale(1.2); opacity: 0; } }
 @keyframes pe-drip { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px); } }
-@keyframes pe-sprinkle { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0px), 62px); } }
+@keyframes pe-sprinkle { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 62px)); } }
+@keyframes pe-flip-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes pe-flip-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes pe-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.8px); } }
+@keyframes pe-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes pe-ripple { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes pe-drip-short { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(8px); } }
 @keyframes pe-twinkle { 0%, 100% { transform: scale(.55) rotate(0); opacity: .4; } 50% { transform: scale(1.1) rotate(25deg); opacity: 1; } }
 @keyframes pe-glow { 0%, 100% { transform: scale(.94); opacity: .45; } 50% { transform: scale(1.06); opacity: .75; } }
 @keyframes pe-hourglass { 0%, 40% { transform: translate(180px, 112px) rotate(0); } 50%, 90% { transform: translate(180px, 112px) rotate(180deg); } 100% { transform: translate(180px, 112px) rotate(180deg); } }
@@ -396,6 +409,8 @@ details[open] summary .chev { transform: rotate(90deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pe-steam, .pe-drip, .pe-sprinkle { opacity: .7 !important; }
+  .pe-flip-a, .pe-flip-b, .pe-bob, .pe-sway, .pe-ripple { animation: none !important; }
+  .pe-flip-b { opacity: 0 !important; }
   .pe-step.current .pe-dot { animation: none; }
 }
 

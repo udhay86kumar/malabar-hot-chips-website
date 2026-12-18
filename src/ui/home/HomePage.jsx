@@ -8,7 +8,7 @@ import {
 import {
   Icon, ChipPiece, LeafPiece, ChilliPiece, MurukkuPiece, PeanutPiece, StepChoose, StepChooseType, StepDeliver,
 } from './art';
-import { Defs, SlicingScene, FryingScene, SeasoningScene, PackingScene } from '../prep/scenes';
+import { Defs, SlicingScene, FryingScene, SeasoningScene, PackingScene, usePreloadKunju } from '../prep/scenes';
 
 const rupees = (paise) => {
   const r = Number(paise) / 100;
@@ -295,12 +295,13 @@ function Products({ products, productsError, onRetry, cart, onAdd, category, set
 /* ---------- 4. freshly prepared experience ---------- */
 function FreshScene({ stage, reduce, price }) {
   if (stage === 'slice') return <SlicingScene reduce={reduce} />;
-  if (stage === 'pan' || stage === 'golden') return <FryingScene reduce={reduce} />;
+  if (stage === 'pan' || stage === 'golden') return <FryingScene reduce={reduce} phase={stage} />;
   if (stage === 'season') return <SeasoningScene reduce={reduce} />;
   return <PackingScene weight="100 g" price={price} reduce={reduce} />;
 }
 
 function FreshExperience({ reduce, bananaProduct, onAdd }) {
+  usePreloadKunju();
   const ref = useRef(null);
   const inView = useInView(ref, { amount: 0.35 });
   const [index, setIndex] = useState(0);
