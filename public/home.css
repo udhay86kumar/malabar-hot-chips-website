@@ -163,6 +163,7 @@
 .hm-fresh-grid { display: grid; grid-template-columns: .9fr 1.3fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .hm-fresh-grid[data-visible="false"] * { animation-play-state: paused !important; }
 .hm-fresh-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+@media (min-width: 861px) { .hm-fresh-steps { align-self: start; margin-top: 5.2rem; } }
 .hm-fresh-steps button { position: relative; overflow: hidden; width: 100%; display: flex; gap: 1rem; align-items: flex-start; text-align: left; font: inherit; color: inherit; background: transparent; border: 0; border-radius: 18px; padding: 1rem 1.1rem; cursor: pointer; transition: background .25s, box-shadow .25s; }
 .hm-fresh-steps button:hover { background: rgba(255, 255, 255, .7); }
 .hm-fresh-steps button.is-on { background: #fff; box-shadow: var(--hm-shadow); }

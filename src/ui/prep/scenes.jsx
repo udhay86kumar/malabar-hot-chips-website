@@ -15,7 +15,7 @@ export function Defs() {
   return (
     <defs>
       <radialGradient id="pe-chip" cx="40%" cy="35%" r="70%">
-        <stop offset="0" stopColor="#FDE68A" /><stop offset=".6" stopColor={GOLD} /><stop offset="1" stopColor="#C98314" />
+        <stop offset="0" stopColor="#FCEBAA" /><stop offset=".6" stopColor="#F0CA5C" /><stop offset="1" stopColor="#D4A03A" />
       </radialGradient>
       <linearGradient id="pe-pack" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#F59E0B" /><stop offset=".55" stopColor="#EA580C" /><stop offset="1" stopColor="#C2410C" />
@@ -34,50 +34,59 @@ export function Defs() {
   );
 }
 
-/** A fried chip (golden disc with a ridge ring). */
+/* Seed star in the middle of a Nendran slice: a ring of tiny seeds around a soft centre. */
+const SEEDS = Array.from({ length: 6 }, (_, i) => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)]);
+function SeedStar({ r, color, opacity }) {
+  return (
+    <g opacity={opacity}>
+      <circle r={r * 0.12} fill={color} />
+      {SEEDS.map(([c, n], i) => <circle key={i} cx={c * r * 0.26} cy={n * r * 0.26} r={r * 0.055} fill={color} />)}
+    </g>
+  );
+}
+
+/** A fried banana chip: slightly oval golden slice with a rim and the seed star. */
 function Chip({ r = 12, fill = 'url(#pe-chip)' }) {
   return (
     <g>
-      <circle r={r} fill={fill} />
-      <circle r={r * 0.62} fill="none" stroke="#9A5A0C" strokeOpacity=".28" strokeWidth="1.4" />
-      <circle cx={-r * 0.3} cy={-r * 0.25} r={r * 0.08} fill="#9A5A0C" opacity=".35" />
+      <ellipse rx={r} ry={r * 0.92} fill={fill} stroke="#B07A1E" strokeOpacity=".55" strokeWidth="1.1" />
+      <ellipse rx={r * 0.72} ry={r * 0.66} fill="none" stroke="#9A5A0C" strokeOpacity=".16" strokeWidth="1" />
+      <SeedStar r={r} color="#7A4A0E" opacity=".45" />
+      <ellipse cx={-r * 0.38} cy={-r * 0.4} rx={r * 0.28} ry={r * 0.12} fill="#fff" opacity=".35" transform={`rotate(-30 ${-r * 0.38} ${-r * 0.4})`} />
     </g>
   );
 }
 
-/** A raw banana slice (cream disc with seed dots). */
+/** A raw Nendran slice: pale cream disc with a faint green-edged rim and seed star. */
 function Slice({ r = 11 }) {
   return (
     <g>
-      <circle r={r} fill="#FFF6D2" stroke="#EAD58A" strokeWidth="1.5" />
-      <circle r={r * 0.18} fill="#C9B26A" opacity=".55" />
-      <circle cx={r * 0.35} cy={-r * 0.2} r={r * 0.07} fill="#8A7A3A" opacity=".5" />
-      <circle cx={-r * 0.3} cy={-r * 0.25} r={r * 0.07} fill="#8A7A3A" opacity=".5" />
-      <circle cx={0} cy={r * 0.38} r={r * 0.07} fill="#8A7A3A" opacity=".5" />
+      <circle r={r} fill="#F7F1D4" stroke="#C9D08A" strokeWidth="1.6" />
+      <circle r={r * 0.7} fill="#FBF6E0" />
+      <SeedStar r={r} color="#8A7A3A" opacity=".55" />
     </g>
   );
 }
 
-/** Branded, sealed Fresh Banana Chips packet with a window and label. Origin = centre. */
-export function BrandedPacket({ weight, price, muted = false }) {
+/**
+ * The real Malabar Hot Chips packet artwork (origin = centre, about 112×157).
+ * The printed "NET WT" badge is covered with the weight actually ordered, and a price tag sits below.
+ */
+const PACKET_ART = '/story/packet-classic.png';
+export function BrandedPacket({ weight, price, muted = false, tag = true }) {
   return (
     <g style={muted ? { filter: 'grayscale(1)', opacity: 0.55 } : undefined}>
-      <path d="M-46 -70 l8 -8 8 8 8 -8 8 8 8 -8 8 8 8 -8 8 8 8 -8 8 8 8 -8 8 8 v12 h-92z" fill="#9A3412" />
-      <path d="M-46 -58 h92 c5 45 5 100 -4 138 h-84 c-9 -38 -9 -93 -4 -138z" fill="url(#pe-pack)" />
-      <path d="M-32 -50 c-3 40 -2 85 4 118" stroke="#fff" strokeOpacity=".22" strokeWidth="6" strokeLinecap="round" fill="none" />
-      <rect x="-38" y="-48" width="76" height="20" rx="10" fill="#FFF7E0" />
-      <text x="0" y="-34.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#9A3412" fontFamily="system-ui, sans-serif" textLength="64" lengthAdjust="spacingAndGlyphs">FRESH BANANA</text>
-      <circle cx="0" cy="8" r="30" fill="#FFF7E0" />
-      <g clipPath="url(#pe-window)">
-        <rect x="-30" y="-22" width="60" height="60" fill="#FDE68A" />
-        <g transform="translate(-10 0)"><Chip r={13} /></g>
-        <g transform="translate(11 -4)"><Chip r={12} /></g>
-        <g transform="translate(-2 18)"><Chip r={12} /></g>
-        <g transform="translate(16 18)"><Chip r={10} /></g>
-      </g>
-      <text x="0" y="56" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFF7E0" fontFamily="system-ui, sans-serif">CHIPS</text>
-      <rect x="-30" y="62" width="60" height="16" rx="8" fill="#7C2D12" opacity=".9" />
-      <text x="0" y="73.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FFF7E0" fontFamily="system-ui, sans-serif">{`${weight} · ${price}`}</text>
+      <ellipse cx="0" cy="80" rx="50" ry="5" fill="#7C2D12" opacity=".12" />
+      <image href={PACKET_ART} x="-56" y="-78" width="112" height="157" preserveAspectRatio="xMidYMid meet" />
+      <circle cx="-38.6" cy="47.3" r="7.6" fill="#FBF7EC" stroke="#C9972B" strokeWidth="1.1" />
+      <text x="-38.6" y="45.6" textAnchor="middle" fontSize="2.6" fontWeight="800" letterSpacing=".2" fill="#2A241C" fontFamily="system-ui, sans-serif">NET WT</text>
+      <text x="-38.6" y="50.6" textAnchor="middle" fontSize="4.4" fontWeight="800" fill="#2A241C" fontFamily="Georgia, serif">{weight}</text>
+      {tag && price ? (
+        <g transform="translate(0 92)">
+          <rect x="-34" y="-8" width="68" height="16" rx="8" fill="#1F4D3A" />
+          <text x="0" y="3.4" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FBF7EC" fontFamily="system-ui, sans-serif">{`${weight} · ${price}`}</text>
+        </g>
+      ) : null}
     </g>
   );
 }
@@ -121,14 +130,14 @@ export function SlicingScene({ reduce }) {
       <rect x="22" y="128" width="200" height="44" rx="14" fill="#DDA463" />
       <circle cx="40" cy="150" r="5" fill="#B87736" />
       {/* banana fruit with opening peel */}
-      <path d="M52 144c26-22 78-24 108-6-28-6-76-2-104 16z" fill="#FFF3C4" stroke="#EAD58A" strokeWidth="2" />
-      <m.path d="M52 144c22-26 72-32 104-14-28-4-74 0-102 18z" fill="#F7D046" stroke="#D9A81E" strokeWidth="2"
+      <path d="M52 144c26-22 78-24 108-6-28-6-76-2-104 16z" fill="#F7F1D4" stroke="#D8CF98" strokeWidth="2" />
+      <m.path d="M52 144c22-26 72-32 104-14-28-4-74 0-102 18z" fill="#6AAA30" stroke="#3F7E1E" strokeWidth="2"
         style={{ transformBox: 'fill-box', transformOrigin: '0% 100%' }}
         initial={reduce ? false : { rotate: 0 }} animate={{ rotate: -24 }} transition={{ duration: 0.9, ease: 'easeOut' }} />
-      <m.path d="M54 150c24 10 66 10 98-6-26 16-70 22-100 12z" fill="#EFC23A" stroke="#D9A81E" strokeWidth="2"
+      <m.path d="M54 150c24 10 66 10 98-6-26 16-70 22-100 12z" fill="#5C9C2A" stroke="#386E1A" strokeWidth="2"
         style={{ transformBox: 'fill-box', transformOrigin: '0% 0%' }}
         initial={reduce ? false : { rotate: 0 }} animate={{ rotate: 18 }} transition={{ duration: 0.9, ease: 'easeOut', delay: 0.1 }} />
-      <path d="M46 146l-10 4" stroke="#7C5A12" strokeWidth="5" strokeLinecap="round" />
+      <path d="M46 146l-10 4" stroke="#3E5A18" strokeWidth="5" strokeLinecap="round" />
       {/* knife */}
       <m.g animate={reduce ? undefined : { y: [0, 18, 0] }} transition={{ duration: 0.75, repeat: Infinity, ease: 'easeInOut' }}>
         <path d="M168 84l24 0 0 46c-10 4-20 2-24-4z" fill="url(#pe-blade)" stroke="#6B7280" strokeWidth="1.2" />
@@ -191,7 +200,8 @@ export function FryingScene({ reduce }) {
           >
             <m.circle r="13" initial={reduce ? false : { fill: PALE }} animate={{ fill: [PALE, '#F5DA86', GOLD, DEEP] }}
               transition={{ duration: reduce ? 0 : 9, delay: reduce ? 0 : 1 + i * 0.25, times: [0, 0.35, 0.75, 1] }} />
-            <circle r="8" fill="none" stroke="#9A5A0C" strokeOpacity=".22" strokeWidth="1.3" />
+            <circle r="8" fill="none" stroke="#9A5A0C" strokeOpacity=".18" strokeWidth="1.1" />
+            <SeedStar r={13} color="#7A4A0E" opacity=".4" />
           </m.g>
         </g>
       ))}
@@ -204,7 +214,7 @@ const DRAIN_SLOTS = [[110, 112], [136, 108], [162, 110], [188, 108], [214, 112],
 const SPRINKLES = Array.from({ length: 22 }, (_, i) => ({
   x: 238 + ((i * 7) % 18) - 9,
   dx: -((i * 37) % 120) - 10,
-  color: ['#DC2626', '#B45309', '#F97316', '#7C2D12'][i % 4],
+  color: ['#FFFFFF', '#F4EFE2', '#FFFFFF', '#E9E1CC'][i % 4],
   delay: (i * 0.13) % 1.6,
 }));
 
@@ -236,15 +246,15 @@ export function SeasoningScene({ reduce }) {
         animate={reduce ? undefined : { rotate: [-10, 12, -10] }} initial={{ rotate: 0 }}
         transition={{ duration: 0.6, repeat: Infinity, ease: 'easeInOut' }}>
         <g transform="translate(250 30)">
-          <rect x="-14" y="0" width="28" height="40" rx="8" fill="#FFF7E0" stroke="#EAB308" strokeWidth="2" />
-          <rect x="-16" y="36" width="32" height="12" rx="4" fill="#B45309" />
+          <rect x="-14" y="0" width="28" height="40" rx="8" fill="#FFFFFF" stroke="#C9972B" strokeWidth="2" />
+          <rect x="-16" y="36" width="32" height="12" rx="4" fill="#1F4D3A" />
           <circle cx="-6" cy="44" r="1.6" fill="#FDE68A" /><circle cx="0" cy="44" r="1.6" fill="#FDE68A" /><circle cx="6" cy="44" r="1.6" fill="#FDE68A" />
-          <text x="0" y="24" textAnchor="middle" fontSize="8" fontWeight="800" fill="#B45309" fontFamily="system-ui, sans-serif">MASALA</text>
+          <text x="0" y="24" textAnchor="middle" fontSize="8" fontWeight="800" fill="#1F4D3A" fontFamily="system-ui, sans-serif">SALT</text>
         </g>
       </m.g>
       {/* seasoning particles */}
       {SPRINKLES.map((p, i) => (
-        <circle key={i} className="pe-sprinkle" cx={p.x} cy="74" r="1.8" fill={p.color}
+        <circle key={i} className="pe-sprinkle" cx={p.x} cy="74" r="1.9" fill={p.color} stroke="#C9B98A" strokeWidth=".5"
           style={{ animationDelay: `${p.delay}s`, '--dx': `${p.dx}px` }} />
       ))}
     </>
@@ -252,45 +262,50 @@ export function SeasoningScene({ reduce }) {
 }
 
 /* ---------- 5. Packing ---------- */
-const PACK_SLOTS = [[252, 160], [276, 164], [300, 160], [262, 140], [288, 142], [274, 120], [298, 124], [256, 118]];
+const PACK_X = 286; const PACK_Y = 122;
+const PACK_DROPS = [-18, 6, -6, 16, -12, 10, 0, -2];
 
 export function PackingScene({ weight, price, reduce }) {
-  const chipsDone = reduce ? 0 : 0.4 + PACK_SLOTS.length * 0.22;
+  const chipsDone = reduce ? 0 : 0.4 + PACK_DROPS.length * 0.22;
   return (
     <>
       <ellipse cx="180" cy="204" rx="150" ry="8" fill="#7C2D12" opacity=".08" />
-      {/* bowl of seasoned chips */}
-      <path d="M30 150c0 30 34 46 76 46s76-16 76-46z" fill="#B4532A" />
-      <ellipse cx="106" cy="150" rx="76" ry="14" fill="#5B1F0B" />
-      {[[80, 144], [104, 140], [128, 144], [92, 134], [116, 132]].map(([x, y], i) => (
+      {/* banana leaf under the bowl */}
+      <path d="M18 186c40-26 120-30 176-6-50 14-128 18-176 6z" fill="#3F7E1E" />
+      <path d="M24 185c50-10 110-12 164-5" stroke="#8CC152" strokeWidth="1.4" fill="none" opacity=".7" />
+      {/* bowl of salted chips */}
+      <path d="M30 150c0 30 34 46 76 46s76-16 76-46z" fill="#A8502A" />
+      <path d="M40 158c10 22 36 32 66 32" stroke="#fff" strokeOpacity=".14" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <ellipse cx="106" cy="150" rx="76" ry="14" fill="#6B2A12" />
+      {[[72, 146], [96, 141], [122, 143], [146, 147], [84, 134], [110, 131], [134, 135], [100, 122]].map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y})`}><Chip r={12} /></g>
       ))}
-      {/* transparent packet */}
-      <path d="M232 40h92c6 50 6 112-4 160h-84c-10-48-10-110-4-160z" fill="rgba(255,250,235,.55)" stroke="#E8B04A" strokeWidth="2.5" />
-      <path d="M244 52c-4 40-3 90 4 136" stroke="#fff" strokeOpacity=".7" strokeWidth="5" strokeLinecap="round" fill="none" />
-      {/* chips arc from the bowl into the packet */}
-      {PACK_SLOTS.map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
+      {/* chips arc from the bowl and drop in through the open top, behind the packet front */}
+      {PACK_DROPS.map((dx, i) => (
+        <g key={i} transform={`translate(${PACK_X + dx} ${PACK_Y - 40})`}>
           <m.g
-            initial={reduce ? false : { x: 106 - x, y: 140 - y, opacity: 0 }}
-            animate={reduce ? { opacity: 1 } : { x: [106 - x, (106 - x) / 2, 0], y: [140 - y, -70 - (i % 3) * 10, 0], opacity: [0, 1, 1] }}
-            transition={{ duration: 0.9, delay: reduce ? 0 : 0.3 + i * 0.22, ease: 'easeOut' }}
+            initial={reduce ? false : { x: 106 - PACK_X - dx, y: 130 - PACK_Y + 40, opacity: 0 }}
+            animate={reduce ? { opacity: 0 } : { x: [106 - PACK_X - dx, (106 - PACK_X - dx) / 2, 0], y: [130 - PACK_Y + 40, -78 - (i % 3) * 8, 26], opacity: [0, 1, 1] }}
+            transition={{ duration: 1, delay: reduce ? 0 : 0.3 + i * 0.22, ease: 'easeOut' }}
           >
-            <Chip r={12} />
+            <Chip r={11} />
           </m.g>
         </g>
       ))}
-      {/* seal strip closes the packet */}
-      <m.rect x="228" y="30" width="100" height="16" rx="4" fill="#EA580C"
-        style={{ transformBox: 'fill-box', transformOrigin: '0% 50%' }}
-        initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, delay: chipsDone, ease: 'easeInOut' }} />
-      <m.path d="M228 30l6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 6 6 6 -6 6 6v4h-100z" fill="#C2410C"
-        initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: chipsDone + 0.5 }} />
-      {/* label */}
+      <g transform={`translate(${PACK_X} ${PACK_Y})`}>
+        <BrandedPacket weight={weight} price={price} tag={false} />
+        {/* heat-seal flash along the top crimp */}
+        <m.rect x="-48" y="-79" width="96" height="14" rx="3" fill="#FFF3C4"
+          initial={reduce ? false : { opacity: 0, scaleX: 0 }} animate={reduce ? { opacity: 0 } : { opacity: [0, 0.9, 0], scaleX: [0, 1, 1] }}
+          style={{ transformBox: 'fill-box', transformOrigin: '0% 50%' }}
+          transition={{ duration: 0.9, delay: chipsDone, ease: 'easeInOut' }} />
+      </g>
+      {/* price tag pops in once sealed */}
       <m.g initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: chipsDone + 0.7, duration: 0.4 }}>
-        <rect x="238" y="72" width="80" height="34" rx="8" fill="#FFF7E0" stroke="#EAB308" />
-        <text x="278" y="86" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#9A3412" fontFamily="system-ui, sans-serif">Fresh Banana Chips</text>
-        <text x="278" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fill="#7C2D12" fontFamily="system-ui, sans-serif">{`${weight} · ${price}`}</text>
+        <g transform={`translate(${PACK_X} 210)`}>
+          <rect x="-34" y="-8" width="68" height="16" rx="8" fill="#1F4D3A" />
+          <text x="0" y="3.4" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FBF7EC" fontFamily="system-ui, sans-serif">{`${weight} · ${price}`}</text>
+        </g>
       </m.g>
     </>
   );
