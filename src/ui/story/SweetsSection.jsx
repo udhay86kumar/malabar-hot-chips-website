@@ -3,14 +3,15 @@ import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 /*
  * "Something sweet": the sweet counter, after "Pick your crunch". Three sweets, each on a brass plate
- * that floats gently over its card. Hover or tap a plate: it lifts and a few gold sparkles rise.
+ * that floats gently over its card. A sweet with photo: true uses its photo (shot on the section's maroon,
+ * edges faded into the page); the others use the drawn SVG. Hover or tap a plate: it lifts and a few gold sparkles rise.
  * None of them is in the shop yet, so each card says "Coming soon", with no price and no order button.
  */
 
 const SWEETS = [
-  { key: 'palkova', name: 'Palkova', tamil: 'பால்கோவா', note: 'Milk sweet', text: 'Milk slow-cooked with sugar until soft, rich and fudgy.', colour: '#9E6B34' },
-  { key: 'badusha', name: 'Badusha', tamil: 'பாதுஷா', note: 'Flaky & glazed', text: 'Flaky, layered rounds fried golden and glazed in sugar syrup.', colour: '#B86A1E' },
-  { key: 'jamun', name: 'Gulab Jamun', tamil: 'குலாப் ஜாமூன்', note: 'Soaked in syrup', text: 'Soft, dark milk dumplings soaked in warm sugar syrup.', colour: '#7A3014' },
+  { key: 'palkova', name: 'Palkova', tamil: 'பால்கோவா', note: 'Milk sweet', text: 'Milk slow-cooked with sugar until soft, rich and fudgy.', colour: '#9E6B34', photo: true },
+  { key: 'badusha', name: 'Badusha', tamil: 'பாதுஷா', note: 'Flaky & glazed', text: 'Flaky, layered rounds fried golden and glazed in sugar syrup.', colour: '#B86A1E', photo: true },
+  { key: 'jamun', name: 'Gulab Jamun', tamil: 'குலாப் ஜாமூன்', note: 'Soaked in syrup', text: 'Soft, dark milk dumplings soaked in warm sugar syrup.', colour: '#7A3014', photo: true },
 ];
 
 const SPARKS = [[-70, -60], [-30, -92], [16, -80], [58, -66], [84, -30]];
@@ -29,7 +30,7 @@ function SweetCard({ s, i }) {
   const sparkle = () => setPop((n) => n + 1);
   return (
     <m.li
-      className="sw-item"
+      className={`sw-item${s.photo ? ' has-photo' : ''}`}
       style={{ '--sw': s.colour }}
       initial={reduce ? false : { opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -39,13 +40,15 @@ function SweetCard({ s, i }) {
       <div className="sw-artzone">
         <button
           type="button"
-          className="sw-art"
+          className={`sw-art${s.photo ? ' photo' : ''}`}
           aria-label={`${s.name}: make it sparkle`}
           onPointerEnter={(e) => e.pointerType === 'mouse' && sparkle()}
           onClick={sparkle}
         >
           <span className="sw-bob" style={{ animationDelay: `${-i * 0.9}s` }}>
-            <img src={`/story/sweet-${s.key}.svg`} width="400" height="200" alt="" loading="lazy" decoding="async" />
+            {s.photo
+              ? <img src={`/story/sweet-${s.key}.webp`} width="1200" height="670" alt="" loading="lazy" decoding="async" />
+              : <img src={`/story/sweet-${s.key}.svg`} width="400" height="200" alt="" loading="lazy" decoding="async" />}
           </span>
           {!reduce && (
             <AnimatePresence>
