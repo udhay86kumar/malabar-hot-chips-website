@@ -25,8 +25,8 @@ const FLAVOURS = {
     tones: ['#F8E08C', '#F3D372', '#EBC257'], winBg: '#E9C764' },
   onion: { name: 'Onion', title: 'Onion Chips', tamil: 'வெங்காய சிப்ஸ்', field: '#6E2A57', fieldDark: '#4E1C3D', speck: ['#7A2F63', '#4F8A2E'], note: 'Savoury onion seasoning', note2: '',
     tones: ['#F4D46E', '#EEC458', '#E3AE3E'], winBg: '#D9A23A' },
-  buttercurd: { name: 'Butter Curd', title: 'Butter Curd Chips', tamil: 'வெண்ணெய் தயிர் சிப்ஸ்', field: '#2F6680', fieldDark: '#1F4A5E', speck: ['#FFFFFF', '#5E9A3A'], note: 'Creamy curd seasoning', note2: '',
-    tones: ['#FAEDC0', '#F5E2A6', '#EFD48C'], winBg: '#EBD79A' },
+  bittergourd: { name: 'Bitter Gourd', title: 'Bitter Gourd Chips', tamil: 'பாகற்காய் சிப்ஸ்', field: '#4E7A1F', fieldDark: '#35561A', speck: null, rings: true, note: 'Crisp pavakka rings', note2: '',
+    tones: ['#E6C266', '#D8B055', '#C99E44'], winBg: '#B89A48' },
 };
 
 const zigTop = () => { let d = ''; for (let x = 36; x < 364; x += 12) d += ` L${x + 6} 19 L${x + 12} 26`; return d; };
@@ -78,6 +78,11 @@ function windowChips(f) {
     const sp = [].concat(f.speck || []);
     if (sp.length) for (let k = 0; k < 4; k++) specks += `<circle cx="${((k - 1.5) * r * 0.32).toFixed(1)}" cy="${(((k * 37 + i) % 7) - 3) * r * 0.08}" r="1.4" fill="${sp[(k + i) % sp.length]}" opacity=".85"/>`;
     if (f.ridges) for (let k = -2; k <= 2; k++) specks += `<path d="M${(k * r * 0.3 - r * 0.15).toFixed(1)} ${(-r * 0.75).toFixed(1)} q${(r * 0.15).toFixed(1)} ${(r * 0.75).toFixed(1)} 0 ${(r * 1.5).toFixed(1)}" fill="none" stroke="#C99A3A" stroke-opacity=".55" stroke-width="1.2"/>`;
+    if (f.rings) {
+      const bumps = 14; let d = '';
+      for (let k = 0; k <= bumps; k++) { const a = (k / bumps) * Math.PI * 2, rr = r * (k % 2 ? 0.9 : 1); d += `${k ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)} `; }
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(1 ${sq.toFixed(2)})"><path d="${d}Z" fill="${fill}" stroke="#5E6A1C" stroke-width="2.2" stroke-linejoin="round"/><circle r="${(r * 0.72).toFixed(1)}" fill="none" stroke="#6E7E26" stroke-opacity=".55" stroke-width="2"/><ellipse rx="${(r * 0.34).toFixed(1)}" ry="${(r * 0.3).toFixed(1)}" fill="#5A4416" opacity=".75"/><circle cx="${(r * 0.12).toFixed(1)}" cy="${(-r * 0.05).toFixed(1)}" r="${(r * 0.1).toFixed(1)}" fill="#E8D08A" opacity=".8"/><path d="M${(-r * 0.6).toFixed(1)} ${(-r * 0.4).toFixed(1)} q${(r * 0.35).toFixed(1)} ${(-r * 0.3).toFixed(1)} ${(r * 0.8).toFixed(1)} -0" stroke="#fff" stroke-opacity=".3" stroke-width="2" fill="none"/></g>`;
+    }
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(1 ${sq.toFixed(2)})"><ellipse rx="${r.toFixed(1)}" ry="${(r * 0.9).toFixed(1)}" fill="${fill}" stroke="${f.glaze ? '#5E3512' : '#B07E22'}" stroke-width="1.6"/><ellipse rx="${(r * 0.55).toFixed(1)}" ry="${(r * 0.48).toFixed(1)}" fill="none" stroke="#9A6A16" stroke-opacity=".3" stroke-width="1.3"/><path d="M${(-r * 0.6).toFixed(1)} ${(-r * 0.35).toFixed(1)} q${(r * 0.4).toFixed(1)} ${(-r * 0.3).toFixed(1)} ${(r * 0.9).toFixed(1)} 0" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>${specks}</g>`;
   }).join('');
 }

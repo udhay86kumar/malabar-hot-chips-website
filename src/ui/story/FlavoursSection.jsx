@@ -3,7 +3,7 @@ import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useSound } from './soundContext';
 
 /*
- * Section 4, "Pick your crunch": the seven packs (four banana flavours, then potato, onion and butter curd) float above their cards. On desktop the
+ * Section 4, "Pick your crunch": the seven packs (four banana flavours, then potato, onion and bitter gourd) float above their cards. On desktop the
  * first two cards slide in from the left and the last two from the right; on phones (two columns)
  * the left column comes from the left and the right column from the right. Each pack drops onto its
  * card, then bobs gently. Hover or tap a pack: it lifts and a few chips pop out (with a crunch when
@@ -22,7 +22,7 @@ const FLAVOURS = [
   // beyond banana: pack size and price to come from the shop, so no size tag yet
   { key: 'potato', name: 'Potato Chips', note: 'Thin-sliced, extra crisp', text: 'Thin potato slices, fried golden and crisp.', heat: 0, colour: '#B8651B', size: null, chip: '#F6DA7E' },
   { key: 'onion', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57', size: null },
-  { key: 'buttercurd', name: 'Butter Curd Chips', note: 'Creamy curd seasoning', text: 'A cool, creamy butter-curd seasoning on every chip.', heat: 0, colour: '#2F6680', size: null, chip: '#F5E2A6' },
+  { key: 'bittergourd', name: 'Bitter Gourd Chips', note: 'Crisp pavakka rings', text: 'Thin bitter gourd rings, fried until crisp.', heat: 0, colour: '#4E7A1F', size: null, chip: '#B28B36' },
 ];
 const SKU = 'FRESH-BANANA-100';
 const rupees = (paise) => `₹${Number.isInteger(paise / 100) ? paise / 100 : (paise / 100).toFixed(2)}`;
@@ -150,7 +150,7 @@ export default function FlavoursSection() {
       <div className="fl-head">
         <p className="st-eyebrow">Seven ways to crunch</p>
         <h2 id="fl-title">Pick your crunch</h2>
-        <p>Classic Salted banana chips are ready to order today. More banana flavours, plus potato, onion and butter curd chips, are on the way.</p>
+        <p>Classic Salted banana chips are ready to order today. More banana flavours, plus potato, onion and bitter gourd chips, are on the way.</p>
       </div>
       <ul className="fl-grid">
         {FLAVOURS.map((f, i) => {
