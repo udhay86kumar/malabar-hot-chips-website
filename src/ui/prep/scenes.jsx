@@ -44,6 +44,7 @@ export function Defs() {
       <linearGradient id="pe-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7DBA3E" /><stop offset=".5" stopColor="#3F8A2A" /><stop offset="1" stopColor="#2A6418" /></linearGradient>
       <radialGradient id="pe-brass" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#FBE29A" /><stop offset=".55" stopColor="#D6A23A" /><stop offset="1" stopColor="#8E6418" /></radialGradient>
       <radialGradient id="pe-flesh" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#FFFBEA" /><stop offset="1" stopColor="#EADFB0" /></radialGradient>
+      <radialGradient id="pe-limb" cx="38%" cy="32%" r="70%"><stop offset="0" stopColor="#D2EE8E" /><stop offset=".55" stopColor="#7DBA3E" /><stop offset="1" stopColor="#3C7420" /></radialGradient>
       <filter id="pe-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3" /></filter>
     </defs>
   );
@@ -137,7 +138,7 @@ export function ConfirmedScene({ weight, price, reduce }) {
 /* Kunju poses are images from brand/mascot/generate.js (viewBox -200 -210 600 420) drawn at 0.32 scale,
  * standing on the counter with his sandals at y≈186. Hand position in the scene: (cx + .32·kx, 131.2 + .32·ky). */
 const KUNJU = (pose) => `/img/kunju/cook-${pose}.svg`;
-export const KUNJU_POSES = ['slice-a', 'slice-b', 'plate', 'stir-a', 'stir-b', 'salt-a', 'salt-b', 'pack-watch', 'pack-done'];
+export const KUNJU_POSES = ['slice-body', 'plate', 'stir-body', 'salt-body', 'pack-watch', 'pack-done'];
 /** Warm the browser cache so pose swaps never flash. */
 export function usePreloadKunju() {
   React.useEffect(() => { KUNJU_POSES.forEach((p) => { const i = new Image(); i.src = KUNJU(p); }); }, []);
@@ -145,14 +146,54 @@ export function usePreloadKunju() {
 function Kunju({ pose, cx, className }) {
   return <image className={className} href={KUNJU(pose)} x={cx - 64} y="64" width="192" height="134.4" />;
 }
-/** Two poses that alternate (chop, stir, shake), in step with the tool frames drawn in the scene. */
-function KunjuFlip({ a, b, cx }) {
+/* ----- smooth working arm: drawn here and animated with SMIL so the path, hand and tool stay in lockstep ----- */
+const SHOULDER = { R: [66, -12], L: [-66, -12] };
+const toScene = (cx, [hx, hy]) => [cx + 0.32 * hx, 131.2 + 0.32 * hy];
+const f1 = (n) => +n.toFixed(1);
+const evenTimes = (n) => Array.from({ length: n }, (_, i) => f1(i / (n - 1) * 1000) / 1000);
+/** A looping SMIL animation; `linear` for even circular motion, otherwise eased in and out between keyframes. */
+function Loop({ attr, values, dur, times, linear, type }) {
+  const n = values.length;
+  const common = {
+    attributeName: attr, values: values.join(';'), dur: `${dur}s`, repeatCount: 'indefinite',
+    keyTimes: (times || evenTimes(n)).join(';'),
+    calcMode: linear ? 'linear' : 'spline',
+    ...(linear ? {} : { keySplines: Array(n - 1).fill('.45 0 .55 1').join(';') }),
+  };
+  return type ? <animateTransform type={type} {...common} /> : <animate {...common} />;
+}
+/** A path whose shape is animated through `ds` (all with the same commands). */
+function MovingPath({ ds, motion, reduce, ...props }) {
+  return <path d={ds[0]} {...props}>{!reduce && <Loop attr="d" values={ds} {...motion} />}</path>;
+}
+/** Kunju's arm (in his own coordinates) from shoulder to a moving fist, matching the generated character art. */
+function MovingArm({ side, cx, hands, bend, motion, reduce }) {
+  const [sx, sy] = SHOULDER[side];
+  const ds = hands.map(([hx, hy]) => `M${sx} ${sy} Q${f1((sx + hx) / 2 + bend)} ${f1((sy + hy) / 2)} ${hx} ${hy}`);
+  const stroke = { fill: 'none', strokeLinecap: 'round' };
   return (
-    <g className="pe-bob">
-      <Kunju pose={a} cx={cx} className="pe-flip-a" />
-      <Kunju pose={b} cx={cx} className="pe-flip-b" />
+    <g transform={`translate(${cx} 131.2) scale(.32)`} style={{ transformBox: 'view-box' }}>
+      <MovingPath ds={ds} motion={motion} reduce={reduce} {...stroke} stroke="#4A8A24" strokeWidth="20" />
+      <MovingPath ds={ds} motion={motion} reduce={reduce} {...stroke} stroke="#6AAA30" strokeWidth="16" />
+      <MovingPath ds={ds} motion={motion} reduce={reduce} {...stroke} stroke="#3F7E1E" strokeWidth="5" opacity=".45" transform="translate(2.5 2.5)" />
+      <MovingPath ds={ds} motion={motion} reduce={reduce} {...stroke} stroke="#D6F09A" strokeWidth="5" opacity=".75" transform="translate(-3 -3)" />
+      <g transform={`translate(${hands[0][0]} ${hands[0][1]})`}>
+        {!reduce && <Loop attr="transform" type="translate" values={hands.map((h) => h.join(' '))} {...motion} />}
+        <ellipse rx="17" ry="16" fill="url(#pe-limb)" stroke="#4A8A24" strokeWidth="1.5" />
+        <ellipse cx="-5" cy="-7" rx="6" ry="3.6" fill="#F6FFDC" opacity=".75" />
+        <path d="M-9 -4h18M-9 4h18" stroke="#4A8A24" strokeWidth="2" strokeLinecap="round" />
+      </g>
     </g>
   );
+}
+/** Points of a tool shape, rotated by `angle` degrees and moved to the hand, as path data. */
+function placed(cmds, [x, y], angle) {
+  const a = angle * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+  return cmds.map(([cmd, ...pts]) => {
+    const out = [];
+    for (let i = 0; i < pts.length; i += 2) out.push(f1(x + pts[i] * c - pts[i + 1] * sn), f1(y + pts[i] * sn + pts[i + 1] * c));
+    return cmd + out.join(' ');
+  }).join(' ');
 }
 
 function Kitchen() {
@@ -225,15 +266,21 @@ function Shadow({ cx, cy, rx, ry = 5, o = 0.22 }) {
 
 /* ---------- 2. Slicing ---------- */
 const TRAY_SLOTS = [[278, 170], [298, 168], [318, 170], [336, 172], [288, 180], [308, 180], [328, 181], [298, 172]];
-const KNIFE = 'M4 -4.5L37 -4.5Q44 -3 42 3L4 5Z';
-function Knife({ x, y, angle }) {
+const BLADE = [['M', 4, -4.5], ['L', 37, -4.5], ['Q', 44, -3, 42, 3], ['L', 4, 5], ['Z']];
+const SPINE = [['M', 6, -3.4], ['L', 36, -3.4]];
+const HANDLE = [['M', -13, -3.6], ['L', 5, -3.6], ['L', 5, 3.6], ['L', -13, 3.6], ['Z']];
+const CHOP = { hands: [[108, 4], [114, 40], [108, 4]], angles: [14, 34, 14], motion: { dur: 0.9, times: [0, 0.38, 1] } };
+function ChoppingArm({ cx, reduce }) {
+  const pos = CHOP.hands.map((h) => toScene(cx, h));
+  const shape = (cmds) => pos.map((p, i) => placed(cmds, p, CHOP.angles[i]));
+  const mp = { motion: CHOP.motion, reduce };
   return (
-    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
-      <path d={KNIFE} fill="url(#pe-steel2)" stroke="#7B8590" strokeWidth=".9" />
-      <path d="M6 -3.5H36" stroke="#fff" strokeWidth="1" opacity=".8" />
-      <rect x="-13" y="-3.6" width="18" height="7.2" rx="3" fill="#6B3A17" />
-      <circle cx="-8" cy="0" r="1" fill="#E8C77A" /><circle cx="-2" cy="0" r="1" fill="#E8C77A" />
-    </g>
+    <>
+      <MovingArm side="R" cx={cx} hands={CHOP.hands} bend={22} {...mp} />
+      <MovingPath ds={shape(BLADE)} {...mp} fill="url(#pe-steel2)" stroke="#7B8590" strokeWidth=".9" />
+      <MovingPath ds={shape(SPINE)} {...mp} stroke="#fff" strokeWidth="1" opacity=".8" />
+      <MovingPath ds={shape(HANDLE)} {...mp} fill="#6B3A17" strokeLinejoin="round" stroke="#5A2E10" strokeWidth=".8" />
+    </>
   );
 }
 
@@ -243,7 +290,7 @@ export function SlicingScene({ reduce }) {
       <Kitchen />
       <Counter />
       <Shadow cx={62} cy={188} rx={30} />
-      <KunjuFlip a="slice-a" b="slice-b" cx={62} />
+      <Kunju pose="slice-body" cx={62} />
       {/* chopping board */}
       <Shadow cx={176} cy={188} rx={78} />
       <rect x="100" y="164" width="152" height="22" rx="10" fill="url(#pe-woodSide)" />
@@ -256,9 +303,8 @@ export function SlicingScene({ reduce }) {
       <path d="M140 163c20-5 46-6 66-2" stroke="#fff" strokeWidth="2" opacity=".6" fill="none" strokeLinecap="round" />
       <ellipse cx="126" cy="167" rx="2.6" ry="4.4" fill="#FBF6E0" stroke="#D8CF98" strokeWidth=".9" />
       <path d="M218 164l10-3" stroke="#3E5A18" strokeWidth="4" strokeLinecap="round" />
-      {/* knife: raised, then down through the banana */}
-      <g className="pe-flip-a"><Knife x={96.6} y={132.5} angle={14} /></g>
-      <g className="pe-flip-b"><Knife x={98.5} y={144} angle={34} /></g>
+      {/* Kunju's arm brings the knife down through the banana and back up */}
+      <ChoppingArm cx={62} reduce={reduce} />
       {/* steel tray */}
       <Shadow cx={306} cy={188} rx={46} />
       <rect x="262" y="162" width="88" height="25" rx="7" fill="#A9B1BB" />
@@ -286,14 +332,25 @@ const PAN_SLOTS = [[180, 147], [206, 143], [234, 144], [260, 148], [192, 156], [
 const BUBBLES = [[170, 150], [196, 148], [224, 150], [252, 152], [280, 150], [184, 160], [212, 162], [240, 162], [266, 160], [160, 146], [290, 146]];
 const RIPPLES = [[186, 151], [236, 147], [262, 158], [206, 159], [280, 151]];
 const PLATE_EDGE = [142, 120];
-function Jhara({ hx, hy, tx, ty }) {
+const STIR_N = 12;
+const STIR = Array.from({ length: STIR_N + 1 }, (_, i) => (i % STIR_N) / STIR_N * Math.PI * 2);
+function StirringArm({ cx, reduce }) {
+  const hands = STIR.map((t) => [f1(110 + 12 * Math.cos(t)), f1(-30 + 8 * Math.sin(t))]);
+  const heads = STIR.map((t) => [f1(PAN_X - 4 + 34 * Math.cos(t)), f1(PAN_Y - 1 + 5 * Math.sin(t))]);
+  const grips = hands.map((h) => toScene(cx, h).map((v, i) => f1(v - (i ? 4 : 6))));
+  const motion = { dur: 2.2, linear: true };
+  const mp = { motion, reduce };
+  const handle = grips.map((g, i) => `M${g[0]} ${g[1]} L${heads[i][0]} ${heads[i][1]}`);
+  const head = heads.map(([x, y]) => `M${f1(x - 5)} ${y} A13 5 0 1 0 ${f1(x + 21)} ${y} A13 5 0 1 0 ${f1(x - 5)} ${y}`);
+  const holes = heads.map(([x, y]) => `M${f1(x + 1)} ${y} L${f1(x + 15)} ${y}`);
   return (
-    <g>
-      <path d={`M${hx - 6} ${hy - 4} L${tx} ${ty}`} stroke="#8A939C" strokeWidth="3" strokeLinecap="round" />
-      <path d={`M${hx - 6} ${hy - 4} L${tx} ${ty}`} stroke="#E6EAEE" strokeWidth="1" strokeLinecap="round" />
-      <ellipse cx={tx + 8} cy={ty + 1} rx="13" ry="5" fill="url(#pe-steel2)" stroke="#7B8590" strokeWidth=".9" />
-      {[-6, -2, 2, 6, 10].map((d) => <circle key={d} cx={tx + 8 + d} cy={ty + 1 + (d % 4 === 0 ? -1 : 1)} r=".9" fill="#7B8590" />)}
-    </g>
+    <>
+      <MovingPath ds={handle} {...mp} stroke="#8A939C" strokeWidth="3" strokeLinecap="round" />
+      <MovingPath ds={handle} {...mp} stroke="#E6EAEE" strokeWidth="1" strokeLinecap="round" />
+      <MovingPath ds={head} {...mp} fill="url(#pe-steel2)" stroke="#7B8590" strokeWidth=".9" />
+      <MovingPath ds={holes} {...mp} stroke="#7B8590" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="0.1 3.4" />
+      <MovingArm side="R" cx={cx} hands={hands} bend={24} {...mp} />
+    </>
   );
 }
 
@@ -317,7 +374,7 @@ export function FryingScene({ reduce, phase = 'golden' }) {
       <Shadow cx={60} cy={188} rx={30} />
       {pouring
         ? <g className="pe-bob"><Kunju pose="plate" cx={60} /></g>
-        : <KunjuFlip a="stir-a" b="stir-b" cx={60} />}
+        : <Kunju pose="stir-body" cx={60} />}
       {/* iron cheenachatti with loop handles */}
       <path d="M128 150c-8 0-10 8-2 10M316 150c8 0 10 8 2 10" stroke="#231C19" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path d={`M130 ${PAN_Y}C134 192 310 192 314 ${PAN_Y}Z`} fill="url(#pe-iron)" />
@@ -363,10 +420,7 @@ export function FryingScene({ reduce, phase = 'golden' }) {
           <ellipse cx="118" cy="115" rx="24" ry="5.5" fill="url(#pe-steel2)" stroke="#8A939C" transform="rotate(10 95 114)" style={{ transformBox: 'view-box' }} />
         </g>
       ) : (
-        <>
-          <g className="pe-flip-a"><Jhara hx={92.6} hy={118.4} tx={186} ty={148} /></g>
-          <g className="pe-flip-b"><Jhara hx={97.8} hy={124.2} tx={238} ty={147} /></g>
-        </>
+        <StirringArm cx={60} reduce={reduce} />
       )}
     </>
   );
@@ -380,14 +434,21 @@ const SPRINKLES = Array.from({ length: 22 }, (_, i) => ({
   color: ['#FFFFFF', '#F4EFE2', '#FFFFFF', '#E9E1CC'][i % 4],
   delay: (i * 0.13) % 1.6,
 }));
-function Shaker({ x, y, angle }) {
+const SHAKER_BODY = [['M', -7.5, -15], ['L', 7.5, -15], ['L', 7.5, 10], ['L', -7.5, 10], ['Z']];
+const SHAKER_SHINE = [['M', -3.5, -12], ['L', -3.5, 6]];
+const SHAKER_CAP = [['M', -8.5, 9], ['L', 8.5, 9], ['L', 8.5, 16], ['L', -8.5, 16], ['Z']];
+const SHAKE = { hands: [[-112, -70], [-124, -50], [-112, -70]], angles: [30, 62, 30], motion: { dur: 0.55, times: [0, 0.5, 1] } };
+function ShakingArm({ cx, reduce }) {
+  const pos = SHAKE.hands.map((h) => toScene(cx, h));
+  const shape = (cmds) => pos.map((p, i) => placed(cmds, p, SHAKE.angles[i]));
+  const mp = { motion: SHAKE.motion, reduce };
   return (
-    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
-      <rect x="-7.5" y="-15" width="15" height="25" rx="5" fill="#FFFFFF" stroke="#C9972B" strokeWidth="1.4" />
-      <rect x="-5" y="-12" width="3" height="18" rx="1.5" fill="#fff" opacity=".9" />
-      <rect x="-8.5" y="9" width="17" height="7" rx="2.5" fill="#1F4D3A" />
-      <text x="0" y="1" textAnchor="middle" fontSize="4.6" fontWeight="800" fill="#1F4D3A" fontFamily="system-ui, sans-serif" transform="rotate(-90)">SALT</text>
-    </g>
+    <>
+      <MovingPath ds={shape(SHAKER_BODY)} {...mp} fill="#FFFFFF" stroke="#C9972B" strokeWidth="1.4" strokeLinejoin="round" />
+      <MovingPath ds={shape(SHAKER_SHINE)} {...mp} stroke="#EDE6D3" strokeWidth="2.4" strokeLinecap="round" />
+      <MovingPath ds={shape(SHAKER_CAP)} {...mp} fill="#1F4D3A" strokeLinejoin="round" stroke="#1F4D3A" strokeWidth="1.5" />
+      <MovingArm side="L" cx={cx} hands={SHAKE.hands} bend={-30} {...mp} />
+    </>
   );
 }
 
@@ -397,7 +458,7 @@ export function SeasoningScene({ reduce }) {
       <Kitchen />
       <Counter />
       <Shadow cx={292} cy={188} rx={30} />
-      <KunjuFlip a="salt-a" b="salt-b" cx={292} />
+      <Kunju pose="salt-body" cx={292} />
       {/* steel colander over a drip plate */}
       <Shadow cx={162} cy={192} rx={84} />
       <ellipse cx="162" cy="188" rx="74" ry="8" fill="url(#pe-steel2)" stroke="#AEB6C0" />
@@ -422,8 +483,7 @@ export function SeasoningScene({ reduce }) {
       ))}
       <path d="M86 158C96 168 228 168 238 158" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.6" />
       {/* Kunju shakes the salt over the chips */}
-      <g className="pe-flip-a"><Shaker x={256.2} y={108.8} angle={35} /></g>
-      <g className="pe-flip-b"><Shaker x={251.7} y={115.2} angle={58} /></g>
+      <ShakingArm cx={292} reduce={reduce} />
       {SPRINKLES.map((p, i) => (
         <circle key={i} className="pe-sprinkle" cx={p.x} cy="126" r="1.7" fill={p.color} stroke="#C9B98A" strokeWidth=".5"
           style={{ animationDelay: `${p.delay}s`, '--dx': `${p.dx}px`, '--dy': '26px' }} />

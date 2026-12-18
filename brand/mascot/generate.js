@@ -120,8 +120,8 @@ function kunju(o = {}) {
   const shL = [-w + 4, -12], shR = [w - 4, -12];
   const a = Object.assign({ L: [-w - 20, 44, -14], R: [w + 20, 44, 14] }, o.arms);
   const armsBack = o.back;
-  const armL = arm(shL[0], shL[1], a.L[0], a.L[1], a.L[2], a.L[3], false);
-  const armR = arm(shR[0], shR[1], a.R[0], a.R[1], a.R[2], a.R[3], false);
+  const armL = a.L ? arm(shL[0], shL[1], a.L[0], a.L[1], a.L[2], a.L[3], false) : '';
+  const armR = a.R ? arm(shR[0], shR[1], a.R[0], a.R[1], a.R[2], a.R[3], false) : '';
   const hideFarArm = Math.abs(t) > 0.8;
   const farArm = t > 0 ? armL : armR, nearArm = t > 0 ? armR : armL;
   return `<g>` +
@@ -207,13 +207,11 @@ const COOK = '/home/user/malabar-hot-chips-website/public/img/kunju/';
 fs.mkdirSync(COOK, { recursive: true });
 const focus = { mouth: 'smile', brows: 'determined' };
 const cookPoses = {
-  'slice-a': kunju({ e: focus, arms: { R: [108, 4, 22, 'fist'], L: [-86, 30, -14] } }),
-  'slice-b': kunju({ e: focus, arms: { R: [114, 40, 18, 'fist'], L: [-86, 30, -14] } }),
+  // working arm left off: the site draws it and moves it smoothly (src/ui/prep/scenes.jsx)
+  'slice-body': kunju({ e: focus, arms: { R: null, L: [-86, 30, -14] } }),
   'plate': kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [108, -56, 26, 'fist'], L: [-86, 30, -14] } }),
-  'stir-a': kunju({ e: focus, arms: { R: [102, -40, 26, 'fist'], L: [-86, 30, -14] } }),
-  'stir-b': kunju({ e: { mouth: 'grin', brows: 'determined' }, arms: { R: [118, -22, 24, 'fist'], L: [-86, 30, -14] } }),
-  'salt-a': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { L: [-112, -70, -30, 'fist'], R: [90, 40, 14] } }),
-  'salt-b': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { L: [-126, -50, -28, 'fist'], R: [90, 40, 14] } }),
+  'stir-body': kunju({ e: { mouth: 'grin', brows: 'determined' }, arms: { R: null, L: [-86, 30, -14] } }),
+  'salt-body': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { L: null, R: [90, 40, 14] } }),
   'pack-watch': kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [58, -40, 30, 'fist'], L: [-58, -40, -30, 'fist'] } }),
   'pack-done': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { R: [92, -40, 26, 'thumb'], L: [-86, 30, -14] } }),
 };

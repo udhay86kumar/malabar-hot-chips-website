@@ -374,9 +374,7 @@ details[open] summary .chev { transform: rotate(90deg); }
 .pe-twinkle { transform-origin: 50% 50%; animation: pe-twinkle 1.6s ease-in-out infinite; }
 .pe-glow { transform-origin: 50% 50%; animation: pe-glow 2.6s ease-in-out infinite; }
 .pe-scene svg .pe-hourglass { animation: pe-hourglass 3s ease-in-out infinite; transform-origin: 0 0; transform-box: view-box; }
-/* kitchen scenes: Kunju and his tool swap between two frames, all in step */
-.pe-flip-a { animation: pe-flip-a .8s steps(1, end) infinite; }
-.pe-flip-b { opacity: 0; animation: pe-flip-b .8s steps(1, end) infinite; }
+/* kitchen scenes */
 .pe-bob { animation: pe-bob 2.4s ease-in-out infinite; }
 .pe-sway { animation: pe-sway 4s ease-in-out infinite; transform-box: view-box !important; }
 .pe-ripple { transform-origin: 50% 50%; opacity: 0; animation: pe-ripple 1.6s ease-out infinite; }
@@ -389,8 +387,6 @@ details[open] summary .chev { transform: rotate(90deg); }
 @keyframes pe-bubble { 0% { transform: translateY(0) scale(.6); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(-14px) scale(1.2); opacity: 0; } }
 @keyframes pe-drip { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px); } }
 @keyframes pe-sprinkle { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 62px)); } }
-@keyframes pe-flip-a { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes pe-flip-b { 0% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes pe-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.8px); } }
 @keyframes pe-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes pe-ripple { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
@@ -409,8 +405,7 @@ details[open] summary .chev { transform: rotate(90deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pe-steam, .pe-drip, .pe-sprinkle { opacity: .7 !important; }
-  .pe-flip-a, .pe-flip-b, .pe-bob, .pe-sway, .pe-ripple { animation: none !important; }
-  .pe-flip-b { opacity: 0 !important; }
+  .pe-bob, .pe-sway, .pe-ripple { animation: none !important; }
   .pe-step.current .pe-dot { animation: none; }
 }
 
