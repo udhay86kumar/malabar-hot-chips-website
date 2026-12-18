@@ -3,19 +3,19 @@ const fs = require('fs');
 const OUT = '/home/user/malabar-hot-chips-website/brand/mascot/';
 fs.mkdirSync(OUT, { recursive: true });
 const C = { ink: '#2A241C', gold: '#C9972B', yellow: '#F2C14E', green: '#1F4D3A', maroon: '#7A1F2B', cream: '#FBF7EC',
-  peelD: '#3F7A22', peelL: '#A9D265', line: '#24501A', cheek: '#E98A5B', cloth: '#FFFDF6', clothS: '#EDE4D0', sandal: '#5B3A12' };
+  peelD: '#5C9C2A', peelL: '#B2DC62', line: '#2D5E18', cheek: '#E98A5B', cloth: '#FFFDF6', clothS: '#EDE4D0', sandal: '#5B3A12' };
 
 const defs = `<defs>
-<linearGradient id="peel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2C5F1A"/><stop offset=".14" stop-color="#4E8C2A"/><stop offset=".36" stop-color="#8CC04B"/><stop offset=".55" stop-color="#6FA83A"/><stop offset=".82" stop-color="#3E7622"/><stop offset="1" stop-color="#244E15"/></linearGradient>
+<linearGradient id="peel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F7E1E"/><stop offset=".14" stop-color="#6AAA30"/><stop offset=".36" stop-color="#B2DC62"/><stop offset=".55" stop-color="#93CB4C"/><stop offset=".82" stop-color="#5C9C2A"/><stop offset="1" stop-color="#386E1A"/></linearGradient>
 <linearGradient id="peelV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9F7B8" stop-opacity=".28"/><stop offset=".35" stop-color="#E9F7B8" stop-opacity="0"/><stop offset=".72" stop-color="#0D2608" stop-opacity="0"/><stop offset="1" stop-color="#0D2608" stop-opacity=".6"/></linearGradient>
 <radialGradient id="spec" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FBFFE8" stop-opacity=".95"/><stop offset=".5" stop-color="#E4F5B0" stop-opacity=".35"/><stop offset="1" stop-color="#E4F5B0" stop-opacity="0"/></radialGradient>
-<radialGradient id="limb" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#B5DC72"/><stop offset=".55" stop-color="#5F9A31"/><stop offset="1" stop-color="#2B5A18"/></radialGradient>
+<radialGradient id="limb" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#D2EE8E"/><stop offset=".55" stop-color="#7DBA3E"/><stop offset="1" stop-color="#3C7420"/></radialGradient>
 <radialGradient id="eyeG" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#4A3A2A"/><stop offset=".6" stop-color="#1E1712"/><stop offset="1" stop-color="#0C0906"/></radialGradient>
 <radialGradient id="shad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1A1208" stop-opacity=".42"/><stop offset=".6" stop-color="#1A1208" stop-opacity=".16"/><stop offset="1" stop-color="#1A1208" stop-opacity="0"/></radialGradient>
 <linearGradient id="clothG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9CFB8"/><stop offset=".22" stop-color="#FFFDF6"/><stop offset=".45" stop-color="#FFFFFF"/><stop offset=".8" stop-color="#EDE4CF"/><stop offset="1" stop-color="#C9BC9F"/></linearGradient>
 <linearGradient id="clothV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A10" stop-opacity=".22"/><stop offset=".18" stop-color="#3A2A10" stop-opacity="0"/><stop offset="1" stop-color="#3A2A10" stop-opacity="0"/></linearGradient>
 <linearGradient id="zari" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D77C"/><stop offset=".5" stop-color="#C9972B"/><stop offset="1" stop-color="#8A6414"/></linearGradient>
-<linearGradient id="stemG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5E9A31"/><stop offset=".7" stop-color="#3B6D1F"/><stop offset="1" stop-color="#2A4A16"/></linearGradient>
+<linearGradient id="stemG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7DB83C"/><stop offset=".7" stop-color="#4E8A26"/><stop offset="1" stop-color="#2A4A16"/></linearGradient>
 <radialGradient id="iris" cx="50%" cy="65%" r="55%"><stop offset="0" stop-color="#B9772F"/><stop offset=".55" stop-color="#7A4516"/><stop offset="1" stop-color="#3A1F0A"/></radialGradient>
 <filter id="bl2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
 <filter id="bl5" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
@@ -52,7 +52,7 @@ function moustache(x, y, s, t) {
 }
 
 function face(t, e = {}) {
-  const fx = 14 + t * 30, fy = -74, d = 27 * (1 - 0.3 * Math.abs(t));
+  const fx = 18 + t * 30, fy = -74, d = 27 * (1 - 0.3 * Math.abs(t));
   const near = t >= 0 ? 1 : -1, sxFar = 1 - Math.abs(t) * 0.45;
   const L = { x: fx - d, sx: near > 0 ? sxFar : 1 }, R = { x: fx + d, sx: near > 0 ? 1 : sxFar };
   const eyes = e.eyes || 'open';
@@ -72,41 +72,42 @@ function face(t, e = {}) {
 function arm(sx, sy, hx, hy, bend, hand = 'open', behind = false) {
   const mx = (sx + hx) / 2 + bend, my = (sy + hy) / 2;
   const d = `M${sx} ${sy} Q${mx} ${my} ${hx} ${hy}`;
-  return `<path d="${d}" fill="none" stroke="${C.line}" stroke-width="14" stroke-linecap="round" ${behind ? 'opacity=".9"' : ''}/><path d="${d}" fill="none" stroke="#4C8A28" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#A6D262" stroke-width="3" stroke-linecap="round" opacity=".8" transform="translate(-1.5 -1.5)"/>` +
-    `<circle cx="${hx}" cy="${hy}" r="12" fill="url(#limb)" stroke="${C.line}" stroke-width="2.5"/><ellipse cx="${hx - 4}" cy="${hy - 5}" rx="4" ry="2.6" fill="#F2FFD0" opacity=".7"/>` +
-    (hand === 'thumb' ? `<path d="M${hx - 6} ${hy - 1} h12 M${hx - 6} ${hy + 5} h12" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/><rect x="${hx - 5}" y="${hy - 30}" width="11" height="24" rx="5.5" fill="url(#limb)" stroke="${C.line}" stroke-width="2.5"/>` : hand === 'fist' ? `<path d="M${hx - 6} ${hy - 3} h12 M${hx - 6} ${hy + 3} h12" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/>` : `<circle cx="${hx + (hx > 0 ? -9 : 9)}" cy="${hy - 7}" r="5" fill="url(#limb)" stroke="${C.line}" stroke-width="2.5"/>`);
+  return `<path d="${d}" fill="none" stroke="${C.line}" stroke-width="22" stroke-linecap="round" ${behind ? 'opacity=".9"' : ''}/><path d="${d}" fill="none" stroke="#6AAA30" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3F7E1E" stroke-width="5" stroke-linecap="round" opacity=".45" transform="translate(2.5 2.5)"/><path d="${d}" fill="none" stroke="#D6F09A" stroke-width="5" stroke-linecap="round" opacity=".75" transform="translate(-3 -3)"/>` +
+    `<ellipse cx="${hx}" cy="${hy}" rx="17" ry="16" fill="url(#limb)" stroke="${C.line}" stroke-width="2.5"/><ellipse cx="${hx - 5}" cy="${hy - 7}" rx="6" ry="3.6" fill="#F6FFDC" opacity=".75"/>` +
+    (hand === 'thumb' ? `<path d="M${hx - 9} ${hy - 1} h18 M${hx - 9} ${hy + 6} h18" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/><rect x="${hx - 7}" y="${hy - 38}" width="15" height="28" rx="7.5" fill="url(#limb)" stroke="${C.line}" stroke-width="2.5"/>` : hand === 'fist' ? `<path d="M${hx - 9} ${hy - 4} h18 M${hx - 9} ${hy + 4} h18" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/>` : `<ellipse cx="${hx + (hx > 0 ? -13 : 13)}" cy="${hy - 9}" rx="7" ry="8" fill="url(#limb)" stroke="${C.line}" stroke-width="2.5"/>`);
 }
 
 // opts: t (-1..1 turn), back, e (expression), arms {L:[hx,hy,bend,hand], R:[...]}, prop, feet
 function kunju(o = {}) {
-  const t = o.t || 0, s = 1 - 0.28 * Math.abs(t), w = 70 * s, top = 18 + t * 10;
+  const t = o.t || 0, s = 1 - 0.28 * Math.abs(t), w = 70 * s, top = 34 + t * 10;
   // a Nendran leans and tapers to the stem: fuller, rounder back on his right, flatter belly on his left
-  const body = `M${top} -152 C${top + 40 * s} -152 ${w + 12} -104 ${w + 4} -24 C${w + 2} 60 ${w - 12} 108 ${w - 22} 128 L${-w + 22} 128 C${-w + 10} 108 ${-w + 2} 60 ${-w} -16 C${-w - 2} -82 ${top - 36 * s} -152 ${top} -152 Z`;
+  const body = `M${top} -154 C${top + 34 * s} -156 ${w + 24} -112 ${w + 10} -24 C${w + 4} 60 ${w - 12} 108 ${w - 22} 128 L${-w + 22} 128 C${-w + 8} 108 ${-w - 4} 60 ${-w} -10 C${-w + 6} -78 ${top - 30 * s} -150 ${top} -154 Z`;
   const rx = (k) => (k + t * 0.5) * w;
   // angled ridges of a raw Nendran: a dark crease with a lit edge beside it
   const ridge = (k, k2, k3) => { const d = `M${rx(k)} -132 C${rx(k2)} -70 ${rx(k2)} 0 ${rx(k3)} 44`; return `<path d="${d}" fill="none" stroke="#1F4512" stroke-width="4" opacity=".4" filter="url(#bl2)"/><path d="${d}" fill="none" stroke="#1F4512" stroke-width="1.6" opacity=".55"/><path d="${d}" fill="none" stroke="#D2EE96" stroke-width="2" opacity=".65" transform="translate(-2.6 0)"/>`; };
   const facet = `<path d="M${rx(-0.42)} -132 C${rx(-0.6)} -70 ${rx(-0.6)} 0 ${rx(-0.5)} 44 L${rx(0.5)} 44 C${rx(0.6)} 0 ${rx(0.62)} -70 ${rx(0.48)} -132 Z" fill="#DDF5A6" opacity=".12"/>`;
   const ridges = facet + ridge(-0.42, -0.6, -0.5) + ridge(0.48, 0.62, 0.5);
-  const shine = o.back ? '' : `<ellipse cx="${-w * 0.4 + t * 10}" cy="-106" rx="${19 * s}" ry="38" fill="url(#spec)" transform="rotate(16 ${-w * 0.4 + t * 10} -106)"/><path d="M${-w * 0.68} -84 C${-w * 0.82} -50 ${-w * 0.84} -16 ${-w * 0.78} 12" fill="none" stroke="#F2FCD4" stroke-width="7" stroke-linecap="round" opacity=".7" filter="url(#bl2)"/><ellipse cx="${-w * 0.32 + t * 10}" cy="-122" rx="5" ry="7.5" fill="#FFFFF6" transform="rotate(20 ${-w * 0.32 + t * 10} -122)"/><circle cx="${-w * 0.42 + t * 10}" cy="-102" r="2.4" fill="#FFFFF6" opacity=".85"/>`;
+  const shine = o.back ? '' : `<ellipse cx="${-w * 0.4 + t * 10}" cy="-106" rx="${19 * s}" ry="38" fill="url(#spec)" transform="rotate(16 ${-w * 0.4 + t * 10} -106)"/><path d="M${-w * 0.6} -80 C${-w * 0.8} -46 ${-w * 0.86} -12 ${-w * 0.82} 20" fill="none" stroke="#F2FCD4" stroke-width="7" stroke-linecap="round" opacity=".7" filter="url(#bl2)"/><ellipse cx="${-w * 0.32 + t * 10}" cy="-122" rx="5" ry="7.5" fill="#FFFFF6" transform="rotate(20 ${-w * 0.32 + t * 10} -122)"/><circle cx="${-w * 0.42 + t * 10}" cy="-102" r="2.4" fill="#FFFFF6" opacity=".85"/>`;
   const rim = `<g clip-path="url(#kbody)"><path d="${body}" fill="none" stroke="#0B2206" stroke-width="22" opacity=".42" filter="url(#bl5)"/><path d="M${w + 6} -96 C${w + 14} -40 ${w + 10} 10 ${w - 2} 48" fill="none" stroke="#E8F7B0" stroke-width="9" stroke-linecap="round" opacity=".75" filter="url(#bl2)" transform="translate(-6 0)"/></g>`;
   const spots = `<circle cx="${w * 0.52}" cy="-108" r="1.6" fill="#1F4512" opacity=".45"/><circle cx="${w * 0.6}" cy="-96" r="1.2" fill="#1F4512" opacity=".4"/><circle cx="${-w * 0.48}" cy="-2" r="1.3" fill="#1F4512" opacity=".35"/>`;
   const stem = `<path d="M${top - 8} -148 C${top - 8} -162 ${top - 2} -176 ${top + 8} -188 L${top + 22} -183 C${top + 14} -172 ${top + 10} -160 ${top + 10} -148 Z" fill="url(#stemG)" stroke="#1E3F10" stroke-width="2.5" stroke-linejoin="round"/><path d="M${top - 3} -152 C${top - 3} -164 ${top + 1} -174 ${top + 8} -183" fill="none" stroke="#A9D46A" stroke-width="2" stroke-linecap="round" opacity=".7"/><rect x="${top + 4}" y="-195" width="20" height="12" rx="4" transform="rotate(20 ${top + 14} -189)" fill="#2B2416"/><rect x="${top + 7}" y="-194" width="9" height="3" rx="1.5" transform="rotate(20 ${top + 14} -189)" fill="#6A5B3E" opacity=".8"/>`;
   // mundu (white dhoti with gold kasavu border), wrapped at the waist
   const mw = 76 * s, ov = 20 * s + t * 26;
-  const mundu = `<path d="M${-mw} 16 C${-mw - 2} 60 ${-mw - 8} 100 ${-mw - 10} 136 L${mw + 10} 136 C${mw + 8} 100 ${mw + 2} 60 ${mw} 16 Z" fill="url(#clothG)" stroke="#CFC1A2" stroke-width="2.5"/>` +
-    `<path d="M${-mw} 16 C${-mw - 2} 60 ${-mw - 8} 100 ${-mw - 10} 136 L${mw + 10} 136 C${mw + 8} 100 ${mw + 2} 60 ${mw} 16 Z" fill="url(#clothV)"/>` +
-    `<path d="M${-mw - 1} 16 H${mw + 1} L${mw + 2} 30 H${-mw - 2} Z" fill="url(#clothG)" stroke="#CFC1A2" stroke-width="2"/><path d="M${-mw - 2} 30 H${mw + 2}" stroke="#3A2A10" stroke-opacity=".18" stroke-width="3" filter="url(#bl2)"/>` +
-    `<path d="M${-mw * 0.4} 40 C${-mw * 0.45} 80 ${-mw * 0.5} 110 ${-mw * 0.55} 132 M${mw * 0.7} 44 C${mw * 0.72} 80 ${mw * 0.75} 110 ${mw * 0.78} 132" fill="none" stroke="#D8CCB0" stroke-width="3" opacity=".8"/>` +
-    `<path d="M${-mw - 9} 116 H${mw + 9} L${mw + 10} 128 H${-mw - 10} Z" fill="url(#zari)"/><path d="M${-mw - 9} 117.5 H${mw + 9}" stroke="#FFF1BE" stroke-width="1.2" opacity=".8"/><path d="M${-mw - 10} 131 H${mw + 10}" stroke="${C.maroon}" stroke-width="2.5"/>` +
-    (o.back ? '' : `<path d="M${ov} 30 C${ov + 2} 70 ${ov + 4} 104 ${ov + 6} 136" fill="none" stroke="url(#zari)" stroke-width="7"/><path d="M${ov + 6} 30 C${ov + 8} 70 ${ov + 10} 104 ${ov + 12} 136" fill="none" stroke="${C.maroon}" stroke-width="1.6"/>` +
-    `<path d="M${ov - 14} 18 q10 -10 22 0 q-6 12 -22 0z" fill="${C.cloth}" stroke="#D8CBB0" stroke-width="2"/>`);
+  const Y = (y) => +(38 + (y - 16) * 0.78).toFixed(1);
+  const mundu = `<path d="M${-mw} ${Y(16)} C${-mw - 2} ${Y(60)} ${-mw - 8} ${Y(100)} ${-mw - 10} ${Y(136)} L${mw + 10} ${Y(136)} C${mw + 8} ${Y(100)} ${mw + 2} ${Y(60)} ${mw} ${Y(16)} Z" fill="url(#clothG)" stroke="#CFC1A2" stroke-width="2.5"/>` +
+    `<path d="M${-mw} ${Y(16)} C${-mw - 2} ${Y(60)} ${-mw - 8} ${Y(100)} ${-mw - 10} ${Y(136)} L${mw + 10} ${Y(136)} C${mw + 8} ${Y(100)} ${mw + 2} ${Y(60)} ${mw} ${Y(16)} Z" fill="url(#clothV)"/>` +
+    `<path d="M${-mw - 1} ${Y(16)} H${mw + 1} L${mw + 2} ${Y(30)} H${-mw - 2} Z" fill="url(#clothG)" stroke="#CFC1A2" stroke-width="2"/><path d="M${-mw - 2} ${Y(30)} H${mw + 2}" stroke="#3A2A10" stroke-opacity=".18" stroke-width="3" filter="url(#bl2)"/>` +
+    `<path d="M${-mw * 0.4} ${Y(40)} C${-mw * 0.45} ${Y(80)} ${-mw * 0.5} ${Y(110)} ${-mw * 0.55} ${Y(132)} M${mw * 0.7} ${Y(44)} C${mw * 0.72} ${Y(80)} ${mw * 0.75} ${Y(110)} ${mw * 0.78} ${Y(132)}" fill="none" stroke="#D8CCB0" stroke-width="3" opacity=".8"/>` +
+    `<path d="M${-mw - 9} ${Y(116)} H${mw + 9} L${mw + 10} ${Y(128)} H${-mw - 10} Z" fill="url(#zari)"/><path d="M${-mw - 9} ${Y(117.5)} H${mw + 9}" stroke="#FFF1BE" stroke-width="1.2" opacity=".8"/><path d="M${-mw - 10} ${Y(131)} H${mw + 10}" stroke="${C.maroon}" stroke-width="2.5"/>` +
+    (o.back ? '' : `<path d="M${ov} ${Y(30)} C${ov + 2} ${Y(70)} ${ov + 4} ${Y(104)} ${ov + 6} ${Y(136)}" fill="none" stroke="url(#zari)" stroke-width="7"/><path d="M${ov + 6} ${Y(30)} C${ov + 8} ${Y(70)} ${ov + 10} ${Y(104)} ${ov + 12} ${Y(136)}" fill="none" stroke="${C.maroon}" stroke-width="1.6"/>` +
+    `<path d="M${ov - 14} ${Y(18)} q10 -10 22 0 q-6 12 -22 0z" fill="${C.cloth}" stroke="#D8CBB0" stroke-width="2"/>`);
   // feet: step = 0 standing, +1 right foot forward, -1 left foot forward (walk cycle)
   const st = o.step || 0;
   const fL = st > 0 ? [-42, 158, -14] : st < 0 ? [-12, 164, 0] : [-28, 164, 0];
   const fR = st > 0 ? [44, 164, 0] : st < 0 ? [14, 158, -14] : [28, 164, 0];
-  const leg = (hx, [fx, fy]) => `M${hx} 134 L${fx} ${fy}`;
-  const sandal = ([fx, fy, rot]) => `<g transform="translate(${fx - 4 + t * 8} ${fy + 6}) rotate(${rot})"><ellipse rx="20" ry="7" fill="${C.sandal}"/><ellipse cx="-4" cy="-2" rx="12" ry="2.5" fill="#9A6A30" opacity=".6"/><path d="M-6 -4 q8 -6 14 0" fill="none" stroke="url(#zari)" stroke-width="3"/></g>`;
-  const feet = `<path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="${C.line}" stroke-width="13" stroke-linecap="round"/><path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="#4C8A28" stroke-width="8" stroke-linecap="round"/><path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="#A6D262" stroke-width="2.5" stroke-linecap="round" opacity=".7" transform="translate(-2 0)"/>` + sandal(fL) + sandal(fR);
+  const leg = (hx, [fx, fy]) => `M${hx} 128 L${fx} ${fy}`;
+  const sandal = ([fx, fy, rot]) => `<g transform="translate(${fx - 4 + t * 8} ${fy + 6}) rotate(${rot})"><ellipse rx="24" ry="8.5" fill="${C.sandal}"/><ellipse cx="-4" cy="-2" rx="12" ry="2.5" fill="#9A6A30" opacity=".6"/><path d="M-6 -4 q8 -6 14 0" fill="none" stroke="url(#zari)" stroke-width="3"/></g>`;
+  const feet = `<path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="${C.line}" stroke-width="21" stroke-linecap="round"/><path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="#6AAA30" stroke-width="15" stroke-linecap="round"/><path d="${leg(-24, fL)} ${leg(24, fR)}" stroke="#D6F09A" stroke-width="4.5" stroke-linecap="round" opacity=".7" transform="translate(-2 0)"/>` + sandal(fL) + sandal(fR);
   const shL = [-w + 4, -12], shR = [w - 4, -12];
   const a = Object.assign({ L: [-w - 20, 44, -14], R: [w + 20, 44, 14] }, o.arms);
   const armsBack = o.back;
@@ -118,8 +119,8 @@ function kunju(o = {}) {
     `<ellipse cx="${t * 8}" cy="174" rx="92" ry="14" fill="url(#shad)"/><ellipse cx="${t * 8}" cy="172" rx="52" ry="6" fill="#1A1208" opacity=".2" filter="url(#bl2)"/>` +
     (o.prop && o.prop.behind ? o.prop.behind : '') +
     (hideFarArm ? '' : '') + feet + stem +
-    `<clipPath id="kbody"><path d="${body}"/></clipPath><path d="${body}" fill="url(#peel)"/><path d="${body}" fill="url(#peelV)"/>` + ridges + rim + shine + spots +
-    `<ellipse cx="0" cy="20" rx="${w * 0.95}" ry="14" fill="#0D2608" opacity=".5" filter="url(#bl5)"/><path d="${body}" fill="none" stroke="${C.line}" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<clipPath id="kbody"><path d="${body}"/></clipPath><path d="${body}" fill="url(#peel)"/><path d="${body}" fill="url(#peelV)"/>` + rim + `<g clip-path="url(#kbody)">${ridges}${shine}${spots}</g>` +
+    `<ellipse cx="0" cy="42" rx="${w * 0.95}" ry="14" fill="#0D2608" opacity=".5" filter="url(#bl5)"/><path d="${body}" fill="none" stroke="${C.line}" stroke-width="3.5" stroke-linejoin="round"/>` +
     (o.back ? '' : face(t, o.e)) + mundu +
     (hideFarArm ? nearArm : armL + armR) +
     (o.prop && o.prop.front ? o.prop.front : '') + `</g>`;
@@ -205,7 +206,7 @@ const html = `<html><body style="margin:0;background:#EFE7D6;color:${C.ink};font
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001">${sect('TURNAROUND')}<div style="display:flex;justify-content:space-around">
 ${cell('Front', svg(VB, views.front), 330)}${cell('Three-quarter', svg(VB, views.threeq), 330)}${cell('Side', svg(VB, views.side), 330)}${cell('Back', svg(VB, views.back), 330)}</div></div>
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001">${sect('COLOURS')}<div style="display:grid;gap:9px">
-${sw('#8CC04B', 'Peel highlight')}${sw('#4E8C2A', 'Peel')}${sw(C.line, 'Outline')}${sw(C.cloth, 'Mundu')}${sw(C.gold, 'Kasavu zari')}${sw(C.maroon, 'Temple maroon')}${sw(C.sandal, 'Sandal')}${sw(C.ink, 'Ink')}</div>
+${sw('#B2DC62', 'Peel highlight')}${sw('#6AAA30', 'Peel')}${sw(C.line, 'Outline')}${sw(C.cloth, 'Mundu')}${sw(C.gold, 'Kasavu zari')}${sw(C.maroon, 'Temple maroon')}${sw(C.sandal, 'Sandal')}${sw(C.ink, 'Ink')}</div>
 ${sect('RULES')}<div style="font:13px/1.55 system-ui">• Always wears the mundu, gold border at the hem<br>• Moustache + cheeks every time he faces us<br>• Stem tilts to his left<br>• Outline is deep leaf green, never black</div></div></div>
 <div style="background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 20px #0001;margin-top:22px">${sect('EXPRESSIONS')}<div style="display:flex;justify-content:space-around">
 ${Object.entries(expressions).map(([k, e]) => cell(k, svg('-70 -150 160 150', kunju({ e })), 150)).join('')}</div></div>
