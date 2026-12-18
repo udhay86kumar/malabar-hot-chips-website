@@ -36,7 +36,7 @@ export const CATEGORIES = [
 export const FEATURED = [
   {
     key: 'banana', sku: 'FRESH-BANANA-100', category: 'chips', label: 'Freshly prepared',
-    name: 'Banana Chips', weight: '100 g', image: '/img/home/banana-chips.svg',
+    name: 'Banana Chips', weight: '100 g', image: '/img/home/banana-chips.webp',
     blurb: 'Raw Nendran bananas sliced thin and fried golden after you order.', fresh: true,
   },
   {
