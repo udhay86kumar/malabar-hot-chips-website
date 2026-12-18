@@ -248,7 +248,7 @@ function renderLogin(error) {
 function startApp() {
   const shop = state.user.role === 'SHOPKEEPER';
   $('#session').hidden = false;
-  const initials = state.user.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = state.user.name.replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   $('#who').innerHTML = `<span class="avatar ${shop ? 'shop' : ''}">${esc(initials)}</span><span class="name">${esc(state.user.name)}</span>`;
   const views = shop
     ? [['dashboard', 'Dashboard', 'dashboard']]

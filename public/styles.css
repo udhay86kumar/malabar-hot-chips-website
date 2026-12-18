@@ -48,7 +48,7 @@ img { display: block; max-width: 100%; }
 
 /* ---------- header ---------- */
 .topbar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1.25rem; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-.brand { font-weight: 800; display: flex; align-items: center; gap: .55rem; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.brand { flex-shrink: 0; font-weight: 800; display: flex; align-items: center; gap: .55rem; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
 .brand img { width: 32px; height: 32px; border-radius: 9px; }
 .nav { display: flex; gap: .25rem; }
 .nav button { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: .45rem .8rem; border-radius: 10px; cursor: pointer; font: inherit; color: var(--muted); transition: background .15s, color .15s; }
@@ -281,10 +281,12 @@ details[open] summary .chev { transform: rotate(90deg); }
 .login { max-width: 440px; margin: 2.5rem auto; text-align: center; }
 .login .card { text-align: left; padding: 1.5rem; }
 .login img.logo { width: 72px; height: 72px; margin: 0 auto .75rem; border-radius: 20px; box-shadow: var(--shadow-lg); }
-.demo-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+.demo-accounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .5rem; }
 .demo-accounts button { display: flex; gap: .55rem; align-items: center; text-align: left; font: inherit; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
 .demo-accounts button:hover { border-color: var(--brand); background: var(--brand-soft); }
-.demo-accounts small { display: block; color: var(--muted); }
+.demo-accounts small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.demo-accounts button > span:last-child { min-width: 0; }
+@media (max-width: 440px) { .demo-accounts { grid-template-columns: 1fr; } }
 .skeleton { display: grid; gap: 1rem; }
 .skeleton div { height: 120px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
@@ -420,5 +422,14 @@ details[open] summary .chev { transform: rotate(90deg); }
   .pe-host { margin-left: calc(-56px - .9rem); }
   .pe-step:not(.current) .pe-label { display: none; }
   .pe-step.current .pe-label { white-space: nowrap; }
-  .pe-eyebrow { font-size: .68rem; }
+  .pe-eyebrow { font-size: .72rem; }
+  /* shop decisions and next steps use the full card width under the thumbnail */
+  .item form.decision, .item .next-step { margin-left: calc(-56px - .9rem); }
+}
+@media (max-width: 380px) {
+  .topbar { gap: .5rem; padding: .6rem .75rem; }
+  .nav button { padding-left: .5rem; padding-right: .5rem; }
+}
+@media (pointer: coarse) {
+  .chip { min-height: 36px; padding: .35rem .8rem; }
 }

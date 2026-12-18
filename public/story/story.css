@@ -367,12 +367,12 @@ a { color: inherit; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .mk-head { top: 78px; flex-direction: row; width: max-content; }
-  .mk-steps button { padding: 8px 11px; font-size: 12px; }
+  .mk-steps button { padding: 8px 11px; font-size: 12px; min-height: 36px; }
   .mk-steps li span { display: none; }
   .mk-line { width: auto; padding: 5px 8px 5px 12px; border-radius: 14px; }
   .mk-cap { text-align: left; }
   .mk-cap h3 { font-size: 17px; }
-  .mk-cap .mk-n { font-size: 10px; vertical-align: 2px; }
+  .mk-cap .mk-n { font-size: 11px; vertical-align: 2px; }
   .mk-cap p { font-size: 12px; margin-top: 1px; }
   .mk-hint { bottom: 10px; padding: 6px 14px; font-size: 12px; }
   .mk-replay { padding: 7px 11px; font-size: 12px; }

@@ -256,7 +256,7 @@
 .hm-footer-tag { color: #c9b28d !important; margin: 1rem 0 1.4rem; max-width: 22rem; }
 .hm-contact li { display: flex; gap: .55rem; align-items: flex-start; }
 .hm-contact .icon { color: var(--hm-gold); margin-top: .15rem; }
-.hm-ph { font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--hm-brown); background: var(--hm-gold); border-radius: 999px; padding: .1rem .45rem; }
+.hm-ph { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--hm-brown); background: var(--hm-gold); border-radius: 999px; padding: .1rem .45rem; }
 .hm-social { display: flex !important; gap: .6rem !important; }
 .hm-social a, .hm-social span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 248, 236, .08); color: #fff8ec; transition: background .2s, transform .2s; }
 .hm-social a:hover { background: var(--hm-orange); transform: translateY(-2px); }
