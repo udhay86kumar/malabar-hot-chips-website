@@ -1,18 +1,17 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { m, AnimatePresence, useInView, useScroll, useSpring, useTransform, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { m, animate, AnimatePresence, useInView, useTransform, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { useSound } from './soundContext';
 
 /*
  * Section 2, "How the chips are made": three close-up stations: banana sliced by hand straight over
- * the uruli of coconut oil, lift and salt, weigh and pack. Scrolling drives it, forwards and back:
- * the scene pins while about one screen of scrolling plays each step, and the step buttons scroll to
- * their step. Reduced motion: three
+ * the uruli of coconut oil, lift and salt, weigh and pack. It plays on its own once the section is
+ * on screen, pausing when it scrolls away; the step buttons jump to their step. Reduced motion: three
  * still panels, each at its finished state. Each station is drawn on its own 1600×900 stage, side by
  * side; the camera pans between them and zooms inside each one so the food fills the screen.
  */
 
 const SW = 1600, SH = 900;
-const END = 0.94; // share of the pinned scroll that plays the section; the rest holds the last frame
+const DURATION = 24; // seconds for the whole film, slice to sealed packet
 const STEPS = [
   { key: 'fry', n: '01', title: 'Slice & fry', text: 'Nendran bananas, sliced thin, straight into hot coconut oil.' },
   { key: 'lift', n: '02', title: 'Lift & salt', text: 'Lifted out golden and salted while still hot.' },
@@ -566,15 +565,27 @@ export default function MadeSection() {
     return () => ro.disconnect();
   }, [reduce]);
   const track = useRef(null);
-  const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.0002 });
-  const p = useTransform(smooth, [0, END], [0, 1], { clamp: true });
-  const inView = useInView(view, { amount: 0.3 });
+  // the film plays on its own once the section is on screen (pauses when it leaves, resumes when it returns)
+  const p = useMotionValue(0);
+  const inView = useInView(view, { amount: 0.5 });
+  const ctl = useRef(null);
+  const play = (from) => {
+    ctl.current?.stop();
+    if (from != null) p.set(from);
+    const v = p.get();
+    if (v >= 1) return;
+    ctl.current = animate(p, 1, { duration: DURATION * (1 - v), ease: 'linear' });
+  };
+  useEffect(() => {
+    if (reduce) return undefined;
+    if (inView) play(); else ctl.current?.stop();
+    return undefined;
+  }, [inView, reduce]);
+  useEffect(() => () => ctl.current?.stop(), []);
   const camX = useTransform(p, CAM_IN, CAM_OUT);
   const lps = WIN.map(([a, b]) => useTransform(p, [a, b], [0, 1], { clamp: true })); // fixed length, hook order is stable
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
-  const [started, setStarted] = useState(false);
   const [pan, setPan] = useState(-1); // during a camera pan, the station it is leaving (else -1)
   const snd = useSound();
   const prev = useRef(0);
@@ -582,27 +593,20 @@ export default function MadeSection() {
   useMotionValueEvent(p, 'change', (v) => {
     setStep(stepAt(v));
     setDone(v >= 0.999);
-    setStarted(v > 0.015);
     setPan(v > CAM_IN[1] && v < CAM_IN[2] ? 0 : v > CAM_IN[3] && v < CAM_IN[4] ? 1 : -1);
     const a = prev.current;
     prev.current = v;
     if (!snd.on) return;
     snd.sizzle(v <= 0 || v >= 1 ? 0 : sizzleAt(v));
-    clearTimeout(quiet.current); // the oil goes quiet when scrolling stops
+    clearTimeout(quiet.current); // the oil goes quiet when the film pauses
     quiet.current = setTimeout(() => snd.sizzle(0), 700);
     if (v <= a) return;
     for (const [t, name] of CUES) if (a < t && v >= t) snd.play(name);
   });
   useEffect(() => { if (!inView) snd.sizzle(0); }, [inView]);
   useEffect(() => () => clearTimeout(quiet.current), []);
-  // step buttons and "Watch again" scroll the page to that point of the section
-  const jump = (v) => {
-    const el = track.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + span * END * v + (v > 0 ? 4 : 0), behavior: 'smooth' });
-  };
+  // step buttons and "Watch again" play the film from that point
+  const jump = (v) => play(v);
   const bar = useTransform(p, [0, 1], ['0%', '100%']);
 
   return (
@@ -650,13 +654,6 @@ export default function MadeSection() {
                 {done && <button type="button" className="mk-replay" onClick={() => jump(0)}>↻ Watch again</button>}
               </div>
             </div>
-            <AnimatePresence>
-              {!started && (
-                <m.p className="mk-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  Scroll to slice, fry and pack <span aria-hidden="true">↓</span>
-                </m.p>
-              )}
-            </AnimatePresence>
           </div>
         </div>
       )}
