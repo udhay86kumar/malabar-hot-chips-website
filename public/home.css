@@ -154,9 +154,6 @@
 .hm-card-foot { margin-top: auto; padding-top: .9rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .hm-price { font-size: 1.5rem; font-weight: 800; color: var(--hm-brown); }
 .hm-soon { font-size: .85rem; font-weight: 650; color: #9a8466; }
-.hm-soon-price { display: flex; flex-direction: column; line-height: 1.15; }
-.hm-soon-price .hm-price { color: #9a8466; }
-.hm-soon-price .hm-soon { font-size: .78rem; }
 .hm-price-skel { width: 64px; height: 26px; border-radius: 8px; background: linear-gradient(90deg, #f6ead2, #efdfc0, #f6ead2); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
 .hm-alert { display: flex; justify-content: center; gap: .5rem; align-items: center; color: #9a3412; background: #fff1e6; border-radius: 14px; padding: .8rem 1rem; margin: 0 auto 1.5rem; max-width: 520px; }
 .hm-alert button { font: inherit; font-weight: 700; color: var(--hm-orange-dark); background: none; border: 0; text-decoration: underline; cursor: pointer; }

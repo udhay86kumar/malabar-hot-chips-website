@@ -27,6 +27,12 @@ async function seed(db, { password = DEMO_PASSWORD } = {}) {
     ids.freshBananaId = await product(shopId, 'FRESH-BANANA-250', 'Fresh Banana Chips', '250 g pack', 12500, 'FRESH', 20, img('fresh-banana-chips'));
     ids.freshJackfruitId = await product(shopId, 'FRESH-JACK-250', 'Fresh Jackfruit Chips', '250 g pack', 12500, 'FRESH', 10, img('fresh-jackfruit-chips'));
     ids.readyBananaId = await product(shopId, 'RM-BANANA-200', 'Banana Chips (ready-made)', '250 g pack', 12500, 'READY_MADE', 50, img('ready-banana-chips'));
+    for (const [sku, name, pic] of [['RM-POTATO-250', 'Potato Chips', 'potato'], ['RM-TAPIOCA-250', 'Tapioca Chips', 'tapioca'],
+      ['RM-PEPPER-250', 'Kerala Pepper Banana Chips', 'pepper'], ['RM-CHILLI-250', 'Chilli Masala Banana Chips', 'chilli'],
+      ['RM-SHARKARA-250', 'Sharkara Varatti (Jaggery Banana Chips)', 'jaggery'], ['RM-ONION-250', 'Onion Chips', 'onion'],
+      ['RM-BITTERGOURD-250', 'Bitter Gourd Chips', 'bittergourd']]) {
+      await product(shopId, sku, name, '250 g pack', 12500, 'READY_MADE', 50, `/img/home/${pic}-chips.webp`);
+    }
     ids.otherShopProductId = await product(otherShopId, 'KS-MIXTURE', 'Kerala Mixture', '250 g pack', 8000, 'READY_MADE', 30, img('kerala-mixture'));
     return ids;
   });

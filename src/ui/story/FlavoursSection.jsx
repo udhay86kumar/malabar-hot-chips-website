@@ -9,19 +9,19 @@ import { useSound } from './soundContext';
  * card, then bobs gently. Hover or tap a pack: it lifts and a few chips pop out (with a crunch when
  * sound is on).
  *
- * Only Classic Salted is in the shop: it shows the catalogue price for Fresh Banana Chips 250 g
- * (₹125 until the catalogue answers) and links to the shop. All chips share that price, so the rest show
- * 250 g and the same price, but say "Coming soon" with no order button until they are in the shop.
+ * Every flavour is in the shop, each linked by SKU to its catalogue price (₹125 for 250 g until the
+ * catalogue answers). Classic Salted is Fresh Banana Chips and links to the fresh section; the others are
+ * ready-made and link to the homepage snacks. A flavour missing from the catalogue says "Coming soon".
  */
 
 const FLAVOURS = [
-  { key: 'classic', name: 'Classic Salted', note: 'Kerala-style, just salt', text: 'Thin Nendran slices fried in coconut oil and salted while hot.', heat: 0, colour: '#1F4D3A', ready: true },
-  { key: 'pepper', name: 'Kerala Pepper', note: 'Cracked black pepper', text: 'A warm, slow heat from cracked black pepper.', heat: 2, colour: '#2A241C' },
-  { key: 'chilli', name: 'Chilli Masala', note: 'Kashmiri chilli, curry leaf', text: 'Red chilli masala and curry leaf for a bold crunch.', heat: 3, colour: '#A3301F' },
-  { key: 'jaggery', name: 'Sharkara Varatti', note: 'Jaggery-coated, ginger', text: 'Thick-cut pieces glazed in jaggery with a hint of ginger.', heat: 0, sweet: true, colour: '#6B3F1A' },
-  { key: 'potato', name: 'Potato Chips', note: 'Thin-sliced, extra crisp', text: 'Thin potato slices, fried golden and crisp.', heat: 0, colour: '#B8651B', chip: '#F6DA7E' },
-  { key: 'onion', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57' },
-  { key: 'bittergourd', name: 'Bitter Gourd Chips', note: 'Crisp pavakka rings', text: 'Thin bitter gourd rings, fried until crisp.', heat: 0, colour: '#4E7A1F', chip: '#B28B36' },
+  { key: 'classic', sku: 'FRESH-BANANA-250', fresh: true, name: 'Classic Salted', note: 'Kerala-style, just salt', text: 'Thin Nendran slices fried in coconut oil and salted while hot.', heat: 0, colour: '#1F4D3A' },
+  { key: 'pepper', sku: 'RM-PEPPER-250', name: 'Kerala Pepper', note: 'Cracked black pepper', text: 'A warm, slow heat from cracked black pepper.', heat: 2, colour: '#2A241C' },
+  { key: 'chilli', sku: 'RM-CHILLI-250', name: 'Chilli Masala', note: 'Kashmiri chilli, curry leaf', text: 'Red chilli masala and curry leaf for a bold crunch.', heat: 3, colour: '#A3301F' },
+  { key: 'jaggery', sku: 'RM-SHARKARA-250', name: 'Sharkara Varatti', note: 'Jaggery-coated, ginger', text: 'Thick-cut pieces glazed in jaggery with a hint of ginger.', heat: 0, sweet: true, colour: '#6B3F1A' },
+  { key: 'potato', sku: 'RM-POTATO-250', name: 'Potato Chips', note: 'Thin-sliced, extra crisp', text: 'Thin potato slices, fried golden and crisp.', heat: 0, colour: '#B8651B', chip: '#F6DA7E' },
+  { key: 'onion', sku: 'RM-ONION-250', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57' },
+  { key: 'bittergourd', sku: 'RM-BITTERGOURD-250', name: 'Bitter Gourd Chips', note: 'Crisp pavakka rings', text: 'Thin bitter gourd rings, fried until crisp.', heat: 0, colour: '#4E7A1F', chip: '#B28B36' },
 ];
 const SKU = 'FRESH-BANANA-250';
 const rupees = (paise) => `₹${Number.isInteger(paise / 100) ? paise / 100 : (paise / 100).toFixed(2)}`;
@@ -37,17 +37,25 @@ function useNarrow(q = '(max-width: 760px)') {
   return on;
 }
 
-export function usePrice() {
-  const [price, setPrice] = useState(null);
+/** Catalogue prices by SKU (null until it answers); one request shared by every caller. */
+let catalogue;
+function useCatalogue() {
+  const [prices, setPrices] = useState(null);
   useEffect(() => {
     let live = true;
-    fetch('/api/products').then((r) => (r.ok ? r.json() : null)).then((d) => {
-      const p = d && (d.products || []).find((x) => x.sku === SKU);
-      if (live && p) setPrice(p.price);
-    }).catch(() => {});
+    catalogue ||= fetch('/api/products').then((r) => (r.ok ? r.json() : null))
+      .then((d) => new Map(((d && d.products) || []).map((p) => [p.sku, p.price]))).catch(() => new Map());
+    catalogue.then((m) => { if (live) setPrices(m); });
     return () => { live = false; };
   }, []);
-  return price == null ? '₹125' : rupees(price);
+  return prices;
+}
+
+/** The Classic Salted (Fresh Banana Chips 250 g) price, ₹125 until the catalogue answers. */
+export function usePrice() {
+  const prices = useCatalogue();
+  const p = prices && prices.get(SKU);
+  return p == null ? '₹125' : rupees(p);
 }
 
 function MiniChip({ fill = '#F2C14E' }) {
@@ -82,7 +90,10 @@ function Heat({ f }) {
   );
 }
 
-function FlavourCard({ f, i, from, d, price }) {
+function FlavourCard({ f, i, from, d, prices }) {
+  // in the shop unless the catalogue has answered without it
+  const inShop = !prices || prices.has(f.sku);
+  const price = prices && prices.has(f.sku) ? rupees(prices.get(f.sku)) : '₹125';
   const reduce = useReducedMotion();
   const snd = useSound();
   const [pop, setPop] = useState(0);
@@ -127,10 +138,12 @@ function FlavourCard({ f, i, from, d, price }) {
         <h3>{f.name}</h3>
         <p className="fl-text">{f.text}</p>
         <div className="fl-meta"><Heat f={f} /><span className="fl-tag">250 g</span></div>
-        {f.ready ? (
+        {inShop ? (
           <div className="fl-buy">
             <span className="fl-price">{price}</span>
-            <a className="fl-order" href="/#fresh">Order fresh</a>
+            {f.fresh
+              ? <a className="fl-order" href="/#fresh">Order fresh</a>
+              : <a className="fl-order" href="/#snacks" aria-label={`Order ${f.name}`}>Order</a>}
           </div>
         ) : (
           <div className="fl-buy"><span className="fl-price is-soon">{price}</span><span className="fl-soon">Coming soon</span></div>
@@ -143,20 +156,20 @@ function FlavourCard({ f, i, from, d, price }) {
 
 export default function FlavoursSection() {
   const narrow = useNarrow();
-  const price = usePrice();
+  const prices = useCatalogue();
   return (
     <section id="flavours" className="fl" aria-labelledby="fl-title">
       <div className="fl-head">
         <p className="st-eyebrow">Seven ways to crunch</p>
         <h2 id="fl-title">Pick your crunch</h2>
-        <p>Classic Salted banana chips are ready to order today. More banana flavours, plus potato, onion and bitter gourd chips, are on the way.</p>
+        <p>All seven are ready to order: Classic Salted made fresh for you, the rest packed and ready to ship. Every pack is 250 g.</p>
       </div>
       <ul className="fl-grid">
         {FLAVOURS.map((f, i) => {
           const cols = narrow ? 2 : 4, col = i % cols; // left half slides in from the left, right half from the right
           const from = col < cols / 2 ? -1 : 1;
           const d = (from < 0 ? col : cols - 1 - col) * 0.12;
-          return <FlavourCard key={f.key} f={f} i={i} from={from} d={d} price={price} />;
+          return <FlavourCard key={f.key} f={f} i={i} from={from} d={d} prices={prices} />;
         })}
       </ul>
     </section>

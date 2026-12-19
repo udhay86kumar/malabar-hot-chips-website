@@ -14,7 +14,7 @@ describe('full acceptance', () => {
     assert.equal(order.orderCode, 'BC1024');
     assert.equal(order.items[0].imageUrl, '/img/products/fresh-banana-chips.svg', 'order items carry the product thumbnail');
     const products = (await t.customer.get('/api/products')).body.products;
-    assert.ok(products.every((p) => /^\/img\/products\/.+\.svg$/.test(p.imageUrl)), 'every product has a thumbnail');
+    assert.ok(products.every((p) => /^\/img\/(products|home)\/.+\.(svg|webp)$/.test(p.imageUrl)), 'every product has a thumbnail');
     const item = order.items[0];
     assert.equal(item.preparationStatus, 'PENDING_SHOP_CONFIRMATION');
     assert.equal(item.requestedQuantity, 6);

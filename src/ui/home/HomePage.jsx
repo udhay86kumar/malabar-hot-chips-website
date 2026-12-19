@@ -224,9 +224,7 @@ function ProductCard({ card, product, loading, inCart, onAdd }) {
   else if (!product) {
     action = (
       <>
-        {card.soonPrice
-          ? <span className="hm-soon-price"><span className="hm-price">{rupees(card.soonPrice)}</span><span className="hm-soon">Coming soon</span></span>
-          : <span className="hm-soon">Coming soon to the shop</span>}
+        <span className="hm-soon">Coming soon to the shop</span>
         <button type="button" className="hm-btn hm-btn-disabled" disabled>Add to cart</button>
       </>
     );
@@ -619,6 +617,13 @@ export default function HomePage({ products, productsError, cart = {}, user, onA
   const cartCount = Object.values(cart).reduce((s, q) => s + q, 0);
   const banana = (products || []).find((p) => p.sku === 'FRESH-BANANA-250');
   const pickCategory = (id) => { setCategory(id); scrollToId('snacks', reduce); };
+  // links such as /#snacks and /#fresh (from the story page) land on their section once it has rendered
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || !/^[\w-]+$/.test(id)) return undefined;
+    const t = setTimeout(() => scrollToId(id, true), 350);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
