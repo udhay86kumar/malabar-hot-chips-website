@@ -8,6 +8,7 @@ import {
 import {
   Icon, ChipPiece, LeafPiece, ChilliPiece, MurukkuPiece, PeanutPiece, StepChoose, StepChooseType, StepDeliver,
 } from './art';
+import NewYearBanner from './NewYearBanner';
 import { Defs, SlicingScene, FryingScene, SeasoningScene, PackingScene, usePreloadKunju } from '../prep/scenes';
 
 const rupees = (paise) => {
@@ -622,6 +623,7 @@ export default function HomePage({ products, productsError, cart = {}, user, onA
       <LazyMotion features={domMax} strict>
         <div className="hm">
           <a className="hm-skip" href="#snacks" onClick={(e) => { e.preventDefault(); scrollToId('snacks', true); }}>Skip to snacks</a>
+          <NewYearBanner onOrder={() => scrollToId('snacks', reduce)} />
           <Nav cartCount={cartCount} user={user} onCheckout={onCheckout} onSignIn={onSignIn} onOrders={onOrders} reduce={reduce} />
           <main>
             <Hero reduce={reduce} />
