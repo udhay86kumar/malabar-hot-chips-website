@@ -8,18 +8,18 @@ afterEach(closeAll);
 const stepUrl = (o, i) => `/api/shop/orders/${o.id}/items/${i.id}/step`;
 
 describe('kitchen steps (drive the customer preparation animation)', () => {
-  test('100 g fresh banana chips at ₹50 are on the menu', async () => {
+  test('250 g fresh banana chips at ₹125 are on the menu', async () => {
     const t = await setup();
-    const p = (await t.customer.get('/api/products')).body.products.find((x) => x.sku === 'FRESH-BANANA-100');
+    const p = (await t.customer.get('/api/products')).body.products.find((x) => x.sku === 'FRESH-BANANA-250');
     assert.equal(p.name, 'Fresh Banana Chips');
-    assert.equal(p.unitLabel, '100 g pack');
-    assert.equal(p.price, 5000);
+    assert.equal(p.unitLabel, '250 g pack');
+    assert.equal(p.price, 12500);
     assert.equal(p.preparationType, 'FRESH');
   });
 
   test('steps only move forward, only while preparing, and only by the shop', async () => {
     const t = await setup();
-    const order = await t.placeOrder([{ productId: t.ids.freshBanana100Id, quantity: 2 }]);
+    const order = await t.placeOrder([{ productId: t.ids.freshBananaId, quantity: 2 }]);
     const item = order.items[0];
 
     let r = await t.shop.post(stepUrl(order, item), { step: 'FRYING' });
@@ -58,7 +58,7 @@ describe('kitchen steps (drive the customer preparation animation)', () => {
 
   test('shop may skip straight to ready for packing', async () => {
     const t = await setup();
-    const order = await t.placeOrder([{ productId: t.ids.freshBanana100Id, quantity: 1 }]);
+    const order = await t.placeOrder([{ productId: t.ids.freshBananaId, quantity: 1 }]);
     const item = order.items[0];
     await t.shop.post(t.decisionUrl(order, item), { decision: 'FULL', estimatedPreparationMinutes: 15 });
     await t.shop.post(t.statusUrl(order, item), { status: 'PREPARING' });

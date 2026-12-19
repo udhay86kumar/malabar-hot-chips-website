@@ -10,8 +10,8 @@ describe('public catalogue for the homepage', () => {
     const t = await setup();
     const r = await t.http.get('/api/products');
     assert.equal(r.status, 200);
-    const banana = r.body.products.find((p) => p.sku === 'FRESH-BANANA-100');
-    assert.equal(banana.price, 5000, '100 g banana chips are ₹50');
+    const banana = r.body.products.find((p) => p.sku === 'FRESH-BANANA-250');
+    assert.equal(banana.price, 12500, '250 g banana chips are ₹125');
     assert.deepEqual(Object.keys(banana).sort(),
       ['availableQuantity', 'id', 'imageUrl', 'name', 'preparationType', 'price', 'sku', 'unitLabel'], 'only public catalogue fields');
 

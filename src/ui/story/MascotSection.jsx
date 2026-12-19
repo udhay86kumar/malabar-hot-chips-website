@@ -28,7 +28,7 @@ const CONFETTI = Array.from({ length: 24 }, (_, i) => ({ x: (i * 37) % 100, d: (
 const FACTS = [
   { k: 'Nendran', title: 'The chips banana', text: 'Kerala chips are made from Nendran: a long, firm banana, fried while it is still raw.' },
   { k: 'Coconut oil', title: 'The Kerala way', text: 'Every batch is fried in coconut oil, the traditional way.' },
-  { k: '100 g', title: 'Packed the same day', text: 'Sliced thin, salted while hot, and sealed in 100 g packs the day they are fried.' },
+  { k: '250 g', title: 'Packed the same day', text: 'Sliced thin, salted while hot, and sealed in 250 g packs the day they are fried.' },
 ];
 
 // A few crumbs from the mouth; chips drop into the cup on a refill. Positions are % of Kunju's box.
@@ -220,7 +220,7 @@ export default function MascotSection() {
                 transition={{ type: 'spring', stiffness: 200, damping: 20, delay: reduce ? 0 : 0.9 }}>
                 <div>
                   <strong>Now it’s your turn!</strong>
-                  <p>Classic Salted · 100 g · <b>{price}</b></p>
+                  <p>Classic Salted · 250 g · <b>{price}</b></p>
                 </div>
                 <a className="ku-order" href="/#fresh">Order fresh</a>
               </m.div>

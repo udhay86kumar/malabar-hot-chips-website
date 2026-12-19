@@ -67,7 +67,7 @@ export function createSfx() {
     clink() { const t = now(); [2100, 3170, 4460].forEach((f, i) => tone(t, { from: f, peak: 0.07 / (i + 1), decay: 0.5 - i * 0.1 })); },
     // salt from the spoon, a soft rattle
     shake() { let t = now(); for (let i = 0; i < 7; i++) { burst(t, { type: 'highpass', freq: 5000, peak: 0.05, attack: 0.002, decay: 0.03 }); t += 0.04 + Math.random() * 0.03; } },
-    // the scale reaching 100 g
+    // the scale reaching 250 g
     beep() { const t = now(); tone(t, { type: 'square', from: 1760, peak: 0.05, decay: 0.12, lp: 3000 }); },
     // the heat sealer clamping, with a short hiss
     press() { const t = now(); tone(t, { from: 110, to: 60, peak: 0.35, decay: 0.15 }); burst(t + 0.05, { type: 'highpass', freq: 2500, peak: 0.1, attack: 0.05, decay: 0.4 }); },

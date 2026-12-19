@@ -19,7 +19,7 @@ describe('full acceptance', () => {
     assert.equal(item.preparationStatus, 'PENDING_SHOP_CONFIRMATION');
     assert.equal(item.requestedQuantity, 6);
     assert.equal(item.preparationType, 'FRESH');
-    assert.equal(item.originalPrice, 72000);
+    assert.equal(item.originalPrice, 75000);
 
     const res = await t.shop.post(t.decisionUrl(order, item), { decision: 'FULL', estimatedPreparationMinutes: 15 });
     assert.equal(res.status, 200, JSON.stringify(res.body));
@@ -27,8 +27,8 @@ describe('full acceptance', () => {
     assert.equal(decided.preparationStatus, 'SHOP_ACCEPTED');
     assert.equal(decided.acceptedQuantity, 6);
     assert.equal(decided.unavailableQuantity, 0);
-    assert.equal(decided.revisedPrice, 72000);
-    assert.equal(res.body.order.payableTotal, 72000);
+    assert.equal(decided.revisedPrice, 75000);
+    assert.equal(res.body.order.payableTotal, 75000);
     assert.equal((await t.stockOf(t.ids.freshBananaId)), 14, 'full quantity reserved');
     assert.ok((await t.notificationsOf(t.ids.customerId)).some((n) => n.type === 'ITEM_CONFIRMED'));
 
@@ -61,14 +61,14 @@ describe('partial acceptance', () => {
     assert.equal(offered.preparationStatus, 'AWAITING_CUSTOMER_APPROVAL');
     assert.equal(offered.acceptedQuantity, 4);
     assert.equal(offered.unavailableQuantity, 2);
-    assert.equal(offered.originalPrice, 72000);
-    assert.equal(offered.revisedPrice, 48000);
+    assert.equal(offered.originalPrice, 75000);
+    assert.equal(offered.revisedPrice, 50000);
     assert.equal(offered.estimatedPreparationMinutes, 15);
     assert.equal(offered.preparationType, 'FRESH', 'fresh item is never swapped for ready-made');
     assert.equal(offered.productId, t.ids.freshBananaId);
     assert.equal(offered.customerApprovedAt, null);
     assert.equal(res.body.order.status, 'AWAITING_CUSTOMER');
-    assert.equal(res.body.order.payableTotal, 72000, 'payable only changes after customer approval');
+    assert.equal(res.body.order.payableTotal, 75000, 'payable only changes after customer approval');
 
     const statuses = (await t.eventsOf(item.id)).map((e) => e.to_status);
     assert.deepEqual(statuses, ['PENDING_SHOP_CONFIRMATION', 'PARTIALLY_ACCEPTED', 'AWAITING_CUSTOMER_APPROVAL']);
@@ -79,7 +79,7 @@ describe('partial acceptance', () => {
     const n = (await t.notificationsOf(t.ids.customerId)).find((x) => x.type === 'PARTIAL_OFFER');
     assert.ok(n, 'customer notified');
     assert.match(n.body, /only 4 of the 6/);
-    assert.match(n.body, /₹480\.00/);
+    assert.match(n.body, /₹500\.00/);
     assert.match(n.body, /15 min/);
     assert.equal((await t.stockOf(t.ids.freshBananaId)), 16, 'offered quantity reserved once');
   });
@@ -106,7 +106,7 @@ describe('partial acceptance', () => {
       [{ acceptedQuantity: '4', unavailableQuantity: 2 }, 'acceptedQuantity'],
       [{ unavailableQuantity: 1 }, 'unavailableQuantity'],
       [{ unavailableQuantity: undefined }, 'unavailableQuantity'],
-      [{ revisedPrice: 48001 }, 'revisedPrice'],
+      [{ revisedPrice: 50001 }, 'revisedPrice'],
       [{ revisedPrice: 0 }, 'revisedPrice'],
       [{ revisedPrice: 480.5 }, 'revisedPrice'],
       [{ estimatedPreparationMinutes: 0 }, 'estimatedPreparationMinutes'],
@@ -161,8 +161,8 @@ describe('customer approval', () => {
     const o = res.body.order;
     assert.equal(o.items[0].preparationStatus, 'CUSTOMER_ACCEPTED');
     assert.ok(o.items[0].customerApprovedAt);
-    assert.equal(o.payableTotal, 48000);
-    assert.equal(o.payment.codAmountDue, 48000);
+    assert.equal(o.payableTotal, 50000);
+    assert.equal(o.payment.codAmountDue, 50000);
     assert.ok((await t.notificationsOf(t.ids.shopkeeperId)).some((n) => n.type === 'OFFER_ACCEPTED'));
     assert.equal((await t.eventsOf(item.id)).at(-1).actor_role, 'CUSTOMER');
 
@@ -177,7 +177,7 @@ describe('customer approval', () => {
     const final = (await t.customer.get(`/api/orders/${order.id}`)).body.order;
     assert.equal(final.status, 'DELIVERED');
     assert.equal(final.payment.status, 'COLLECTED');
-    assert.equal(final.payment.codAmountDue, 48000);
+    assert.equal(final.payment.codAmountDue, 50000);
     assert.equal((await t.stockOf(t.ids.freshBananaId)), 16);
   });
 
@@ -337,9 +337,9 @@ describe('payment consistency', () => {
   test('online (authorize then capture): captures only the approved amount for a mixed cart', async () => {
     const t = await setup();
     const order = await t.placeOrder([{ productId: t.ids.freshBananaId, quantity: 6 }, { productId: t.ids.readyBananaId, quantity: 1 }], 'ONLINE');
-    assert.equal(order.originalTotal, 81000);
+    assert.equal(order.originalTotal, 84000);
     assert.equal(order.payment.status, 'AUTHORIZED');
-    assert.equal(order.payment.authorizedAmount, 81000);
+    assert.equal(order.payment.authorizedAmount, 84000);
     const [freshItem, readyItem] = order.items;
 
     await t.shop.post(t.decisionUrl(order, readyItem), { decision: 'FULL', estimatedPreparationMinutes: 5 });
@@ -355,11 +355,11 @@ describe('payment consistency', () => {
     assert.equal(o.items[1].preparationStatus, 'PREPARING');
 
     o = (await t.customer.post(t.acceptUrl(order, freshItem))).body.order;
-    assert.equal(o.payableTotal, 57000);
+    assert.equal(o.payableTotal, 59000);
     assert.equal(o.payment.status, 'CAPTURED');
-    assert.equal(o.payment.capturedAmount, 57000);
+    assert.equal(o.payment.capturedAmount, 59000);
     const intent = [...t.gateway.intents.values()][0];
-    assert.equal(intent.captured, 57000);
+    assert.equal(intent.captured, 59000);
     assert.ok(intent.captured <= intent.authorized);
 
     // Further status changes never move money again.
@@ -384,14 +384,14 @@ describe('payment consistency', () => {
     const t = await setup({ captureAtCheckout: true });
     const order = await t.placeOrder(fresh6(t.ids), 'ONLINE');
     assert.equal(order.payment.status, 'CAPTURED');
-    assert.equal(order.payment.capturedAmount, 72000);
+    assert.equal(order.payment.capturedAmount, 75000);
     const item = order.items[0];
     await t.shop.post(t.decisionUrl(order, item), t.partialBody);
     let o = (await t.customer.get(`/api/orders/${order.id}`)).body.order;
     assert.equal(o.payment.refundedAmount, 0, 'no refund before the customer decides');
 
     o = (await t.customer.post(t.acceptUrl(order, item))).body.order;
-    assert.equal(o.payment.refundedAmount, 24000);
+    assert.equal(o.payment.refundedAmount, 25000);
     assert.equal(o.payment.status, 'PARTIALLY_REFUNDED');
     for (const status of ['PREPARING', 'READY_FOR_PACKING', 'PACKED']) await t.shop.post(t.statusUrl(order, item), { status });
     o = (await t.customer.get(`/api/orders/${order.id}`)).body.order;
@@ -402,14 +402,14 @@ describe('payment consistency', () => {
   test('COD: amount due follows approved items only', async () => {
     const t = await setup();
     const order = await t.placeOrder([{ productId: t.ids.freshBananaId, quantity: 6 }, { productId: t.ids.freshJackfruitId, quantity: 2 }], 'COD');
-    assert.equal(order.payment.codAmountDue, 108000);
+    assert.equal(order.payment.codAmountDue, 111000);
     const [banana, jack] = order.items;
     await t.shop.post(t.decisionUrl(order, banana), t.partialBody);
     await t.shop.post(t.decisionUrl(order, jack), { decision: 'REJECT' });
     let o = (await t.customer.get(`/api/orders/${order.id}`)).body.order;
-    assert.equal(o.payment.codAmountDue, 72000, 'pending offer still at original price, rejected item removed');
+    assert.equal(o.payment.codAmountDue, 75000, 'pending offer still at original price, rejected item removed');
     o = (await t.customer.post(t.acceptUrl(order, banana))).body.order;
-    assert.equal(o.payment.codAmountDue, 48000);
+    assert.equal(o.payment.codAmountDue, 50000);
   });
 });
 

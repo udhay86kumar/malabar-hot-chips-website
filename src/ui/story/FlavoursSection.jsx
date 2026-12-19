@@ -10,7 +10,7 @@ import { useSound } from './soundContext';
  * sound is on).
  *
  * Only Classic Salted is a confirmed product: it shows the catalogue price for Fresh Banana Chips
- * 100 g (₹50 until the catalogue answers) and links to the shop. The rest say "Coming soon", with no
+ * 250 g (₹125 until the catalogue answers) and links to the shop. The rest say "Coming soon", with no
  * price and no order button, until they are in the shop.
  */
 
@@ -24,7 +24,7 @@ const FLAVOURS = [
   { key: 'onion', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57', size: null },
   { key: 'bittergourd', name: 'Bitter Gourd Chips', note: 'Crisp pavakka rings', text: 'Thin bitter gourd rings, fried until crisp.', heat: 0, colour: '#4E7A1F', size: null, chip: '#B28B36' },
 ];
-const SKU = 'FRESH-BANANA-100';
+const SKU = 'FRESH-BANANA-250';
 const rupees = (paise) => `₹${Number.isInteger(paise / 100) ? paise / 100 : (paise / 100).toFixed(2)}`;
 
 function useNarrow(q = '(max-width: 760px)') {
@@ -48,7 +48,7 @@ export function usePrice() {
     }).catch(() => {});
     return () => { live = false; };
   }, []);
-  return price == null ? '₹50' : rupees(price);
+  return price == null ? '₹125' : rupees(price);
 }
 
 function MiniChip({ fill = '#F2C14E' }) {
@@ -127,7 +127,7 @@ function FlavourCard({ f, i, from, d, price }) {
         <p className="fl-note">{f.note}</p>
         <h3>{f.name}</h3>
         <p className="fl-text">{f.text}</p>
-        <div className="fl-meta"><Heat f={f} />{f.size !== null && <span className="fl-tag">100 g</span>}</div>
+        <div className="fl-meta"><Heat f={f} />{f.size !== null && <span className="fl-tag">250 g</span>}</div>
         {f.ready ? (
           <div className="fl-buy">
             <span className="fl-price">{price}</span>

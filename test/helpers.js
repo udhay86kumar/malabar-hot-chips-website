@@ -72,7 +72,7 @@ async function setup({ captureAtCheckout = false, persistGateway = false, config
   const eventsOf = (itemId) => db.query('SELECT * FROM order_item_events WHERE order_item_id = $1 ORDER BY id', [itemId]);
 
   // BC1024 scenario: 6 packs requested, shop can make 4 for ₹480 in 15 minutes.
-  const partialBody = { decision: 'PARTIAL', acceptedQuantity: 4, unavailableQuantity: 2, revisedPrice: 48000, estimatedPreparationMinutes: 15, note: 'Only 4 packs of fresh bananas left today' };
+  const partialBody = { decision: 'PARTIAL', acceptedQuantity: 4, unavailableQuantity: 2, revisedPrice: 50000, estimatedPreparationMinutes: 15, note: 'Only 4 packs of fresh bananas left today' };
 
   return {
     db, clock, gateway, app, ids, http, tokens, as, customer, shop, placeOrder,

@@ -116,7 +116,7 @@ ${f.note2 === '' ? '' : `<text x="313" y="323" text-anchor="middle" font-family=
 <path d="M44 392 C120 386 220 380 296 378" fill="none" stroke="${C.gold}" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
 ${embed('mascot/pose-wave.svg', 270, 336, 120, 168)}
 <g clip-path="url(#bag)"><path d="M0 470 H400 V500 H0 Z" fill="${C.cream}"/><path d="M0 470 H400 V486 H0 Z" fill="${C.gold}"/><path d="M0 491 H400" stroke="${C.maroon}" stroke-width="2.5"/></g>
-<circle cx="62" cy="448" r="27" fill="${C.cream}" stroke="${C.gold}" stroke-width="3"/><text x="62" y="444" text-anchor="middle" font-family="system-ui" font-size="7.5" font-weight="700" letter-spacing="1" fill="${C.ink}">NET WT</text><text x="62" y="460" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="16" fill="${C.ink}">100 g</text>
+<circle cx="62" cy="448" r="27" fill="${C.cream}" stroke="${C.gold}" stroke-width="3"/><text x="62" y="444" text-anchor="middle" font-family="system-ui" font-size="7.5" font-weight="700" letter-spacing="1" fill="${C.ink}">NET WT</text><text x="62" y="460" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="16" fill="${C.ink}">250 g</text>
 <text x="200" y="483" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="9.5" letter-spacing="2.6" fill="${C.ink}">FRESHLY MADE IN PALLAVARAM</text>
 ${crimpBand(14, 62)}${crimpBand(500, 548)}
 ${shading('bag')}
@@ -157,7 +157,7 @@ ${nut.map((r, i) => `<path d="M60 ${298 + i * 20} H214" stroke="${C.ink}" stroke
 ${T(234, 290, 10.5, 0, 'font-weight="800"')}Ingredients</text>
 ${T(234, 305, 9.5)}${ph('[confirm]')} Raw Nendran</text>${T(234, 318, 9.5)}banana, coconut oil, salt.</text>
 ${T(234, 340, 10.5, 0, 'font-weight="800"')}Store</text>${T(234, 355, 9.5)}Cool, dry place. Seal after</text>${T(234, 368, 9.5)}opening. Best eaten fresh.</text>
-${T(234, 390, 9.5, 0, 'font-weight="800"')}MRP ₹50.00</text>${T(234, 402, 8.5)}incl. of all taxes · 100 g</text>
+${T(234, 390, 9.5, 0, 'font-weight="800"')}MRP ₹125.00</text>${T(234, 402, 8.5)}incl. of all taxes · 250 g</text>
 ${T(52, 428, 9)}FSSAI Lic. No. ${ph('[ add licence no. ]')}</text>
 ${T(52, 442, 9)}Packed on / Best before: ${ph('[ printed on crimp ]')}</text>
 ${T(52, 456, 9)}Made by Malabar Hot Chips · ${ph('[ full address ]')}</text>
@@ -178,7 +178,7 @@ if (process.argv[2]) {
   const lab = (t) => `<div style="font:700 13px system-ui;letter-spacing:.18em;color:${C.maroon};margin:6px 0 12px">${t}</div>`;
   const html = `<html><body style="margin:0;background:#EFE7D6;color:${C.ink};font-family:Georgia,serif"><div style="padding:34px 44px">
 <div style="font:700 13px system-ui;letter-spacing:.2em;color:${C.maroon}">MALABAR HOT CHIPS · PACKET</div>
-<div style="font-size:34px;font-weight:700;margin-top:6px">The pillow pouch, 100 g</div>
+<div style="font-size:34px;font-weight:700;margin-top:6px">The pillow pouch, 250 g</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:22px;margin-top:18px">
 ${card(lab('FRONT · CLASSIC SALTED') + `<img src="${u('front-classic.svg')}" style="width:100%;filter:drop-shadow(0 18px 18px #0003)">`)}
 ${card(lab('BACK') + `<img src="${u('back-classic.svg')}" style="width:100%;filter:drop-shadow(0 18px 18px #0003)">`)}

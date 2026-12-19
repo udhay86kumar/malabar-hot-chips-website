@@ -298,7 +298,7 @@ function FreshScene({ stage, reduce, price }) {
   if (stage === 'slice') return <SlicingScene reduce={reduce} />;
   if (stage === 'pan' || stage === 'golden') return <FryingScene reduce={reduce} phase={stage} />;
   if (stage === 'season') return <SeasoningScene reduce={reduce} />;
-  return <PackingScene weight="100 g" price={price} reduce={reduce} />;
+  return <PackingScene weight="250 g" price={price} reduce={reduce} />;
 }
 
 function FreshExperience({ reduce, bananaProduct, onAdd }) {
@@ -318,7 +318,7 @@ function FreshExperience({ reduce, bananaProduct, onAdd }) {
 
   // "Into the pan" and "Turning golden" share one frying scene so the slices keep colouring.
   const sceneKey = stage.key === 'pan' || stage.key === 'golden' ? 'fry' : stage.key;
-  const price = bananaProduct ? rupees(bananaProduct.price) : '₹50';
+  const price = bananaProduct ? rupees(bananaProduct.price) : '₹125';
 
   return (
     <Section id="fresh" className="hm-fresh" eyebrow="Freshly prepared experience" title="Watch your banana chips come to life"
@@ -371,7 +371,7 @@ function FreshExperience({ reduce, bananaProduct, onAdd }) {
           </div>
           {bananaProduct && bananaProduct.availableQuantity > 0 && (
             <button type="button" className="hm-btn hm-btn-primary" onClick={() => onAdd(bananaProduct)}>
-              <Icon name="flame" /> Add fresh Banana Chips 100 g · {rupees(bananaProduct.price)}
+              <Icon name="flame" /> Add fresh Banana Chips 250 g · {rupees(bananaProduct.price)}
             </button>
           )}
         </m.div>
@@ -501,7 +501,7 @@ function StoryBand({ reduce }) {
         <div className="hm-storyband-copy">
           <p className="hm-storyband-kicker">The Malabar Hot Chips story</p>
           <h2 id="storyband-title">Meet Kunju and see how our banana chips are made.</h2>
-          <p>From Nendran bananas to hot coconut oil to a sealed 100 g packet, told in a short story you can scroll through.</p>
+          <p>From Nendran bananas to hot coconut oil to a sealed 250 g packet, told in a short story you can scroll through.</p>
           <span className="hm-btn hm-storyband-btn">Watch the story <Icon name="chevron" /></span>
         </div>
         <div className="hm-storyband-art" aria-hidden="true">
@@ -615,7 +615,7 @@ export default function HomePage({ products, productsError, cart = {}, user, onA
   const [category, setCategory] = useState('all');
   const [policy, setPolicy] = useState(null);
   const cartCount = Object.values(cart).reduce((s, q) => s + q, 0);
-  const banana = (products || []).find((p) => p.sku === 'FRESH-BANANA-100');
+  const banana = (products || []).find((p) => p.sku === 'FRESH-BANANA-250');
   const pickCategory = (id) => { setCategory(id); scrollToId('snacks', reduce); };
 
   return (

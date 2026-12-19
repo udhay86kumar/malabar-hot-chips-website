@@ -15,7 +15,7 @@ const DURATION = 24; // seconds for the whole film, slice to sealed packet
 const STEPS = [
   { key: 'fry', n: '01', title: 'Slice & fry', text: 'Nendran bananas, sliced thin, straight into hot coconut oil.' },
   { key: 'lift', n: '02', title: 'Lift & salt', text: 'Lifted out golden and salted while still hot.' },
-  { key: 'pack', n: '03', title: 'Pack', text: '100 g in every packet, sealed the same day.' },
+  { key: 'pack', n: '03', title: 'Pack', text: '250 g in every packet, sealed the same day.' },
 ];
 // Windows (0..1 of the section's progress): [start, end] of each station's own animation, and the camera's holds and pans.
 const WIN = [[0, 0.38], [0.43, 0.68], [0.73, 1]];
@@ -351,7 +351,7 @@ function SaltGrain({ fall, i }) {
 /* ---------- 03 pack ---------- */
 
 function PackStation({ lp }) {
-  const grams = useTransform(lp, [0.12, 0.58], [0, 100], { clamp: true });
+  const grams = useTransform(lp, [0.12, 0.58], [0, 250], { clamp: true });
   const gramsText = useTransform(grams, (g) => `${Math.round(g)} g`);
   const pour = useTransform(lp, [0.08, 0.14, 0.56, 0.62], [0, 1, 1, 0]);
   const scoopTilt = useTransform(lp, [0.04, 0.14, 0.56, 0.64], [0, 48, 48, 0]);

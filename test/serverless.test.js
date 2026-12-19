@@ -15,9 +15,9 @@ describe('serverless deployment', () => {
     t.gateway.memory.intents.clear(); // a different instance would have no memory of the authorization
     const res = await t.customer.post(t.acceptUrl(order, freshItem));
     assert.equal(res.status, 200, JSON.stringify(res.body));
-    assert.equal(res.body.order.payment.capturedAmount, 57000);
+    assert.equal(res.body.order.payment.capturedAmount, 59000);
     const intent = await t.db.one('SELECT authorized, captured, status FROM mock_gateway_intents');
-    assert.deepEqual(intent, { authorized: 81000, captured: 57000, status: 'CAPTURED' });
+    assert.deepEqual(intent, { authorized: 84000, captured: 59000, status: 'CAPTURED' });
   });
 
   test('concurrent duplicate requests apply once', async () => {
