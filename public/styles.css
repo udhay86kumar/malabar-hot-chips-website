@@ -268,6 +268,8 @@ label.field input[aria-invalid="true"] { border-color: var(--danger); }
 @keyframes toastin { from { transform: translateY(12px); opacity: 0; } }
 @keyframes toastout { to { transform: translateX(30px); opacity: 0; } }
 body.has-cart .toasts { bottom: 6.5rem; }
+/* keep the last product clear of the cart bar, whose height grows on phones */
+body.has-cart .main { padding-bottom: calc(var(--cart-h, 6rem) + 2rem); }
 
 /* ---------- misc ---------- */
 .timeline { list-style: none; padding: 0; margin: .6rem 0 0; font-size: .85rem; }

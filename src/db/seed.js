@@ -25,8 +25,8 @@ async function seed(db, { password = DEMO_PASSWORD } = {}) {
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [shop, sku, name, unit, price, type, qty, image]);
     const img = (f) => `/img/products/${f}.svg`;
     ids.freshBananaId = await product(shopId, 'FRESH-BANANA-250', 'Fresh Banana Chips', '250 g pack', 12500, 'FRESH', 20, img('fresh-banana-chips'));
-    ids.freshJackfruitId = await product(shopId, 'FRESH-JACK-250', 'Fresh Jackfruit Chips', '250 g pack', 18000, 'FRESH', 10, img('fresh-jackfruit-chips'));
-    ids.readyBananaId = await product(shopId, 'RM-BANANA-200', 'Banana Chips (ready-made)', '200 g pack', 9000, 'READY_MADE', 50, img('ready-banana-chips'));
+    ids.freshJackfruitId = await product(shopId, 'FRESH-JACK-250', 'Fresh Jackfruit Chips', '250 g pack', 12500, 'FRESH', 10, img('fresh-jackfruit-chips'));
+    ids.readyBananaId = await product(shopId, 'RM-BANANA-200', 'Banana Chips (ready-made)', '250 g pack', 12500, 'READY_MADE', 50, img('ready-banana-chips'));
     ids.otherShopProductId = await product(otherShopId, 'KS-MIXTURE', 'Kerala Mixture', '250 g pack', 8000, 'READY_MADE', 30, img('kerala-mixture'));
     return ids;
   });

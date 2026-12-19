@@ -9,9 +9,9 @@ import { useSound } from './soundContext';
  * card, then bobs gently. Hover or tap a pack: it lifts and a few chips pop out (with a crunch when
  * sound is on).
  *
- * Only Classic Salted is a confirmed product: it shows the catalogue price for Fresh Banana Chips
- * 250 g (₹125 until the catalogue answers) and links to the shop. The rest say "Coming soon", with no
- * price and no order button, until they are in the shop.
+ * Only Classic Salted is in the shop: it shows the catalogue price for Fresh Banana Chips 250 g
+ * (₹125 until the catalogue answers) and links to the shop. All chips share that price, so the rest show
+ * 250 g and the same price, but say "Coming soon" with no order button until they are in the shop.
  */
 
 const FLAVOURS = [
@@ -19,10 +19,9 @@ const FLAVOURS = [
   { key: 'pepper', name: 'Kerala Pepper', note: 'Cracked black pepper', text: 'A warm, slow heat from cracked black pepper.', heat: 2, colour: '#2A241C' },
   { key: 'chilli', name: 'Chilli Masala', note: 'Kashmiri chilli, curry leaf', text: 'Red chilli masala and curry leaf for a bold crunch.', heat: 3, colour: '#A3301F' },
   { key: 'jaggery', name: 'Sharkara Varatti', note: 'Jaggery-coated, ginger', text: 'Thick-cut pieces glazed in jaggery with a hint of ginger.', heat: 0, sweet: true, colour: '#6B3F1A' },
-  // beyond banana: pack size and price to come from the shop, so no size tag yet
-  { key: 'potato', name: 'Potato Chips', note: 'Thin-sliced, extra crisp', text: 'Thin potato slices, fried golden and crisp.', heat: 0, colour: '#B8651B', size: null, chip: '#F6DA7E' },
-  { key: 'onion', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57', size: null },
-  { key: 'bittergourd', name: 'Bitter Gourd Chips', note: 'Crisp pavakka rings', text: 'Thin bitter gourd rings, fried until crisp.', heat: 0, colour: '#4E7A1F', size: null, chip: '#B28B36' },
+  { key: 'potato', name: 'Potato Chips', note: 'Thin-sliced, extra crisp', text: 'Thin potato slices, fried golden and crisp.', heat: 0, colour: '#B8651B', chip: '#F6DA7E' },
+  { key: 'onion', name: 'Onion Chips', note: 'Savoury onion seasoning', text: 'A crisp crunch with a savoury onion seasoning.', heat: 0, colour: '#6E2A57' },
+  { key: 'bittergourd', name: 'Bitter Gourd Chips', note: 'Crisp pavakka rings', text: 'Thin bitter gourd rings, fried until crisp.', heat: 0, colour: '#4E7A1F', chip: '#B28B36' },
 ];
 const SKU = 'FRESH-BANANA-250';
 const rupees = (paise) => `₹${Number.isInteger(paise / 100) ? paise / 100 : (paise / 100).toFixed(2)}`;
@@ -127,14 +126,14 @@ function FlavourCard({ f, i, from, d, price }) {
         <p className="fl-note">{f.note}</p>
         <h3>{f.name}</h3>
         <p className="fl-text">{f.text}</p>
-        <div className="fl-meta"><Heat f={f} />{f.size !== null && <span className="fl-tag">250 g</span>}</div>
+        <div className="fl-meta"><Heat f={f} /><span className="fl-tag">250 g</span></div>
         {f.ready ? (
           <div className="fl-buy">
             <span className="fl-price">{price}</span>
             <a className="fl-order" href="/#fresh">Order fresh</a>
           </div>
         ) : (
-          <div className="fl-buy"><span className="fl-soon">Coming soon</span></div>
+          <div className="fl-buy"><span className="fl-price is-soon">{price}</span><span className="fl-soon">Coming soon</span></div>
         )}
       </div>
      </m.div>

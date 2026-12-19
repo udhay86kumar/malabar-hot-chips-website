@@ -337,9 +337,9 @@ describe('payment consistency', () => {
   test('online (authorize then capture): captures only the approved amount for a mixed cart', async () => {
     const t = await setup();
     const order = await t.placeOrder([{ productId: t.ids.freshBananaId, quantity: 6 }, { productId: t.ids.readyBananaId, quantity: 1 }], 'ONLINE');
-    assert.equal(order.originalTotal, 84000);
+    assert.equal(order.originalTotal, 87500);
     assert.equal(order.payment.status, 'AUTHORIZED');
-    assert.equal(order.payment.authorizedAmount, 84000);
+    assert.equal(order.payment.authorizedAmount, 87500);
     const [freshItem, readyItem] = order.items;
 
     await t.shop.post(t.decisionUrl(order, readyItem), { decision: 'FULL', estimatedPreparationMinutes: 5 });
@@ -355,11 +355,11 @@ describe('payment consistency', () => {
     assert.equal(o.items[1].preparationStatus, 'PREPARING');
 
     o = (await t.customer.post(t.acceptUrl(order, freshItem))).body.order;
-    assert.equal(o.payableTotal, 59000);
+    assert.equal(o.payableTotal, 62500);
     assert.equal(o.payment.status, 'CAPTURED');
-    assert.equal(o.payment.capturedAmount, 59000);
+    assert.equal(o.payment.capturedAmount, 62500);
     const intent = [...t.gateway.intents.values()][0];
-    assert.equal(intent.captured, 59000);
+    assert.equal(intent.captured, 62500);
     assert.ok(intent.captured <= intent.authorized);
 
     // Further status changes never move money again.
@@ -375,8 +375,8 @@ describe('payment consistency', () => {
     await t.shop.post(t.decisionUrl(order, readyItem), { decision: 'FULL', estimatedPreparationMinutes: 5 });
     await t.shop.post(t.decisionUrl(order, freshItem), t.partialBody);
     const o = (await t.customer.post(t.declineUrl(order, freshItem))).body.order;
-    assert.equal(o.payableTotal, 9000);
-    assert.equal(o.payment.capturedAmount, 9000);
+    assert.equal(o.payableTotal, 12500);
+    assert.equal(o.payment.capturedAmount, 12500);
     assert.equal(o.status, 'CONFIRMED');
   });
 
@@ -402,7 +402,7 @@ describe('payment consistency', () => {
   test('COD: amount due follows approved items only', async () => {
     const t = await setup();
     const order = await t.placeOrder([{ productId: t.ids.freshBananaId, quantity: 6 }, { productId: t.ids.freshJackfruitId, quantity: 2 }], 'COD');
-    assert.equal(order.payment.codAmountDue, 111000);
+    assert.equal(order.payment.codAmountDue, 100000);
     const [banana, jack] = order.items;
     await t.shop.post(t.decisionUrl(order, banana), t.partialBody);
     await t.shop.post(t.decisionUrl(order, jack), { decision: 'REJECT' });

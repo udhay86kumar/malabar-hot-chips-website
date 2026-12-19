@@ -145,7 +145,7 @@ export default function NewYearBanner({ onOrder }) {
               {/* the shop's New Year offer; the shop packs the free packet, prices don't change */}
               <p className="ny-offer">
                 <span className="ny-gift" aria-hidden="true">🎁</span>
-                <span className="ny-offer-full">Buy 1 kg Banana Chips, get a <b>50 g pack free</b></span>
+                <span className="ny-offer-full">Buy 1 kg of any chips, get a <b>50 g pack free</b></span>
                 <span className="ny-offer-short">Buy 1 kg, get <b>50 g free</b></span>
               </p>
             </div>

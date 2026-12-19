@@ -170,6 +170,7 @@ a { color: inherit; }
 .fl-order:hover { background: #173B2C; }
 .fl-order:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .fl-soon { font: 700 13px var(--sans); color: var(--maroon); letter-spacing: .04em; }
+.fl-price.is-soon { color: #8a7a60; }
 @media (max-width: 760px) {
   .fl-grid { --cols: 2; --gap: 12px; row-gap: 34px; }
   .fl-packzone { height: 170px; margin-bottom: -38px; }

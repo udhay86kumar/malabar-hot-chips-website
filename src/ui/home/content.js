@@ -3,8 +3,12 @@
  *
  * Everything marked PLACEHOLDER must be replaced with the shop's real details before launch.
  * Product cards are linked to the live catalogue by SKU: a card shows a price and an
- * "Add to cart" button only when its SKU exists in /api/products. Prices are never written here.
+ * "Add to cart" button only when its SKU exists in /api/products. The one price written here is the
+ * shop's confirmed price for every chips pack (250 g for ₹125), shown on chips that are coming soon.
  */
+
+/** All chips sell at the same confirmed price: a 250 g pack for ₹125 (in paise). */
+export const CHIPS_PACK = { weight: '250 g', price: 12500 };
 
 export const SHOP = {
   name: 'Malabar Hot Chips',
@@ -41,12 +45,12 @@ export const FEATURED = [
   },
   {
     key: 'potato', sku: null, category: 'chips', label: 'Chips',
-    name: 'Potato Chips', image: '/img/home/potato-chips.webp',
+    name: 'Potato Chips', weight: CHIPS_PACK.weight, soonPrice: CHIPS_PACK.price, image: '/img/home/potato-chips.webp',
     blurb: 'Thin, crisp potato slices with a light chilli dusting.',
   },
   {
     key: 'tapioca', sku: null, category: 'chips', label: 'Chips',
-    name: 'Tapioca Chips', image: '/img/home/tapioca-chips.webp',
+    name: 'Tapioca Chips', weight: CHIPS_PACK.weight, soonPrice: CHIPS_PACK.price, image: '/img/home/tapioca-chips.webp',
     blurb: 'Crunchy kappa chips tossed in red masala.',
   },
   {

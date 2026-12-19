@@ -224,7 +224,9 @@ function ProductCard({ card, product, loading, inCart, onAdd }) {
   else if (!product) {
     action = (
       <>
-        <span className="hm-soon">Coming soon to the shop</span>
+        {card.soonPrice
+          ? <span className="hm-soon-price"><span className="hm-price">{rupees(card.soonPrice)}</span><span className="hm-soon">Coming soon</span></span>
+          : <span className="hm-soon">Coming soon to the shop</span>}
         <button type="button" className="hm-btn hm-btn-disabled" disabled>Add to cart</button>
       </>
     );
