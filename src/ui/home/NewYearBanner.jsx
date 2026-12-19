@@ -56,9 +56,31 @@ function Countdown({ ms }) {
 /* deterministic confetti, string lights and firework spots */
 const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
   left: (i * 37) % 100, delay: ((i * 0.53) % 6).toFixed(2), dur: (5 + (i % 5) * 0.9).toFixed(1),
-  color: ['#F2C14E', '#FBF7EC', '#E98A5B', '#B2DC62', '#F6D77C'][i % 5], rot: (i * 47) % 360, w: 4 + (i % 3) * 2,
+  color: ['#F2C14E', '#FBF7EC', '#F472B6', '#5EEAD4', '#F6D77C'][i % 5], rot: (i * 47) % 360, w: 4 + (i % 3) * 2,
 }));
 const LIGHTS = 36;
+const STARS = Array.from({ length: 40 }, (_, i) => ({ x: (i * 53) % 100, y: (i * 29) % 70, s: 1 + (i % 3) * 0.6, d: ((i * 0.37) % 3).toFixed(2) }));
+/** Coconut palm silhouettes along the bottom edge, Kerala night. */
+function Palms() {
+  const palm = (x, h, flip) => {
+    const top = 60 - h, tx = x + (flip ? -8 : 8);
+    return (
+      <g key={x}>
+        <path d={`M${x} 60 Q${x + (flip ? -2 : 2)} ${60 - h / 2} ${tx} ${top}`} stroke="#060c1f" strokeWidth="2.6" fill="none" />
+        {[-150, -110, -70, -30, 10].map((a) => {
+          const r = (a * Math.PI) / 180, L = 15;
+          return <path key={a} d={`M${tx} ${top} q${Math.cos(r) * L * 0.6} ${Math.sin(r) * L * 0.6 - 3} ${Math.cos(r) * L} ${Math.sin(r) * L + 4}`} stroke="#060c1f" strokeWidth="3" fill="none" strokeLinecap="round" />;
+        })}
+      </g>
+    );
+  };
+  return (
+    <svg className="ny-palms" viewBox="0 0 400 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 60 L0 52 Q60 46 120 51 T240 50 T400 52 L400 60 Z" fill="#060c1f" />
+      {palm(18, 34, false)}{palm(44, 26, true)}{palm(356, 36, true)}{palm(384, 27, false)}
+    </svg>
+  );
+}
 // only at the far ends, clear of the text (the content is centred in at most 1200px)
 const BURSTS = [[2.5, 35, 0], [7, 68, 0.35], [5, 22, 0.7], [91, 30, 0.15], [95.5, 72, 0.5], [93, 20, 0.85]];
 
@@ -70,7 +92,7 @@ function Bursts({ big }) {
         <svg key={i} className="ny-burst" viewBox="0 0 40 40" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d + (big ? 0 : i * 0.8)}s` }}>
           {Array.from({ length: 12 }, (_, k) => {
             const a = (k / 12) * Math.PI * 2;
-            return <line key={k} x1={20 + Math.cos(a) * 5} y1={20 + Math.sin(a) * 5} x2={20 + Math.cos(a) * 17} y2={20 + Math.sin(a) * 17} stroke={['#F2C14E', '#FBF7EC', '#E98A5B'][k % 3]} />;
+            return <line key={k} x1={20 + Math.cos(a) * 5} y1={20 + Math.sin(a) * 5} x2={20 + Math.cos(a) * 17} y2={20 + Math.sin(a) * 17} stroke={['#F2C14E', '#FBF7EC', '#F472B6', '#5EEAD4'][(k + i) % 4]} />;
           })}
           <circle cx="20" cy="20" r="2.4" fill="#FFF3C4" />
         </svg>
@@ -99,6 +121,10 @@ export default function NewYearBanner({ onOrder }) {
       {inWindow && !closed && (
         <m.aside className={`ny ${after ? 'is-after' : ''}`} aria-label="New Year" key="ny"
           initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }}>
+          <div className="ny-stars" aria-hidden="true">
+            {STARS.map((t, i) => <i key={i} style={{ left: `${t.x}%`, top: `${t.y}%`, width: t.s * 2, height: t.s * 2, animationDelay: `${t.d}s` }} />)}
+          </div>
+          <Palms />
           <div className="ny-confetti" aria-hidden="true">
             {CONFETTI.map((c, i) => (
               <i key={i} style={{ left: `${c.left}%`, background: c.color, width: c.w, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, '--r': `${c.rot}deg` }} />
@@ -110,7 +136,7 @@ export default function NewYearBanner({ onOrder }) {
             {Array.from({ length: LIGHTS }, (_, i) => <span key={i} style={{ animationDelay: `${(i % 4) * 0.4}s` }} />)}
           </div>
           <div className="ny-inner">
-            <img className="ny-kunju" src="/img/kunju/party.svg" alt="" width="84" height="84" />
+            <img className="ny-kunju" src="/img/kunju/party.svg" alt="" width="120" height="120" />
             <div className="ny-text">
               <p className="ny-ta" lang="ta"><span className="ny-ta-full">{TAMIL}</span><span className="ny-ta-short">{TAMIL_SHORT}</span></p>
               <p className="ny-msg">

@@ -334,27 +334,28 @@
 }
 
 /* ---------- seasonal: New Year strip above the nav ---------- */
-.ny { position: relative; overflow: hidden; background: linear-gradient(100deg, #12352a 0%, #1f4d3a 45%, #5b1a24 100%); color: #fbf7ec; }
-.ny::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 160% at 50% 0%, rgba(242, 193, 78, .2), transparent 70%); }
-.ny-inner { position: relative; z-index: 2; width: min(1200px, 100% - 6rem); margin-inline: auto; min-height: 68px; padding: .5rem 0 .45rem; display: flex; align-items: center; justify-content: center; gap: .6rem 1.3rem; }
-.ny-kunju { width: 72px; height: 72px; margin: -6px 0 -16px; align-self: flex-end; transform-origin: 50% 100%; animation: ny-wave 2.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+.ny { position: relative; overflow: hidden; background: radial-gradient(70% 120% at 50% 120%, #33275e 0%, transparent 60%), linear-gradient(180deg, #070f2b 0%, #101c45 55%, #1c2257 100%); color: #fbf7ec; }
+.ny::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 90% at 50% 100%, rgba(242, 193, 78, .14), transparent 70%); }
+.ny-inner { position: relative; z-index: 2; width: min(1160px, 100% - 14rem); margin-inline: auto; min-height: 132px; padding: 1.1rem 0 .9rem; display: flex; align-items: center; justify-content: center; gap: .8rem 2rem; }
+.ny-kunju { width: 118px; height: 118px; margin: -12px 0 -22px; align-self: flex-end; transform-origin: 50% 100%; animation: ny-wave 2.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
 .ny-text { min-width: 0; }
-.ny .ny-ta { margin: 0 0 .05rem; font-size: .8rem; font-weight: 700; color: #f6d77c; letter-spacing: .01em; }
-.ny .ny-msg { margin: 0; font-size: .98rem; color: #fbf7ec; }
+.ny .ny-ta { margin: 0 0 .15rem; font-size: 1rem; font-weight: 700; color: #f6d77c; letter-spacing: .01em; }
+.ny .ny-msg { margin: 0; font-size: 1.05rem; color: #dfe3f5; line-height: 1.35; }
+.ny .ny-year { display: block; font-size: clamp(1.4rem, 2.3vw, 1.9rem); line-height: 1.15; letter-spacing: -.01em; }
 .ny-ta-short { display: none; }
 .ny-year { font-weight: 800; background: linear-gradient(100deg, #f2c14e 20%, #fff6d6 40%, #f2c14e 60%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ny-shine 3.5s linear infinite; }
-.ny .ny-sub { color: #fbf7ec; opacity: .92; }
+.ny .ny-sub { color: #dfe3f5; }
 .ny-count { display: inline-flex; }
-.ny-boxes { display: inline-flex; gap: .35rem; }
-.ny-unit { display: inline-flex; align-items: baseline; gap: .18rem; padding: .22rem .5rem; border-radius: 9px; background: rgba(251, 247, 236, .1); border: 1px solid rgba(242, 193, 78, .4); font-variant-numeric: tabular-nums; }
-.ny-unit b { font-size: 1rem; color: #fff; }
-.ny-unit small { font-size: .72rem; opacity: .8; color: #fbf7ec; }
+.ny-boxes { display: inline-flex; gap: .5rem; }
+.ny-unit { display: inline-flex; flex-direction: column; align-items: center; min-width: 64px; padding: .45rem .5rem .35rem; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04)); border: 1px solid rgba(242, 193, 78, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 6px 16px rgba(0, 0, 0, .25); font-variant-numeric: tabular-nums; }
+.ny-unit b { font-size: 1.7rem; line-height: 1.05; color: #fff; }
+.ny-unit small { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: #f6d77c; }
 .ny-pill { display: none; font-variant-numeric: tabular-nums; padding: .2rem .55rem; border-radius: 999px; background: rgba(251, 247, 236, .12); border: 1px solid rgba(242, 193, 78, .45); font-size: .85rem; white-space: nowrap; }
 .ny-pill b { color: #fff; }
-.ny-cta { flex-shrink: 0; font: inherit; font-weight: 700; font-size: .9rem; color: #2a241c; background: linear-gradient(180deg, #f6d77c, #e0a93a); border: 0; border-radius: 999px; padding: .5rem 1.05rem; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); transition: transform .2s, box-shadow .2s; }
+.ny-cta { flex-shrink: 0; font: inherit; font-weight: 800; font-size: 1rem; color: #1a1430; background: linear-gradient(180deg, #f6d77c, #e0a93a); border: 0; border-radius: 999px; padding: .75rem 1.4rem; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); transition: transform .2s, box-shadow .2s; }
 .ny-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 .ny-cta:focus-visible, .ny-close:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
-.ny-close { position: absolute; z-index: 3; right: .6rem; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 999px; background: rgba(251, 247, 236, .1); color: #fbf7ec; cursor: pointer; }
+.ny-close { position: absolute; z-index: 3; right: .8rem; top: .9rem; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 999px; background: rgba(251, 247, 236, .1); color: #fbf7ec; cursor: pointer; }
 .ny-close:hover { background: rgba(251, 247, 236, .2); }
 .ny-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 /* string lights along the top edge */
@@ -364,49 +365,71 @@
 .ny-lights span:nth-child(4n+2) { background: #e98a5b; color: #e98a5b; }
 .ny-lights span:nth-child(4n+3) { background: #b2dc62; color: #b2dc62; }
 .ny-lights span:nth-child(4n) { background: #fff6d6; color: #fff6d6; }
+/* night sky: twinkling stars and palm silhouettes */
+.ny-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ny-stars i { position: absolute; border-radius: 50%; background: #fff; opacity: .5; animation: ny-star 3s ease-in-out infinite; }
+.ny-palms { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; width: 100%; height: 46px; pointer-events: none; }
+@keyframes ny-star { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: .95; transform: scale(1.2); } }
 /* falling confetti */
 .ny-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.ny-confetti i { position: absolute; top: -10px; height: 8px; border-radius: 1px; opacity: .85; animation: ny-fall linear infinite; }
+.ny-confetti i { position: absolute; z-index: 1; top: -10px; height: 8px; border-radius: 1px; opacity: .85; animation: ny-fall linear infinite; }
 /* fireworks */
 .ny-bursts { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .ny-burst { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; opacity: 0; animation: ny-pop 2.8s ease-out infinite; }
 .ny-burst line { stroke-width: 2; stroke-linecap: round; }
-.ny-bursts.is-big .ny-burst { width: 64px; height: 64px; margin: -32px 0 0 -32px; animation-duration: 2.2s; }
+.ny-burst { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+.ny-bursts.is-big .ny-burst { width: 92px; height: 92px; margin: -46px 0 0 -46px; animation-duration: 2.2s; }
 @keyframes ny-pop { 0% { opacity: 0; transform: scale(.15); } 12% { opacity: 1; } 55% { opacity: .9; transform: scale(1.1); } 80%, 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes ny-fall { 0% { transform: translateY(0) rotate(var(--r)); } 100% { transform: translateY(110px) rotate(calc(var(--r) + 540deg)); } }
+@keyframes ny-fall { 0% { transform: translateY(0) rotate(var(--r)); } 100% { transform: translateY(170px) rotate(calc(var(--r) + 540deg)); } }
 @keyframes ny-twinkle { 0%, 100% { opacity: .45; box-shadow: none; } 50% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; } }
 @keyframes ny-shine { to { background-position: -250% 0; } }
 @keyframes ny-wave { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-2px); } }
+@media (max-width: 1180px) and (min-width: 761px) {
+  .ny-inner { width: calc(100% - 5.5rem); margin-left: 1.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k t n" "k t b"; gap: .5rem 1.4rem; }
+  .ny.is-after .ny-inner { grid-template-areas: "k t b" "k t b"; }
+  .ny-kunju { grid-area: k; } .ny-text { grid-area: t; } .ny-count { grid-area: n; } .ny-cta { grid-area: b; justify-self: start; }
+  .ny-bursts { display: none; }
+  .ny-unit { min-width: 54px; }
+  .ny-unit b { font-size: 1.4rem; }
+}
 @media (max-width: 760px) {
   /* phones: one compact row (Kunju · greeting + countdown · button), close button at the far right */
-  .ny-inner { width: calc(100% - 2.8rem); margin-left: .5rem; min-height: 0; padding: .55rem 0 .5rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k t b" "k n b"; gap: .1rem .55rem; align-items: center; }
+  .ny-inner { width: calc(100% - 2.8rem); margin-left: .5rem; min-height: 0; padding: .9rem 0 .75rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k t b" "k n b"; gap: .1rem .55rem; align-items: center; }
   .ny-kunju { grid-area: k; }
   .ny-text { grid-area: t; }
   .ny-count { grid-area: n; }
   .ny-cta { grid-area: b; }
   .ny.is-after .ny-inner { grid-template-areas: "k t b" "k t b"; }
-  .ny-kunju { width: 50px; height: 50px; margin: -4px -2px -12px 0; }
+  .ny-kunju { width: 66px; height: 66px; margin: -6px -4px -16px 0; }
   .ny-text { flex: 1 1 auto; }
-  .ny .ny-ta { font-size: .7rem; }
+  .ny .ny-ta { font-size: .72rem; margin-bottom: .05rem; }
   .ny .ny-msg { font-size: .86rem; line-height: 1.25; }
+  .ny .ny-year { font-size: 1rem; }
   .ny .ny-sub { display: none; }
   .ny-count { display: block; }
   .ny-boxes { display: none; }
-  .ny-pill { display: inline-block; font-size: .78rem; padding: .12rem .5rem; }
+  .ny-pill { display: inline-block; font-size: .86rem; padding: .16rem .55rem; margin-top: .25rem; }
   .ny-cta { font-size: .82rem; padding: .45rem .8rem; }
   .ny-cta-more { display: none; }
-  .ny-close { right: .25rem; width: 32px; height: 32px; }
+  .ny-close { right: .25rem; top: .5rem; width: 32px; height: 32px; }
+  .ny-palms { height: 30px; }
+  .ny-stars i:nth-child(2n) { display: none; }
   .ny-confetti i:nth-child(2n) { display: none; }
   .ny-bursts { display: none; }
   .ny-lights span:nth-child(n+19) { display: none; }
 }
 @media (max-width: 370px) {
+  /* smallest phones: the button moves beside the timer so the heading keeps one line */
+  .ny-inner { grid-template-areas: "k t t" "k n b"; grid-template-columns: auto auto minmax(0, 1fr); }
+  .ny-cta { justify-self: start; }
+  .ny.is-after .ny-inner { grid-template-areas: "k t t" "k b b"; }
+  .ny .ny-year { font-size: .95rem; }
   .ny-ta-full { display: none; }
   .ny-ta-short { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ny-burst { animation: none; opacity: .6; }
   .ny-confetti { display: none; }
-  .ny-kunju, .ny-year, .ny-lights span { animation: none; }
+  .ny-kunju, .ny-year, .ny-lights span, .ny-stars i { animation: none; }
   .ny-year { color: #f2c14e; background: none; }
 }
