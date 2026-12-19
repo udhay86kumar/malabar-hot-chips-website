@@ -215,6 +215,13 @@ const cookPoses = {
   'pack-watch': kunju({ e: { mouth: 'o', eyes: 'wide', brows: 'up' }, arms: { R: [58, -40, 30, 'fist'], L: [-58, -40, -30, 'fist'] } }),
   'pack-done': kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { R: [92, -40, 26, 'thumb'], L: [-86, 30, -14] } }),
 };
+// New Year banner: waving, in a striped party hat (upper body crop for a slim strip)
+const partyHat = `<g transform="rotate(14 42 -150)"><path d="M10 -148 L46 -236 L80 -148 Z" fill="${C.maroon}" stroke="#4A1018" stroke-width="2.5" stroke-linejoin="round"/>` +
+  `<clipPath id="hatc"><path d="M10 -148 L46 -236 L80 -148 Z"/></clipPath><g clip-path="url(#hatc)" fill="${C.gold}"><path d="M0 -170 L100 -196 L100 -184 L0 -158 Z"/><path d="M0 -204 L100 -230 L100 -220 L0 -194 Z"/></g>` +
+  `<path d="M22 -176 L40 -220" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>` +
+  `<ellipse cx="45" cy="-148" rx="37" ry="7" fill="${C.gold}" stroke="#8A6414" stroke-width="2"/>` +
+  `<circle cx="46" cy="-240" r="10" fill="#F6D77C" stroke="#C9972B" stroke-width="2"/><circle cx="43" cy="-243" r="3.5" fill="#fff" opacity=".7"/></g>`;
+fs.writeFileSync(COOK + 'party.svg', svg('-150 -262 300 300', kunju({ e: { mouth: 'grin', eyes: 'wink', brows: 'up' }, arms: { R: [104, -112, 34], L: [-90, 40, -14] }, prop: { front: partyHat } })));
 for (const [k, v] of Object.entries(cookPoses)) fs.writeFileSync(COOK + `cook-${k}.svg`, svg('-200 -210 600 420', v));
 
 // board

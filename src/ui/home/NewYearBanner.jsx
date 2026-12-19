@@ -4,14 +4,16 @@ import { m, AnimatePresence } from 'framer-motion';
 /*
  * Seasonal New Year strip above the homepage nav.
  * Shows from 19 Dec until the end of 3 Jan (India time): a live countdown before midnight,
- * then "Happy New Year". No offers or prices are claimed. Visitors can close it (remembered).
- * Preview any phase with ?ny=before or ?ny=after; ?ny=off hides it.
+ * then "Happy New Year" with a firework burst. No offers or prices are claimed.
+ * Visitors can close it (remembered). Preview with ?ny=before, ?ny=after or ?ny=off.
  */
 const IST = '+05:30';
 const SHOW_FROM = Date.parse(`2026-12-19T00:00:00${IST}`);
 const MIDNIGHT = Date.parse(`2027-01-01T00:00:00${IST}`);
 const SHOW_UNTIL = Date.parse(`2027-01-04T00:00:00${IST}`);
 const DISMISS_KEY = 'mhc-newyear-2027-closed';
+const TAMIL = 'இனிய புத்தாண்டு நல்வாழ்த்துக்கள்!';
+const TAMIL_SHORT = 'புத்தாண்டு வாழ்த்துக்கள்!';
 
 function preview() {
   try { return new URLSearchParams(window.location.search).get('ny'); } catch { return null; }
@@ -21,7 +23,6 @@ function nowFor(mode) {
   if (mode === 'after') return MIDNIGHT + 3600 * 1000;
   return Date.now();
 }
-
 function useClock(mode) {
   const [now, setNow] = useState(() => nowFor(mode));
   useEffect(() => {
@@ -37,33 +38,44 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function Countdown({ ms }) {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const parts = [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hrs'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']];
+  const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, mi = Math.floor(s / 60) % 60, se = s % 60;
+  const parts = [[d, 'days'], [h, 'hrs'], [mi, 'min'], [se, 'sec']];
   return (
-    <span className="ny-count" role="timer" aria-label={`${parts[0][0]} days ${parts[1][0]} hours ${parts[2][0]} minutes until 2027`}>
-      {parts.map(([v, unit], i) => (
-        <span key={unit} className={`ny-unit ${i === 0 && v === 0 ? 'is-zero' : ''}`} aria-hidden="true">
-          <b>{i === 0 ? v : pad(v)}</b><small className="l">{unit}</small><small className="s">{unit[0]}</small>
-        </span>
-      ))}
+    <span className="ny-count" role="timer" aria-label={`${d} days ${h} hours ${mi} minutes until 2027`}>
+      {/* wide screens: four boxes; phones: one compact pill */}
+      <span className="ny-boxes" aria-hidden="true">
+        {parts.map(([v, unit], i) => (i === 0 && v === 0 ? null : (
+          <span key={unit} className="ny-unit"><b>{i === 0 ? v : pad(v)}</b><small>{unit}</small></span>
+        )))}
+      </span>
+      <span className="ny-pill" aria-hidden="true">{d > 0 ? <><b>{d}</b>d </> : null}<b>{pad(h)}:{pad(mi)}:{pad(se)}</b></span>
     </span>
   );
 }
 
-/** Small gold firework bursts that pop on a loop (CSS; still under reduced motion). */
-function Bursts({ side }) {
-  const spots = side === 'l' ? [[18, 30, 0], [58, 14, 0.9], [92, 36, 1.7]] : [[22, 16, 0.5], [60, 34, 1.3], [96, 18, 2.1]];
+/* deterministic confetti, string lights and firework spots */
+const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
+  left: (i * 37) % 100, delay: ((i * 0.53) % 6).toFixed(2), dur: (5 + (i % 5) * 0.9).toFixed(1),
+  color: ['#F2C14E', '#FBF7EC', '#E98A5B', '#B2DC62', '#F6D77C'][i % 5], rot: (i * 47) % 360, w: 4 + (i % 3) * 2,
+}));
+const LIGHTS = 36;
+// only at the far ends, clear of the text (the content is centred in at most 1200px)
+const BURSTS = [[2.5, 35, 0], [7, 68, 0.35], [5, 22, 0.7], [91, 30, 0.15], [95.5, 72, 0.5], [93, 20, 0.85]];
+
+function Bursts({ big }) {
+  const spots = big ? BURSTS : BURSTS.filter((_, i) => i % 2 === 0);
   return (
-    <svg className={`ny-bursts ny-bursts-${side}`} viewBox="0 0 110 52" aria-hidden="true">
+    <div className={`ny-bursts ${big ? 'is-big' : ''}`} aria-hidden="true">
       {spots.map(([x, y, d], i) => (
-        <g key={i} className="ny-burst" style={{ animationDelay: `${d}s`, transformOrigin: `${x}px ${y}px` }}>
-          {Array.from({ length: 8 }, (_, k) => {
-            const a = (k / 8) * Math.PI * 2;
-            return <line key={k} x1={x + Math.cos(a) * 4} y1={y + Math.sin(a) * 4} x2={x + Math.cos(a) * 10} y2={y + Math.sin(a) * 10} />;
+        <svg key={i} className="ny-burst" viewBox="0 0 40 40" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d + (big ? 0 : i * 0.8)}s` }}>
+          {Array.from({ length: 12 }, (_, k) => {
+            const a = (k / 12) * Math.PI * 2;
+            return <line key={k} x1={20 + Math.cos(a) * 5} y1={20 + Math.sin(a) * 5} x2={20 + Math.cos(a) * 17} y2={20 + Math.sin(a) * 17} stroke={['#F2C14E', '#FBF7EC', '#E98A5B'][k % 3]} />;
           })}
-          <circle cx={x} cy={y} r="1.8" />
-        </g>
+          <circle cx="20" cy="20" r="2.4" fill="#FFF3C4" />
+        </svg>
       ))}
-    </svg>
+    </div>
   );
 }
 
@@ -87,18 +99,28 @@ export default function NewYearBanner({ onOrder }) {
       {inWindow && !closed && (
         <m.aside className={`ny ${after ? 'is-after' : ''}`} aria-label="New Year" key="ny"
           initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }}>
-          <Bursts side="l" />
-          <Bursts side="r" />
+          <div className="ny-confetti" aria-hidden="true">
+            {CONFETTI.map((c, i) => (
+              <i key={i} style={{ left: `${c.left}%`, background: c.color, width: c.w, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, '--r': `${c.rot}deg` }} />
+            ))}
+          </div>
+          {/* the midnight burst plays once when the year turns (or on load during 1-3 Jan) */}
+          <Bursts big={after} key={after ? 'big' : 'small'} />
+          <div className="ny-lights" aria-hidden="true">
+            {Array.from({ length: LIGHTS }, (_, i) => <span key={i} style={{ animationDelay: `${(i % 4) * 0.4}s` }} />)}
+          </div>
           <div className="ny-inner">
-            <p className="ny-msg">
-              {after ? (
-                <><span className="ny-year">Happy New Year 2027!</span> <span className="ny-sub">Start the year with a fresh crunch.</span></>
-              ) : (
-                <><span className="ny-year">2027 is almost here</span> <span className="ny-sub">Ring it in with fresh banana chips.</span></>
-              )}
-            </p>
+            <img className="ny-kunju" src="/img/kunju/party.svg" alt="" width="84" height="84" />
+            <div className="ny-text">
+              <p className="ny-ta" lang="ta"><span className="ny-ta-full">{TAMIL}</span><span className="ny-ta-short">{TAMIL_SHORT}</span></p>
+              <p className="ny-msg">
+                {after
+                  ? <><span className="ny-year">Happy New Year 2027!</span> <span className="ny-sub">Start the year with a fresh crunch.</span></>
+                  : <><span className="ny-year">2027 is almost here</span> <span className="ny-sub">Ring it in with fresh banana chips.</span></>}
+              </p>
+            </div>
             {!after && <Countdown ms={MIDNIGHT - now} />}
-            <button type="button" className="ny-cta" onClick={onOrder}>Order fresh chips</button>
+            <button type="button" className="ny-cta" onClick={onOrder}>Order <span className="ny-cta-more">fresh chips</span></button>
           </div>
           <button type="button" className="ny-close" onClick={close} aria-label="Close New Year banner">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
