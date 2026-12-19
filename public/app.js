@@ -37,6 +37,26 @@ const money = (paise) => {
 const time = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// ---------- New Year offer ----------
+// From 19 Dec 2026 to 3 Jan 2027 (IST): buy 1 kg of Fresh Banana Chips (4 × 250 g packs) in one order and
+// the shop adds a free 50 g packet. Display only: prices, totals and payments are not changed.
+const NY_OFFER = { from: Date.parse('2026-12-19T00:00:00+05:30'), until: Date.parse('2027-01-04T00:00:00+05:30'),
+  sku: 'FRESH-BANANA-250', name: 'Fresh Banana Chips', unit: '250 g pack', packs: 4 };
+const nyOfferOn = (t = Date.now()) => t >= NY_OFFER.from && t < NY_OFFER.until;
+const NY_GONE = ['REJECTED_BY_SHOP', 'CUSTOMER_DECLINED', 'OFFER_EXPIRED'];
+/** True when this order line earns the free 50 g packet: placed during the offer, 4+ packs still in the order. */
+function nyOfferItem(o, i) {
+  return nyOfferOn(Date.parse(o.createdAt)) && i.productName === NY_OFFER.name && i.unitLabel === NY_OFFER.unit
+    && !NY_GONE.includes(i.preparationStatus) && (i.acceptedQuantity ?? i.requestedQuantity) >= NY_OFFER.packs;
+}
+/** The cart's offer hint: how many more packs to add, or that the free packet is included. */
+function nyCartLine(lines) {
+  if (!nyOfferOn()) return '';
+  const banana = lines.find((l) => l.p.sku === NY_OFFER.sku);
+  if (!banana) return '';
+  const more = NY_OFFER.packs - banana.q;
+  return `<em class="ny-cart">🎁 ${more > 0 ? `Add ${more} more Banana Chips pack${more > 1 ? 's' : ''} for a free 50 g packet` : 'New Year offer: free 50 g packet included'}</em>`;
+}
 const minutesSince = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
 
 function ago(iso) {
@@ -724,7 +744,7 @@ function renderCart() {
   const existed = !!$('.cartbar', slot);
   slot.innerHTML = `<div class="cartbar" data-busy-scope ${existed ? 'style="animation:none"' : ''}>
     <div class="thumbs">${lines.slice(0, 4).map((l) => (l.p.imageUrl ? `<img src="${esc(l.p.imageUrl)}" alt="">` : '')).join('')}</div>
-    <div class="sum"><strong>${money(total)}</strong><span>${count} item${count > 1 ? 's' : ''}${hasFresh ? ' · fresh items need shop confirmation' : ''}</span></div>
+    <div class="sum"><strong>${money(total)}</strong><span>${count} item${count > 1 ? 's' : ''}${hasFresh ? ' · fresh items need shop confirmation' : ''}</span>${nyCartLine(lines)}</div>
     <div class="segmented" role="radiogroup" aria-label="Payment method">
       <label><input type="radio" name="pay" value="COD" ${state.paymentMethod === 'COD' ? 'checked' : ''}>${icon('cash', 'sm')} Cash</label>
       <label><input type="radio" name="pay" value="ONLINE" ${state.paymentMethod === 'ONLINE' ? 'checked' : ''}>${icon('card', 'sm')} Online</label>
@@ -791,6 +811,7 @@ function customerItem(o, i) {
     <div>
       <div class="item-head"><div class="row"><h3>${esc(i.productName)}</h3>${prepBadge(i.preparationType)}</div>${statusBadge(s)}</div>
       <div class="muted small">${esc(i.unitLabel)} · ${i.acceptedQuantity ?? i.requestedQuantity} × ${money(i.unitPrice)}</div>
+      ${nyOfferItem(o, i) ? `<p class="note ny-note">🎁<span><strong>New Year offer:</strong> a free 50 g packet comes with this order.</span></p>` : ''}
       ${offer ? offerCard(o, i) : ''}
       ${!offer && !prep ? tracker(i) : ''}
       ${prep ? prepSlot(o, i) : ''}
@@ -939,6 +960,7 @@ function shopItem(o, i) {
     <div>
       <div class="item-head"><div class="row"><h3>${esc(i.productName)}</h3>${prepBadge(i.preparationType)}</div>${statusBadge(s)}</div>
       ${quantities(i)}
+      ${nyOfferItem(o, i) ? `<p class="note ny-note">🎁<span><strong>New Year offer:</strong> pack a free 50 g packet with this order.</span></p>` : ''}
       ${s === 'PENDING_SHOP_CONFIRMATION' ? decisionForm(o, i) : ''}
       ${s === 'AWAITING_CUSTOMER_APPROVAL' ? `<p class="note">${icon('hourglass')}<span>Offer sent. <strong>Don't start preparing</strong> until the customer accepts. Expires in <span class="countdown" data-countdown="${esc(i.offerExpiresAt)}"><span>--:--</span></span></span></p>` : ''}
       ${s === 'CUSTOMER_DECLINED' ? `<p class="small muted">Customer declined${i.declineReason ? `: “${esc(i.declineReason)}”` : ''}. Reserved stock released.</p>` : ''}

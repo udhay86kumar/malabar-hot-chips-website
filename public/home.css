@@ -344,7 +344,12 @@
 .ny .ny-year { display: block; font-size: clamp(1.4rem, 2.3vw, 1.9rem); line-height: 1.15; letter-spacing: -.01em; }
 .ny-ta-short { display: none; }
 .ny-year { font-weight: 800; background: linear-gradient(100deg, #f2c14e 20%, #fff6d6 40%, #f2c14e 60%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ny-shine 3.5s linear infinite; }
-.ny .ny-sub { color: #dfe3f5; }
+.ny .ny-offer { display: inline-flex; align-items: center; gap: .4rem; margin: .35rem 0 0; padding: .22rem .75rem .22rem .5rem;
+  border: 1px solid rgba(246, 215, 124, .55); border-radius: 999px; background: rgba(246, 215, 124, .12);
+  color: #fbf7ec; font-size: .95rem; font-weight: 600; line-height: 1.3; }
+.ny .ny-offer b { color: #f6d77c; font-weight: 800; }
+.ny-gift { font-size: 1.05em; }
+.ny-offer-short { display: none; }
 .ny-count { display: inline-flex; }
 .ny-boxes { display: inline-flex; gap: .5rem; }
 .ny-unit { display: inline-flex; flex-direction: column; align-items: center; min-width: 64px; padding: .45rem .5rem .35rem; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04)); border: 1px solid rgba(242, 193, 78, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 6px 16px rgba(0, 0, 0, .25); font-variant-numeric: tabular-nums; }
@@ -405,7 +410,9 @@
   .ny .ny-ta { font-size: .72rem; margin-bottom: .05rem; }
   .ny .ny-msg { font-size: .86rem; line-height: 1.25; }
   .ny .ny-year { font-size: 1rem; }
-  .ny .ny-sub { display: none; }
+  .ny .ny-offer { font-size: .74rem; margin-top: .2rem; padding: .1rem .5rem .1rem .35rem; gap: .25rem; }
+  .ny-offer-full { display: none; }
+  .ny-offer-short { display: inline; }
   .ny-count { display: block; }
   .ny-boxes { display: none; }
   .ny-pill { display: inline-block; font-size: .86rem; padding: .16rem .55rem; margin-top: .25rem; }

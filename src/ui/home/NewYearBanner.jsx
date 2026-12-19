@@ -140,9 +140,13 @@ export default function NewYearBanner({ onOrder }) {
             <div className="ny-text">
               <p className="ny-ta" lang="ta"><span className="ny-ta-full">{TAMIL}</span><span className="ny-ta-short">{TAMIL_SHORT}</span></p>
               <p className="ny-msg">
-                {after
-                  ? <><span className="ny-year">Happy New Year 2027!</span> <span className="ny-sub">Start the year with a fresh crunch.</span></>
-                  : <><span className="ny-year">2027 is almost here</span> <span className="ny-sub">Ring it in with fresh banana chips.</span></>}
+                <span className="ny-year">{after ? 'Happy New Year 2027!' : '2027 is almost here'}</span>
+              </p>
+              {/* the shop's New Year offer; the shop packs the free packet, prices don't change */}
+              <p className="ny-offer">
+                <span className="ny-gift" aria-hidden="true">🎁</span>
+                <span className="ny-offer-full">Buy 1 kg Banana Chips, get a <b>50 g pack free</b></span>
+                <span className="ny-offer-short">Buy 1 kg, get <b>50 g free</b></span>
               </p>
             </div>
             {!after && <Countdown ms={MIDNIGHT - now} />}
